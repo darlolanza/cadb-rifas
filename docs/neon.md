@@ -12,7 +12,7 @@ El archivo `neon/migrations/20261122_initial.sql` documenta el esquema para una 
 
 ## Faltan cambios antes de activar Neon en Cloudflare
 
-**No modificar todavía las variables de Supabase de la app.** El código existente depende de Supabase PostgREST, Supabase Auth, RPC y Storage. Neon no ofrece esas mismas APIs.
+**Las variables de Neon ya están integradas en el código de la rama de migración.** Se reemplazaron PostgREST, Auth y Storage por las conexiones de Neon; hay que verificar el build y configurar secretos de Cloudflare.
 
 1. Sustituir `src/lib/supabase.ts` y las consultas `.from(...)` por un adaptador SQL PostgreSQL de servidor compatible con Cloudflare Workers.
 2. Mantener `reserve_tickets` y `review_reservation` como operaciones atómicas de PostgreSQL. No calcular disponibilidad solamente en la interfaz.
@@ -32,3 +32,6 @@ La rifa debe permanecer en **modo demostración**, sin aceptar reservas ni pagos
 - Los buckets se administran por Neon Object Storage, **no** mediante SQL de Postgres.
 
 `DATABASE_URL` representa una credencial privada de acceso a PostgreSQL: no insertarla en `.env.example` con valores reales ni en commits.
+
+## Actualización de código
+La rama `feature/neon-migration` contiene la adaptación de las rutas y el panel. Para uso real, cargar las variables de `.env.example` como secretos de Workers, autorizar al administrador en `public.admin_users` y comprobar la compilación y los tests en GitHub Actions.
