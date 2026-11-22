@@ -1,7 +1,7 @@
 import { matchesFileSignature } from "@/lib/file-signature";
 import { randomUUID } from "node:crypto";
 import { guard, fail, ok } from "@/lib/http";
-import { adminDb } from "@/lib/supabase";
+import { adminDb } from "@/lib/neon-db";
 import { demoMode } from "@/lib/format";
 export const runtime = "nodejs";
 const types: Record<string,string> = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};

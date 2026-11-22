@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { adminDb } from "@/lib/supabase";
+import { adminDb } from "@/lib/neon-db";
 import { demoMode } from "@/lib/format";
 import { fail, ok } from "@/lib/http";
 import { reserveSchema } from "@/lib/validation";
