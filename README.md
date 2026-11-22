@@ -1,34 +1,32 @@
-# CADB Rifas — Club de Amigos del Basket
+# CADB Rifas · Club de Amigos del Basket
 
-Plataforma Next.js + Cloudflare Workers + **Neon PostgreSQL, Neon Auth y Neon Object Storage**.
+Plataforma Next.js 15 + Cloudflare Workers + **Neon PostgreSQL / Neon Auth / Neon Object Storage**. Código propio; no replica assets de Rifalo.
 
-## Qué incluye
-- Campañas con números disponibles, reservados y vendidos.
-- Reserva atómica: los números permanecen en standby, sin vencimiento automático.
-- Transferencia al CBU del Club; comprobante privado y confirmación manual por el administrador después de comprobar la acreditación bancaria.
-- Dashboard privado: ventas, pendientes, recaudación confirmada, compradores y CSV.
-- Creación de rifas en borrador y publicación solo después de configurar CBU y referencia de autorización.
+## Funcionalidades
 
-## Preparación de Neon
-- Proyecto Neon: `long-mode-51544907`, base `neondb` y rama `production`.
-- SQL ya aplicado: `neon/migrations/20261122_initial.sql`.
-- Neon Auth (Better Auth) habilitado.
-- Buckets de Neon Storage: `comprobantes` (privado) y `portadas-rifas` (público).
-- Dar de alta la identidad del administrador en Neon Auth y **autorizar su ID** en `public.admin_users`. Registrarse por sí solo no habilita el panel.
+Rifas de 10 a 5.000 números, precio por número, páginas públicas, reserva **atómica** sin expiración automática, CBU del Club congelado por reserva, comprobantes privados y verificación manual del ingreso bancario. Dashboard protegido con ventas, recaudación confirmada, analíticas y CSV. El comprobante **nunca** confirma por sí solo una venta.
 
-## Cloudflare
-Compilación: `npm run build:cloudflare`. Despliegue: `npx wrangler deploy`. Copiar los nombres de variables desde `.env.example`.
+## Estado
 
-En **Secrets** de Workers configurar `DATABASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `NEON_STORAGE_ACCESS_KEY_ID`, `NEON_STORAGE_SECRET_ACCESS_KEY` y `TURNSTILE_SECRET_KEY`. No subir credenciales a GitHub ni exponerlas con `NEXT_PUBLIC_`.
+El proyecto PostgreSQL en Neon se creó en la rama production y se instalaron las tablas y funciones. El login usa Neon Auth; el administrador debe **ser dado de alta y autorizado** en la tabla `admin_users`. El despliegue real requiere los secretos de Neon y Turnstile en Cloudflare. Antes de publicar ventas debe validarse una reserva real y confirmar autorización ante IPRA.
 
-Las variables públicas `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` deben definirse también durante el build.
+## Cloudflare Workers
 
-Para operar rifas reales se requiere la autorización legal del sorteo ante IPRA. Deben probarse los circuitos y la seguridad en producción antes de abrir reservas. Sin credenciales privadas la app funciona únicamente en modo demo.
+- Repositorio: https://github.com/darlolanza/cadb-rifas
+- Build command: `npm run build:cloudflare`
+- Deploy command: `npx wrangler deploy`
+- Env: variables de `.env.example` en Workers / Builds. Los secretos son exclusivos del servidor.
+
+Se utilizan `@neondatabase/serverless` para SQL, `@neondatabase/auth` para autenticación y AWS SDK S3 para Neon Object Storage. Para crear un administrador, usar Neon Auth y luego insertar su ID en `public.admin_users` después de verificar su identidad. No se habilita a usuarios registrados automáticamente.
+
+## Seguridad
+
+En producción, `DATABASE_URL` y `NEON_STORAGE_SECRET_ACCESS_KEY` jamás deben tener prefijo `NEXT_PUBLIC_`. El campo `permit_ref` y un CBU válido son obligatorios para publicar rifas. Activar Turnstile; confirmar acreditación bancaria manualmente. Comprobantes en bucket privado, lectura sólo con sesión administradora y URL firmada de 60 segundos.
 
 ## Pruebas
-```bash
-npm install
-npm test
-npm run typecheck
-npm run build:cloudflare
-```
+
+`npm install` / `npm test` / `npm run typecheck` / `npm run build:cloudflare`. Sin secretos el sitio funciona en modo demostración y **no acepta reservas reales**.
+
+## Migración SQL
+
+Ya ejecutada en el proyecto Neon `long-mode-51544907`, DB `neondb`. Archivo en `neon/migrations/20261122_initial.sql`; no volver a ejecutar sin revisar.

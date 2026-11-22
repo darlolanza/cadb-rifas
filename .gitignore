@@ -9,8 +9,6 @@ out
 *.tsbuildinfo
 coverage
 .vercel
-
-# Cloudflare Workers / OpenNext
 .open-next
 .wrangler
 .dev.vars*

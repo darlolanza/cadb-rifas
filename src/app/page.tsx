@@ -13,7 +13,7 @@ export default async function HomePage() {
   if (demoMode()) raffles.forEach(r => solds[r.id] = demoTickets(r).filter(t=>t.status==="sold").length);
   else {
     const { data } = await adminDb().from("tickets").select("raffle_id").eq("status","sold");
-    (data || []).forEach((t:{raffle_id:string})=>solds[t.raffle_id]=(solds[t.raffle_id] || 0) + 1);
+    (data || []).forEach(t=>solds[t.raffle_id]=(solds[t.raffle_id] || 0) + 1);
   }
   return <main><section className="home-hero"><div className="container hero-inner"><div className="home-hero-text">
     <div className="hero-eyebrow"><span className="round-pulse"/> RIFAS OFICIALES DEL CLUB</div>
