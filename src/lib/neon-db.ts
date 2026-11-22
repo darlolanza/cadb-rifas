@@ -55,7 +55,7 @@ class Query implements PromiseLike<Response>{
     if(this.action==="insert")query='insert into public."'+this.table+'" ('+keys.map(k=>column(this.table,k)).join(",")+') values ('+values.join(",")+') returning '+returned;
     else query='update public."'+this.table+'" set '+keys.map((k,i)=>column(this.table,k)+" = "+values[i]).join(",")+where+" returning "+returned;
    }
-   const rows=await sql()(query,params as any[]);
+   const rows=await sql().query(query,params as any[]);
    for(const row of rows)for(const [k,v] of Object.entries(row)){if(v instanceof Date)row[k]=v.toISOString();if(typeof v==="bigint")row[k]=Number(v);}
    if(this.cardinality==="one"&&rows.length!==1)return{data:null,error:new Error("Registro inexistente o duplicado")};
    return {data:this.cardinality==="many"?rows:(rows[0]??null),error:null};
