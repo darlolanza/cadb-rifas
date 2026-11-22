@@ -1,5 +1,5 @@
 import { guard, fail, ok } from "@/lib/http";
-import { adminDb } from "@/lib/supabase";
+import { adminDb } from "@/lib/neon-db";
 import { demoMode } from "@/lib/format";
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   if (demoMode() || !(await guard())) return fail("No autorizado", 401);

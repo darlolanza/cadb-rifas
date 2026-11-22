@@ -1,5 +1,6 @@
 import { guard, fail, ok } from "@/lib/http";
-import { adminDb, currentAdmin } from "@/lib/supabase";
+import { adminDb } from "@/lib/neon-db";
+import { currentAdmin } from "@/lib/auth";
 import { demoMode } from "@/lib/format";
 import { z } from "zod";
 import { sendConfirmation } from "@/lib/email";

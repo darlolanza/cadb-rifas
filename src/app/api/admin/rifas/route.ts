@@ -1,5 +1,5 @@
 import { guard, fail, ok } from "@/lib/http";
-import { adminDb } from "@/lib/supabase";
+import { adminDb } from "@/lib/neon-db";
 import { raffleSchema } from "@/lib/validation";
 import { demoMode } from "@/lib/format";
 export async function POST(request: Request) {
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     image_url: image_url || null, status: "draft"
   }).select("id,slug").single();
   if (error) return fail(error.message);
-  const { currentAdmin } = await import("@/lib/supabase");
+  const { currentAdmin } = await import("@/lib/auth");
   const user = await currentAdmin();
   await adminDb().from("audit_log").insert({actor_id:user?.id,action:"raffle_create",entity_id:raffle.id,metadata:{slug:raffle.slug}});
   return ok(raffle,201);

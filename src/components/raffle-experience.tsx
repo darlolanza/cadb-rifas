@@ -41,7 +41,7 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
   }
   async function reserve(event:React.FormEvent) {
     event.preventDefault(); setError("");
-    if (isDemo) return setError("Estás viendo una demostración. Conectá Supabase y publicá una rifa real para recibir reservas.");
+    if (isDemo) return setError("Estás viendo una demostración. Conectá Neon y publicá una rifa real para recibir reservas.");
     if (!bank?.cbu) return setError("El organizador todavía no configuró el CBU de cobro.");
     if (!selected.length) return setError("Elegí al menos un número.");
     setBusy(true);

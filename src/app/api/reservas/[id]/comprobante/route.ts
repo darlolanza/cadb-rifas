@@ -1,6 +1,6 @@
 import { matchesFileSignature } from "@/lib/file-signature";
 import { createHash, randomUUID } from "node:crypto";
-import { adminDb } from "@/lib/supabase";
+import { adminDb } from "@/lib/neon-db";
 import { fail, ok } from "@/lib/http";
 import { demoMode } from "@/lib/format";
 export const runtime = "nodejs";
