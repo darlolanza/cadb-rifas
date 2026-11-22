@@ -99,21 +99,13 @@ MAIL_FROM=Rifas Club Basket <rifas@tu-dominio.com>
 
 Si el envío de email falla, **la venta confirmada sigue siendo válida** y se puede volver a enviar desde la ruta protegida `POST /api/admin/reservas/[id]/reenviar` (opción de interfaz pendiente de conectar). Sin esas variables, la app no intenta mandar correos.
 
-## 7. Publicar en GitHub y desplegar
+## 7. Publicar en GitHub y Cloudflare Workers
 
-El repositorio de destino es **https://github.com/darlolanza/cadb-rifas**. Si el repositorio ya tiene archivos o commits, primero clonalo y copiá el contenido del proyecto dentro, para evitar sobrescribir trabajo existente. En un repositorio vacío, con Git instalado:
+El código fuente está en **https://github.com/darlolanza/cadb-rifas**. Para el despliegue en Cloudflare Workers utilizamos el adaptador OpenNext y Wrangler; seguí los pasos en [`docs/cloudflare.md`](docs/cloudflare.md).
 
-```bash
-git init
-git branch -M main
-git add .
-git commit -m "Primera versión rifas Club Amigos del Basket"
-# Repositorio designado para este proyecto:
-git remote add origin https://github.com/darlolanza/cadb-rifas.git
-git push -u origin main
-```
+En Cloudflare configurá **Build command: `npm run build:cloudflare`** y **Deploy command: `npx wrangler deploy`**. No uses solamente `npm run build` porque produce `.next` en lugar del Worker `.open-next/worker.js`.
 
-Para alojar la web, conectá ese repo en **Vercel**, cargá las variables privadas de Supabase en Project Settings → Environment Variables, y definí `NEXT_PUBLIC_SITE_URL` con el dominio definitivo. Configurá Turnstile también para el dominio final.
+Alternativa: Vercel también admite Next.js de forma nativa, usando `npm run build` y el dominio correspondiente.
 
 **No publiques las rifas antes de revisar:** dominio, permisos IPRA, condiciones del sorteo, privacidad de datos de compradores, flujo completo con dos usuarios concurrentes y verificación bancaria real.
 
