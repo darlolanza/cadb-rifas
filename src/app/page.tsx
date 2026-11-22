@@ -5,7 +5,7 @@ import { RaffleCard } from "@/components/raffle-card";
 import { getPublished } from "@/lib/data";
 import { demoMode } from "@/lib/format";
 import { demoTickets } from "@/lib/demo";
-import { adminDb } from "@/lib/supabase";
+import { adminDb } from "@/lib/neon-db";
 export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const raffles = await getPublished();
