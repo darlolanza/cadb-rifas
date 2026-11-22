@@ -1,0 +1,56 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, CheckCircle2, Clock3, Copy, FileText, Info, Upload, XCircle, ShieldCheck } from "lucide-react";
+import { money, padded } from "@/lib/format";
+type State = { id:string;numbers:number[];amount_cents:number;status:"pending"|"confirmed"|"rejected";receipt_uploaded:boolean;
+raffle:{title:string;slug:string}; bank:{holder:string;bank_name:string;cbu:string;alias:string;instructions:string}|null };
+export function ReservationExperience({id,token}:{id:string;token:string}) {
+  const [data,setData] = useState<State|null>(null); const [error,setError] = useState("");
+  const [busy,setBusy] = useState(false); const [uploaded,setUploaded] = useState(false);
+  async function fetchState(){
+    const res=await fetch("/api/reservas/estado",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,token})});
+    const json=await res.json(); if(!res.ok) throw new Error(json.error || "No se encontró la reserva");
+    setData(json);return json as State;
+  }
+  useEffect(()=>{fetchState().catch(e=>setError(e.message)); const timer=setInterval(()=>fetchState().catch(()=>{}),25000);return()=>clearInterval(timer);},[id,token]);
+  const copy=(value:string)=>navigator.clipboard.writeText(value);
+  async function upload(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setError("");setBusy(true);
+    const file=(e.currentTarget.elements.namedItem("receipt") as HTMLInputElement).files?.[0];
+    if(!file){setBusy(false);return;}
+    const form=new FormData();form.set("token",token);form.set("file",file);
+    try{const response=await fetch(`/api/reservas/${id}/comprobante`,{method:"POST",body:form});const json=await response.json();if(!response.ok)throw new Error(json.error);
+      setUploaded(true);await fetchState();}
+    catch(e){setError(e instanceof Error?e.message:"Error al subir comprobante");}finally{setBusy(false);}
+  }
+  return <main className="reservation-page container"><Link href="/" className="back-link"><ArrowLeft size={16}/> Volver al Club</Link>
+    <div className="reservation-intro"><div className="eyebrow gold-text">RESERVA DE RIFA</div><h1>Tu reserva.</h1><p>Conservá este enlace privado para consultar el estado y adjuntar el comprobante.</p></div>
+    {error && <div className="alert error">{error}</div>}
+    {!data && !error && <div className="loading-card">Cargando tu reserva…</div>}
+    {data && <div className="reservation-columns"><section className="reservation-box">
+      <div className={`state-icon ${data.status}`}>
+        {data.status==="pending"?<Clock3 size={28}/>:data.status==="confirmed"?<CheckCircle2 size={28}/>:<XCircle size={28}/>}
+      </div><span className="eyebrow">{data.raffle.title}</span>
+      <h2>{data.status==="pending"?"Números apartados":data.status==="confirmed"?"¡Pago confirmado!":"Reserva rechazada"}</h2>
+      <p>{data.status==="pending"?"Tus números están reservados y nadie más puede elegirlos mientras verificamos el pago.":data.status==="confirmed"?"El administrador verificó el ingreso de tu transferencia. Tus números ya están vendidos a tu nombre.":"El administrador rechazó esta reserva y liberó los números."}</p>
+      <div className="reservation-numbers">{data.numbers.map(n=><span key={n}>{padded(n,999)}</span>)}</div>
+      <div className="order-total light"><span>Importe total</span><strong>{money(data.amount_cents)}</strong></div>
+      <div className="reservation-ref">ID de reserva: <code>{data.id}</code></div>
+      <Link href={`/r/${data.raffle.slug}`} className="back-link">Ver la rifa <ArrowLeft size={14}/></Link>
+    </section>
+    {data.status==="pending" && <section className="reservation-box bank-box"><div className="eyebrow gold-text">PASO SIGUIENTE</div><h2>Transferí al Club.</h2>
+      <p>Realizá la transferencia desde tu banco al CBU de la cuenta del Club. El pago se verifica manualmente.</p>
+      {data.bank?.cbu ? <div className="bank-fields">
+        {([ ["BANCO", data.bank.bank_name], ["TITULAR",data.bank.holder], ["CBU",data.bank.cbu], ["ALIAS",data.bank.alias] ] as string[][]).map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong><button title={`Copiar ${label}`} onClick={()=>copy(value)}><Copy size={17}/></button></div>)}
+        {data.bank.instructions&&<p className="bank-instructions"><Info size={15}/>{data.bank.instructions}</p>}
+      </div>:<div className="alert error">El Club todavía no configuró la cuenta bancaria. Comunicate con el organizador antes de pagar.</div>}
+      <hr/><div className="eyebrow">ADJUNTÁ EL COMPROBANTE</div>
+      <p>Una vez que hayas transferido, subí una imagen o PDF. El comprobante no confirma el pago por sí solo.</p>
+      {data.receipt_uploaded&&<div className="alert success"><FileText size={18}/> Comprobante recibido. Pendiente de revisión bancaria.</div>}
+      <form className="upload-row" onSubmit={upload}><label className="file-input">Elegir comprobante<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required/></label><button className="primary-button" disabled={busy}>{busy?"Subiendo...":"Enviar"}<Upload size={16}/></button></form>
+      <small className="hint">JPG, PNG, WebP o PDF · máximo 5 MB.</small>
+      <div className="bank-footer"><ShieldCheck size={18}/> Nunca confirmamos una venta únicamente por una captura de pantalla.</div>
+    </section>}
+    </div>}
+  </main>;
+}

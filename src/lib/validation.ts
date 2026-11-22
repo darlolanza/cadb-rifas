@@ -1,0 +1,31 @@
+import { z } from "zod";
+export const reserveSchema = z.object({
+  raffle_id: z.string().uuid(),
+  numbers: z.array(z.number().int().positive()).min(1).max(20).refine(v => new Set(v).size === v.length, "No se pueden repetir números"),
+  buyer_name: z.string().trim().min(3).max(120),
+  buyer_email: z.string().trim().email().max(200),
+  buyer_phone: z.string().trim().min(7).max(35),
+  captcha: z.string().optional(),
+  company: z.string().max(0).optional()
+});
+export const raffleSchema = z.object({
+  title: z.string().trim().min(5).max(130),
+  slug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).min(3).max(90),
+  summary: z.string().trim().min(10).max(250),
+  description: z.string().trim().min(15).max(6000),
+  prize: z.string().trim().min(3).max(300),
+  price_pesos: z.coerce.number().int().min(1).max(100000000),
+  ticket_count: z.coerce.number().int().min(10).max(5000),
+  draw_at: z.string().nullable().optional(),
+  image_url: z.union([z.string().url().max(1200),z.literal("")]).optional(),
+  permit_ref: z.string().trim().max(160).optional(),
+  terms: z.string().trim().max(6000).optional()
+});
+export const bankSchema = z.object({
+  holder: z.string().trim().min(3).max(120),
+  bank_name: z.string().trim().min(3).max(100),
+  cbu: z.string().trim().regex(/^\d{22}$/, "El CBU debe tener 22 dígitos"),
+  alias: z.string().trim().min(6).max(30),
+  whatsapp: z.string().trim().max(35),
+  instructions: z.string().trim().max(1200)
+});

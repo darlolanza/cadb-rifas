@@ -101,15 +101,15 @@ Si el envío de email falla, **la venta confirmada sigue siendo válida** y se p
 
 ## 7. Publicar en GitHub y desplegar
 
-El repositorio local está preparado para GitHub. Con Git instalado:
+El repositorio de destino es **https://github.com/darlolanza/cadb-rifas**. Si el repositorio ya tiene archivos o commits, primero clonalo y copiá el contenido del proyecto dentro, para evitar sobrescribir trabajo existente. En un repositorio vacío, con Git instalado:
 
 ```bash
 git init
 git branch -M main
 git add .
 git commit -m "Primera versión rifas Club Amigos del Basket"
-# Creá un repositorio privado vacío en GitHub y reemplazá la URL:
-git remote add origin https://github.com/TU-USUARIO/rifas-club-basket.git
+# Repositorio designado para este proyecto:
+git remote add origin https://github.com/darlolanza/cadb-rifas.git
 git push -u origin main
 ```
 
@@ -144,3 +144,12 @@ Para realizar rifas en Tierra del Fuego, consultar el reglamento y trámite del 
 | `/admin/ventas` | Aprobar/rechazar y exportar |
 | `/admin/rifas` | Crear, editar, publicar, cerrar |
 | `/admin/ajustes` | Cuenta bancaria del Club |
+
+
+## Vincular GitHub desde ChatGPT
+
+La conexión de GitHub de ChatGPT debe tener permiso sobre **darlolanza/cadb-rifas**, no solamente sobre repositorios de la organización ULOCKER. Revisá las instalaciones de GitHub Apps en https://github.com/settings/installations y autorizá la aplicación correspondiente para la cuenta personal y este repositorio. No compartas contraseñas ni tokens en el chat.
+
+## Cuando crees el proyecto nuevo de Supabase
+
+Creá un proyecto separado (por ejemplo, `cadb-rifas`) para que los datos de reservas, compradores y recaudación del Club no se mezclen con otros proyectos. La migración está en `supabase/migrations/202611210001_initial.sql`. Identificá el proyecto por su nombre o referencia, **nunca envíes por chat la clave `service_role`**, contraseñas de base de datos o claves secretas.

@@ -1,0 +1,62 @@
+import { adminDb } from "./supabase";
+import { demoMode } from "./format";
+import { demoPublic, demoRaffles, demoTickets, demoReservations } from "./demo";
+import type { Bank, PublicRaffle, Raffle, Reservation, Ticket } from "./types";
+
+/** PostgREST returns at most ~1000 rows by default; always paginate ticket sets. */
+async function fetchAll(table: string, columns: string, modifier?: (query: any) => any): Promise<any[]> {
+  const result: any[] = [];
+  for (let page = 0; page < 100; page++) {
+    let query: any = adminDb().from(table).select(columns).range(page * 500, page * 500 + 499);
+    if (modifier) query = modifier(query);
+    const { data, error } = await query;
+    if (error) throw error;
+    result.push(...(data || []));
+    if ((data || []).length < 500) return result;
+  }
+  throw new Error("Demasiados registros: ampliar la paginación del panel");
+}
+export async function getPublished() : Promise<Raffle[]> {
+  if (demoMode()) return demoRaffles;
+  const { data, error } = await adminDb().from("raffles").select("*").eq("status", "published").order("created_at", { ascending: false });
+  if (error) throw error;
+  return data as Raffle[];
+}
+export async function getRaffle(slug: string): Promise<PublicRaffle | null> {
+  if (demoMode()) return demoPublic(slug);
+  const db = adminDb();
+  const { data: raffle } = await db.from("raffles").select("*").eq("slug", slug).eq("status", "published").maybeSingle();
+  if (!raffle) return null;
+  const [ticketData, { data: settings }] = await Promise.all([
+    fetchAll("tickets", "number,status", q => q.eq("raffle_id", raffle.id).order("number", { ascending: true })),
+    db.from("club_settings").select("holder,bank_name,cbu,alias,whatsapp,instructions").eq("id", 1).maybeSingle()
+  ]);
+  return { raffle: raffle as Raffle, tickets: ticketData as Ticket[], bank: settings as Bank | null };
+}
+export async function getAdminData() {
+  if (demoMode()) return { raffles: demoRaffles, reservations: demoReservations, tickets: demoRaffles.flatMap(r => demoTickets(r).map(t => ({ ...t, raffle_id: r.id }))), settings: null as Bank | null };
+  const db = adminDb();
+  const [raffles, reservations, tickets, { data: settings }] = await Promise.all([
+    fetchAll("raffles", "*", q => q.order("created_at", { ascending: false })),
+    fetchAll("reservations", "id,raffle_id,buyer_name,buyer_email,buyer_phone,numbers,amount_cents,status,receipt_path,payment_reference,created_at,confirmed_at", q => q.order("created_at", { ascending: false })),
+    fetchAll("tickets", "raffle_id,number,status", q => q.order("id", { ascending: true })),
+    db.from("club_settings").select("holder,bank_name,cbu,alias,whatsapp,instructions").eq("id",1).maybeSingle()
+  ]);
+  return { raffles: raffles as Raffle[], reservations: reservations as Reservation[], tickets: tickets as (Ticket & { raffle_id: string })[], settings: settings as Bank | null };
+}
+export function aggregate(raffles: Raffle[], reservations: Reservation[], tickets: Array<Ticket & { raffle_id: string }>) {
+  const confirmed = reservations.filter(r => r.status === "confirmed");
+  const pending = reservations.filter(r => r.status === "pending");
+  const revenue = confirmed.reduce((s, r) => s + r.amount_cents, 0);
+  const sold = tickets.filter(t => t.status === "sold").length;
+  const reserved = tickets.filter(t => t.status === "reserved").length;
+  const total = tickets.length;
+  const uniqueBuyers = new Set(confirmed.map(r => r.buyer_email.toLowerCase())).size;
+  const average = confirmed.length ? Math.round(revenue / confirmed.length) : 0;
+  const days = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date(); d.setUTCHours(12,0,0,0); d.setUTCDate(d.getUTCDate()-13+i);
+    const key = d.toISOString().slice(0,10);
+    return { key, label: `${d.getUTCDate()}/${d.getUTCMonth()+1}`, value: confirmed.filter(r => r.confirmed_at?.startsWith(key)).reduce((s, r) => s+r.amount_cents, 0) };
+  });
+  return { revenue, sold, reserved, total, pending: pending.length, uniqueBuyers, average, active: raffles.filter(r => r.status === "published").length, days };
+}

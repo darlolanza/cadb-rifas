@@ -1,0 +1,3 @@
+Este HTML es la demostración visual independiente creada para el Club.
+Usa datos locales, sin Supabase ni operaciones bancarias.
+El proyecto Next.js de la carpeta src/ es la implementación con API y migración reales.
