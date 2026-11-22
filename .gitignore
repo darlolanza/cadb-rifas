@@ -4,6 +4,8 @@ out
 .env
 .env.*
 !.env.example
+# Solo contiene variables públicas; nunca guardar secretos aquí
+!.env.production
 *.log
 .DS_Store
 *.tsbuildinfo
