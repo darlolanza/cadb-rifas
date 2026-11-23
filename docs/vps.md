@@ -38,7 +38,10 @@ sudo chmod 700 /var/lib/cadb-rifas/archivos
 ## 3. Instalar la aplicación
 
 ```bash
-sudo git clone https://github.com/darlolanza/cadb-rifas.git /opt/cadb-rifas
+# Como el repositorio es privado, usá una clave SSH de GitHub autorizada.
+# Cloná con tu usuario SSH habitual, no con root:
+git clone git@github.com:darlolanza/cadb-rifas.git
+sudo cp -a cadb-rifas/. /opt/cadb-rifas/
 sudo chown -R cadbapp:cadbapp /opt/cadb-rifas
 cd /opt/cadb-rifas
 sudo -u cadbapp npm install --no-audit
