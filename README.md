@@ -42,3 +42,13 @@ npm run build:cloudflare
 Las variables públicas `NEXT_PUBLIC_SITE_URL` y `NEXT_PUBLIC_NEON_AUTH_URL` se suministran también mediante `.env.production` al compilador de Next.js. Los valores de Neon Auth y del almacenamiento en `wrangler.jsonc` no son credenciales. **Nunca guardar en GitHub** `DATABASE_URL`, `NEON_AUTH_COOKIE_SECRET`, claves S3 ni `TURNSTILE_SECRET_KEY`.
 
 La **Site Key pública** de Turnstile ya está versionada en `.env.production` y `wrangler.jsonc`. La **Secret Key** debe permanecer en Cloudflare Workers como `TURNSTILE_SECRET_KEY`. Antes de habilitar rifas reales, confirmar que el widget Turnstile autoriza `cadb-rifas.ushapps.workers.dev`, que todos los secretos están presentes en el Worker correcto, que existe un administrador autorizado y que las pruebas funcionales y los requisitos legales están completos.
+
+## Primer ingreso del administrador
+
+Neon Auth tiene el administrador autorizado; el registro público de usuarios está deshabilitado.
+
+Cuando la versión actual esté publicada, abrir https://cadb-rifas.ushapps.workers.dev/admin/recuperar para solicitar un enlace al correo registrado. La persona autorizada establece su contraseña desde el enlace recibido y luego inicia sesión en /admin/login. No compartir el enlace ni la contraseña.
+
+En producción es recomendable usar un proveedor SMTP propio para los correos de acceso; verificar la entrega antes de habilitar operaciones reales.
+
+IMPORTANTE: Los secretos DATABASE_URL, NEON_AUTH_COOKIE_SECRET, NEON_STORAGE_ACCESS_KEY_ID, NEON_STORAGE_SECRET_ACCESS_KEY y TURNSTILE_SECRET_KEY deben estar presentes como Runtime Secrets del Worker, no solamente en Builds > Variables and Secrets. No subir sus valores al repositorio.
