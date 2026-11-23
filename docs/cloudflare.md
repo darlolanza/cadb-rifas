@@ -20,7 +20,7 @@ El comando `npm run build` solo crea `.next/` y **NO** genera el archivo `.open-
 Cuando se cree el proyecto Supabase, configurar en **Variables and Secrets** del Worker:
 
 ```
-NEXT_PUBLIC_SITE_URL=https://TU-APP.TU-SUBDOMINIO.workers.dev
+NEXT_PUBLIC_SITE_URL=https://cadb-rifas.ushapps.workers.dev
 NEXT_PUBLIC_SUPABASE_URL=https://TU-PROYECTO.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
 SUPABASE_SERVICE_ROLE_KEY=... # secreto, nunca commitear
@@ -42,3 +42,8 @@ npm run build:cloudflare
 ```
 
 Estas configuraciones no sustituyen las pruebas de punta a punta, la autorización legal del sorteo ni la verificación de ingreso real del dinero al CBU del Club.
+
+
+## Dominio vigente (23/11/2026)
+
+La dirección pública actual es `https://cadb-rifas.ushapps.workers.dev`. Si cambiás de cuenta de Cloudflare, los secretos se configuran nuevamente en el Worker que corresponda a esa cuenta. En Neon Auth se debe autorizar exactamente ese origen. En Turnstile se debe añadir el hostname `cadb-rifas.ushapps.workers.dev`; si cambian las claves del widget, actualizar `NEXT_PUBLIC_TURNSTILE_SITE_KEY` tanto para la compilación como en la configuración del Worker y `TURNSTILE_SECRET_KEY` como secreto.

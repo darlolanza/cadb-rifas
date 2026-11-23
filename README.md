@@ -35,9 +35,9 @@ npm run build:cloudflare
 
 ## Dominio de producción
 
-- Web pública: https://cadb-rifas.soydariolanza.workers.dev
-- Acceso al panel: https://cadb-rifas.soydariolanza.workers.dev/admin/login
-- Neon Auth: origen **autorizado** para `https://cadb-rifas.soydariolanza.workers.dev`.
+- Web pública: https://cadb-rifas.ushapps.workers.dev
+- Acceso al panel: https://cadb-rifas.ushapps.workers.dev/admin/login
+- Neon Auth: origen **autorizado** para `https://cadb-rifas.ushapps.workers.dev`.
 
 Las variables públicas `NEXT_PUBLIC_SITE_URL` y `NEXT_PUBLIC_NEON_AUTH_URL` se suministran también mediante `.env.production` al compilador de Next.js. Los valores de Neon Auth y del almacenamiento en `wrangler.jsonc` no son credenciales. **Nunca guardar en GitHub** `DATABASE_URL`, `NEON_AUTH_COOKIE_SECRET`, claves S3 ni `TURNSTILE_SECRET_KEY`.
 

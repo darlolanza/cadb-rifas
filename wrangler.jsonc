@@ -14,7 +14,7 @@
     "enabled": true
   },
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://cadb-rifas.soydariolanza.workers.dev",
+    "NEXT_PUBLIC_SITE_URL": "https://cadb-rifas.ushapps.workers.dev",
     "NEXT_PUBLIC_NEON_AUTH_URL": "https://ep-muddy-flower-bdoc0xta.neonauth.c-8.us-east-2.aws.neon.tech/neondb/auth",
     "NEON_AUTH_BASE_URL": "https://ep-muddy-flower-bdoc0xta.neonauth.c-8.us-east-2.aws.neon.tech/neondb/auth",
     "NEON_STORAGE_ENDPOINT": "https://br-icy-leaf-bdeq1o4x.storage.c-8.us-east-2.aws.neon.tech",
