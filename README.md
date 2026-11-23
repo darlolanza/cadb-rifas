@@ -21,7 +21,7 @@ Compilación: `npm run build:cloudflare`. Despliegue: `npx wrangler deploy`. Cop
 
 En **Secrets** de Workers configurar `DATABASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `NEON_STORAGE_ACCESS_KEY_ID`, `NEON_STORAGE_SECRET_ACCESS_KEY` y `TURNSTILE_SECRET_KEY`. No subir credenciales a GitHub ni exponerlas con `NEXT_PUBLIC_`.
 
-Las variables públicas `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` deben definirse también durante el build.
+Las variables públicas `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_NEON_AUTH_URL` y `NEXT_PUBLIC_TURNSTILE_SITE_KEY` están configuradas para el build en `.env.production`.
 
 Para operar rifas reales se requiere la autorización legal del sorteo ante IPRA. Deben probarse los circuitos y la seguridad en producción antes de abrir reservas. Sin credenciales privadas la app funciona únicamente en modo demo.
 
@@ -41,4 +41,4 @@ npm run build:cloudflare
 
 Las variables públicas `NEXT_PUBLIC_SITE_URL` y `NEXT_PUBLIC_NEON_AUTH_URL` se suministran también mediante `.env.production` al compilador de Next.js. Los valores de Neon Auth y del almacenamiento en `wrangler.jsonc` no son credenciales. **Nunca guardar en GitHub** `DATABASE_URL`, `NEON_AUTH_COOKIE_SECRET`, claves S3 ni `TURNSTILE_SECRET_KEY`.
 
-Aún faltan los secretos privados de Cloudflare Workers, el sitio de Turnstile y el registro del administrador en `public.admin_users`. Hasta entonces, las ventas permanecen deshabilitadas por el modo demo.
+La **Site Key pública** de Turnstile ya está versionada en `.env.production` y `wrangler.jsonc`. La **Secret Key** debe permanecer en Cloudflare Workers como `TURNSTILE_SECRET_KEY`. Antes de habilitar rifas reales, confirmar que el widget Turnstile autoriza `cadb-rifas.ushapps.workers.dev`, que todos los secretos están presentes en el Worker correcto, que existe un administrador autorizado y que las pruebas funcionales y los requisitos legales están completos.

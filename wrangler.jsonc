@@ -18,6 +18,7 @@
     "NEXT_PUBLIC_NEON_AUTH_URL": "https://ep-muddy-flower-bdoc0xta.neonauth.c-8.us-east-2.aws.neon.tech/neondb/auth",
     "NEON_AUTH_BASE_URL": "https://ep-muddy-flower-bdoc0xta.neonauth.c-8.us-east-2.aws.neon.tech/neondb/auth",
     "NEON_STORAGE_ENDPOINT": "https://br-icy-leaf-bdeq1o4x.storage.c-8.us-east-2.aws.neon.tech",
-    "NEON_STORAGE_REGION": "us-east-2"
+    "NEON_STORAGE_REGION": "us-east-2",
+    "NEXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAGPk1uwrLw6Fe5Yw"
   }
 }
