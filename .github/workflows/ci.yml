@@ -6,6 +6,20 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: cadb_test
+          POSTGRES_PASSWORD: cadb_test_only_password
+          POSTGRES_DB: cadb_rifas_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cadb_test -d cadb_rifas_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -13,6 +27,9 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm test
+      - run: npm run test:db
+        env:
+          DATABASE_URL: postgresql://cadb_test:cadb_test_only_password@127.0.0.1:5432/cadb_rifas_test
       - run: npm run typecheck
       - run: npm run build
         env:
