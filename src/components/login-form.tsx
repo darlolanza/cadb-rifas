@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { ArrowRight, LockKeyhole } from "lucide-react";
 export function LoginForm(){
@@ -9,5 +10,5 @@ export function LoginForm(){
     const {error}=await authClient.signIn.email({email,password});if(error)throw error;
     router.push("/admin");router.refresh();
   }catch(e){setError(e instanceof Error?e.message:"No se pudo iniciar sesión");}finally{setBusy(false);}}
-  return <form onSubmit={login} className="login-form"><label>Correo electrónico<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@club.com"/></label><label>Contraseña<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••••"/></label>{error&&<p className="form-error">{error}</p>}<button disabled={busy} className="primary-button wide">{busy?"Ingresando...":"Ingresar al panel"}<ArrowRight size={18}/></button><p className="login-hint"><LockKeyhole size={14}/> Solo administradores autorizados del Club.</p></form>;
+  return <form onSubmit={login} className="login-form"><label>Correo electrónico<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@club.com"/></label><label>Contraseña<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••••"/></label>{error&&<p className="form-error">{error}</p>}<button disabled={busy} className="primary-button wide">{busy?"Ingresando...":"Ingresar al panel"}<ArrowRight size={18}/></button><p className="login-hint"><LockKeyhole size={14}/> Solo administradores autorizados del Club.</p><p><Link href="/admin/recuperar">¿Primera vez o no recordás la contraseña?</Link></p></form>;
 }
