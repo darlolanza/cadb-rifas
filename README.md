@@ -1,44 +1,29 @@
-# CADB Rifas — Club de Amigos del Basket
+# CADB Rifas · Club de Amigos del Basket
 
-Plataforma Next.js + Cloudflare Workers + **Neon PostgreSQL, Neon Auth y Neon Object Storage**.
+Sistema original de rifas (Next.js 15, React 19, PostgreSQL) para instalar íntegramente en **tu VPS**. Cloudflare Tunnel publica el servicio y proporciona HTTPS, WAF y protección DDoS; ni Neon, ni Supabase, ni Cloudflare Workers almacenan datos de las rifas.
 
-## Qué incluye
-- Campañas con números disponibles, reservados y vendidos.
-- Reserva atómica: los números permanecen en standby, sin vencimiento automático.
-- Transferencia al CBU del Club; comprobante privado y confirmación manual por el administrador después de comprobar la acreditación bancaria.
-- Dashboard privado: ventas, pendientes, recaudación confirmada, compradores y CSV.
-- Creación de rifas en borrador y publicación solo después de configurar CBU y referencia de autorización.
+**Guía de instalación:** [docs/vps.md](docs/vps.md).
 
-## Preparación de Neon
-- Proyecto Neon: `long-mode-51544907`, base `neondb` y rama `production`.
-- SQL ya aplicado: `neon/migrations/20261122_initial.sql`.
-- Neon Auth (Better Auth) habilitado.
-- Buckets de Neon Storage: `comprobantes` (privado) y `portadas-rifas` (público).
-- Dar de alta la identidad del administrador en Neon Auth y **autorizar su ID** en `public.admin_users`. Registrarse por sí solo no habilita el panel.
+Características: campañas, emisión de 10 a 5.000 números, reserva transaccional sin caducidad automática, pago por transferencia bancaria (verificación manual), comprobantes privados guardados en el VPS, panel privado de administración, dashboard, CSV y correo opcional por Resend.
 
-## Cloudflare
-Compilación: `npm run build:cloudflare`. Despliegue: `npx wrangler deploy`. Copiar los nombres de variables desde `.env.example`.
+- Base propia: `cadb_rifas` (PostgreSQL local) con migración `db/migrations/001_initial.sql`.
+- Usuario administrador interno generado con `scripts/create-admin.mjs` y contraseña almacenada como hash scrypt, sin altas públicas.
+- Sesión revocable en PostgreSQL y cookie HttpOnly/SameSite.
+- Archivos de reservas en `DATA_DIR` (fuera de `public/`, accesibles solamente por usuario administrador).
+- La app **rechaza reservas reales** si no está configurado Turnstile en producción.
+- El flujo de cobro **no confirma** una transferencia por fotografía; requiere revisión del banco por un administrador.
 
-En **Secrets** de Workers configurar `DATABASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `NEON_STORAGE_ACCESS_KEY_ID`, `NEON_STORAGE_SECRET_ACCESS_KEY` y `TURNSTILE_SECRET_KEY`. No subir credenciales a GitHub ni exponerlas con `NEXT_PUBLIC_`.
+## Desarrollo y pruebas
 
-Las variables públicas `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` deben definirse también durante el build.
-
-Para operar rifas reales se requiere la autorización legal del sorteo ante IPRA. Deben probarse los circuitos y la seguridad en producción antes de abrir reservas. Sin credenciales privadas la app funciona únicamente en modo demo.
-
-## Pruebas
 ```bash
 npm install
+cp .env.example .env.local
 npm test
 npm run typecheck
-npm run build:cloudflare
+npm run build
+npm run dev
 ```
 
-## Dominio de producción
+Sin credenciales o Turnstile, se muestra una demo con datos ficticios, sin aceptación de reservas. Para producción, seguir [docs/vps.md](docs/vps.md), configurar PostgreSQL, almacenamiento, administrador y el dominio real.
 
-- Web pública: https://cadb-rifas.soydariolanza.workers.dev
-- Acceso al panel: https://cadb-rifas.soydariolanza.workers.dev/admin/login
-- Neon Auth: origen **autorizado** para `https://cadb-rifas.soydariolanza.workers.dev`.
-
-Las variables públicas `NEXT_PUBLIC_SITE_URL` y `NEXT_PUBLIC_NEON_AUTH_URL` se suministran también mediante `.env.production` al compilador de Next.js. Los valores de Neon Auth y del almacenamiento en `wrangler.jsonc` no son credenciales. **Nunca guardar en GitHub** `DATABASE_URL`, `NEON_AUTH_COOKIE_SECRET`, claves S3 ni `TURNSTILE_SECRET_KEY`.
-
-Aún faltan los secretos privados de Cloudflare Workers, el sitio de Turnstile y el registro del administrador en `public.admin_users`. Hasta entonces, las ventas permanecen deshabilitadas por el modo demo.
+**Nota legal:** verificar permisos de rifa con el IPRA de Tierra del Fuego, las bases del sorteo y el tratamiento de datos personales antes de vender números.

@@ -1,0 +1,25 @@
+[Unit]
+Description=CADB Rifas - Next.js en VPS
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cadbapp
+Group=cadbapp
+WorkingDirectory=/opt/cadb-rifas
+Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3000
+ExecStart=/usr/bin/env node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/cadb-rifas/.next /var/lib/cadb-rifas/archivos
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

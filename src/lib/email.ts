@@ -1,4 +1,4 @@
-import { adminDb } from "./neon-db";
+import { adminDb } from "./db";
 import { money, padded, siteUrl } from "./format";
 const clean = (text:string) => text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 /** Opcional: requiere proveedor Resend y dominio del Club validado. El pago NO depende del email. */

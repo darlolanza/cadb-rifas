@@ -23,14 +23,14 @@ test('todos los archivos Typescript / TSX tienen sintaxis válida',async()=>{
   assert.deepEqual(problems,[]);
 });
 test('la reserva bloquea tickets bajo transacción y chequea disponibilidad',()=>{
-  const sql=source('neon/migrations/20261122_initial.sql');
+  const sql=source('db/migrations/001_initial.sql');
   assert.match(sql,/for update\s+loop/i);
   assert.match(sql,/v_ticket\.status <> 'available'/);
   assert.match(sql,/status = 'reserved'/);
   assert.doesNotMatch(sql,/interval '\d+ minutes'.*expire/i);
 });
 test('aprobar o rechazar es una decisión exclusiva del administrador',()=>{
-  const sql=source('neon/migrations/20261122_initial.sql');
+  const sql=source('db/migrations/001_initial.sql');
   assert.match(sql,/if not exists \(select 1 from public\.admin_users/i);
   assert.match(sql,/status = 'sold'/);
   assert.match(sql,/status='available', reservation_id=null/);
@@ -39,10 +39,10 @@ test('aprobar o rechazar es una decisión exclusiva del administrador',()=>{
   assert.match(route,/!parsed\.data\.verified/);
 });
 test('comprobantes privados y nunca se exponen tokens de servidor al browser',()=>{
-  const sql=source('neon/migrations/20261122_initial.sql');
-  assert.match(source('src/lib/neon-db.ts'),/comprobantes/);
-  assert.match(source('src/app/api/admin/comprobantes/[id]/route.ts'),/createSignedUrl/);
-  assert.match(source('src/lib/neon-db.ts'),/NEON_STORAGE_SECRET_ACCESS_KEY/);
+  const sql=source('db/migrations/001_initial.sql');
+  assert.match(source('src/lib/db.ts'),/comprobantes/);
+  assert.match(source('src/app/api/admin/comprobantes/[id]/archivo/route.ts'),/guard\(\)/);
+  assert.match(source('src/lib/db.ts'),/DATA_DIR/);
   const gitignore=source('.gitignore');assert.match(gitignore,/\.env\.\*/);
 });
 test('existen todas las rutas públicas y privadas',()=>{
@@ -50,7 +50,7 @@ test('existen todas las rutas públicas y privadas',()=>{
 });
 
 test('el CBU se congela al reservar y no cambia en la reserva pendiente',()=>{
-  const sql=source('neon/migrations/20261122_initial.sql');
+  const sql=source('db/migrations/001_initial.sql');
   assert.match(sql,/bank_snapshot jsonb not null/);
   assert.match(sql,/token_hash, bank_snapshot/);
   assert.match(sql,/p_token_hash, v_bank/);
@@ -61,5 +61,5 @@ test('el CBU se congela al reservar y no cambia en la reserva pendiente',()=>{
 test('las rutas de subida validan los bytes y mantienen comprobantes privados',()=>{
   assert.match(source('src/app/api/reservas/[id]/comprobante/route.ts'),/matchesFileSignature\(bytes, file\.type\)/);
   assert.match(source('src/app/api/admin/portadas/route.ts'),/matchesFileSignature\(bytes, file\.type\)/);
-  assert.match(source('neon/migrations/20261122_initial.sql'),/revoke all on function public\.create_raffle_tickets\(\)/);
+  assert.match(source('db/migrations/001_initial.sql'),/revoke all on function public\.create_raffle_tickets\(\)/);
 });

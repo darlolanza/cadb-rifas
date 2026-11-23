@@ -4,7 +4,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowLeft, ChartNoAxesCombined, ExternalLink, LayoutDashboard, LogOut, Menu, Plus, Settings, Ticket, Wallet, X } from "lucide-react";
 import { Brand } from "@/components/brand";
-import { authClient } from "@/lib/auth-client";
 
 const nav = [
   {href:"/admin",title:"Resumen general",icon:LayoutDashboard},
@@ -17,7 +16,7 @@ export function AdminShell({children,title,description,action,isDemo=false}:{chi
   const pathname=usePathname(); const router=useRouter();const [open,setOpen]=useState(false);
   const signOut=async()=>{
     if(isDemo)return router.push("/");
-    await authClient.signOut();router.push("/admin/login");router.refresh();
+    await fetch("/api/auth/logout",{method:"POST"});router.push("/admin/login");router.refresh();
   };
   return <div className="admin-app"><div className={`admin-mobile-scrim ${open?"visible":""}`} onClick={()=>setOpen(false)}/>
     <aside className={`admin-sidebar ${open?"open":""}`}><div className="admin-brand"><Brand inverse/><button className="admin-close" onClick={()=>setOpen(false)}><X size={20}/></button></div>

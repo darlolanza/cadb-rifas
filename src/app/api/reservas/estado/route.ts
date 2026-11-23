@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { adminDb } from "@/lib/neon-db";
+import { adminDb } from "@/lib/db";
 import { demoMode } from "@/lib/format";
 import { fail, ok } from "@/lib/http";
 export async function POST(request: Request) {

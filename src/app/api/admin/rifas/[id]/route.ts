@@ -1,5 +1,5 @@
 import { guard, fail, ok } from "@/lib/http";
-import { adminDb } from "@/lib/neon-db";
+import { adminDb } from "@/lib/db";
 import { demoMode } from "@/lib/format";
 import { z } from "zod";
 import { raffleSchema } from "@/lib/validation";

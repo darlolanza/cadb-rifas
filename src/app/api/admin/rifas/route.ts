@@ -1,5 +1,5 @@
 import { guard, fail, ok } from "@/lib/http";
-import { adminDb } from "@/lib/neon-db";
+import { adminDb } from "@/lib/db";
 import { raffleSchema } from "@/lib/validation";
 import { demoMode } from "@/lib/format";
 export async function POST(request: Request) {

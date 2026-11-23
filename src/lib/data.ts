@@ -1,4 +1,4 @@
-import { adminDb } from "./neon-db";
+import { adminDb } from "./db";
 import { demoMode } from "./format";
 import { demoPublic, demoRaffles, demoTickets, demoReservations } from "./demo";
 import type { Bank, PublicRaffle, Raffle, Reservation, Ticket } from "./types";
