@@ -74,3 +74,10 @@ BEGIN
  END IF;
  RETURN NEW;
 END; $function$;
+
+
+-- Stock comercial pequeño: admite desde una unidad; los sorteos mantienen
+-- el mínimo de diez números definido originalmente.
+ALTER TABLE public.raffles DROP CONSTRAINT IF EXISTS raffles_ticket_count_check;
+ALTER TABLE public.raffles ADD CONSTRAINT raffles_ticket_count_check
+ CHECK (ticket_count BETWEEN 1 AND 5000 AND (mode='sale' OR ticket_count>=10));
