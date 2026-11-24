@@ -305,7 +305,7 @@
   pointer-events:none;
   user-select:none;
   /* Lleva las áreas claras del escudo hacia el amarillo del arte de referencia. */
-  filter:sepia(1) saturate(3.3) hue-rotate(348deg) contrast(1.12);
+  image-rendering:auto;
 }
 .hero-visual-art .hero-visual-over { z-index:2; }
 .hero-visual-art .visual-side-label { z-index:2; }
