@@ -446,3 +446,36 @@
 .partial-paid-buyer-numbers span{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#155e38;background:white;border:1px solid #b7d7c1;padding:7px 10px;border-radius:5px;font-size:14px;font-weight:800}
 .partial-paid-buyer p{font-size:12px;line-height:1.5;color:#315942;margin:0}
 @media(max-width:520px){.payment-number-choice{flex:1;justify-content:center;min-width:76px}.payment-number-fieldset{padding:13px}}
+
+
+/* Ventas: hacer legible una compra con confirmación parcial en todas sus operaciones. */
+.sales-table tr.split-sale-row td{vertical-align:middle}
+.sales-table tr.split-sale-pending{background:#fffaf0}
+.sales-table tr.split-sale-processed{background:#f6fbf7}
+.sales-table tr.split-sale-pending .sale-ticket-cell{box-shadow:inset 3px 0 0 #d39a23}
+.sales-table tr.split-sale-processed .sale-ticket-cell{box-shadow:inset 3px 0 0 #368658}
+.sale-ticket-cell>.sale-split-details{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:9px}
+.sale-split-tag{display:inline-flex;align-items:center;gap:6px;max-width:100%;font-size:11px;line-height:1.3;font-weight:800;color:#27372c;background:#edf2ed;border:1px solid #bfcbbf;border-radius:4px;padding:5px 8px}
+.sale-split-line{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;line-height:1.45;font-weight:600}
+.sale-split-line svg{flex:none}
+.sale-split-line.confirmed{color:#187548}
+.sale-split-line.pending{color:#9d6611}
+.sale-split-line.cancelled{color:#8f4b46}
+.sale-split-operation{display:block;color:#757575;font-size:11px;line-height:1.45;margin:2px 0 0}
+.sale-split-modal-summary{margin:17px 0;padding:17px;border:1px solid #e5d49f;border-radius:9px;background:#fffaf0}
+.sale-split-modal-title{display:flex;align-items:center;gap:9px;color:#765315;font-size:15px}
+.sale-split-modal-numbers{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+.sale-split-modal-numbers>div{min-width:0;border:1px solid;border-radius:7px;padding:12px;background:#fff}
+.sale-split-modal-numbers>.done{border-color:#b5d6bf;background:#f0f9f2;color:#16653e}
+.sale-split-modal-numbers>.to-do{border-color:#e9cf83;background:#fff3cd;color:#84560b}
+.sale-split-modal-numbers span{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:850;letter-spacing:.04em}
+.sale-split-modal-numbers strong{display:block;font-size:19px;line-height:1.35;letter-spacing:.025em;margin-top:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.sale-split-modal-numbers small{display:block;font-size:11px;margin-top:6px}
+.sale-split-modal-summary>p{margin:0;font-size:12px;line-height:1.55;color:#5e5747}
+.payment-remaining-action{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+.payment-remaining-confirm{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:51px;padding:12px 17px;border:0;border-radius:7px;background:#157448;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.payment-remaining-confirm:hover:not(:disabled){background:#095f37}
+.payment-remaining-confirm:disabled{background:#dce6df;color:#61776b;cursor:not-allowed}
+.payment-remaining-action small{font-size:12px;color:#58655d;line-height:1.5}
+.payment-remaining-confirm:focus-visible,.sale-split-modal-summary button:focus-visible{outline:3px solid #dcab37;outline-offset:3px}
+@media(max-width:560px){.sale-split-modal-numbers{grid-template-columns:1fr}.sale-split-modal-summary{padding:13px}.sale-split-modal-numbers strong{font-size:17px}}
