@@ -6,7 +6,7 @@ import { demoMode } from "@/lib/format";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
   const {slug}=await params;const data=await getRaffle(slug);
-  return {title:data?.raffle.title || "Rifa",description:data?.raffle.summary || "Rifas del Club"};
+  return {title:data?.raffle.title || "Bono",description:data?.raffle.summary || "Bonos del Club"};
 }
 export default async function RafflePage({params}:{params:Promise<{slug:string}>}) {
   const {slug}=await params;const data=await getRaffle(slug);if(!data)notFound();
