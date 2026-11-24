@@ -34,7 +34,7 @@ export function PrizeEditor({raffle,initial,isDemo}:{raffle:Raffle;initial:Array
  }
  return <section className="panel prize-editor" id="premios">
   <div className="prize-editor-heading">
-   <div><span className="eyebrow gold-text">03 / PREMIOS</span><h2>Premios de la rifa</h2>
+   <div><span className="eyebrow gold-text">03 / PREMIOS</span><h2>Premios del bono</h2>
     <p>Cargá tantos premios como necesites (hasta 50) y ordenalos de primero a último antes de publicar. Cada número vendido solo puede ganar una vez.</p>
    </div><div className="prize-editor-total"><Trophy size={20}/><strong>{prizes.length}</strong><span>{prizes.length===1?"premio":"premios"}</span></div>
   </div>
