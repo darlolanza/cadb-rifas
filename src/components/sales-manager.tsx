@@ -22,14 +22,36 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
   const [error,setError]=useState("");
   const [notification,setNotification]=useState<string|null>(null);
   const matches=useMemo(()=>reservations.filter(r => (status==="all" || r.status===status) && (raffleId==="all" || r.raffle_id===raffleId) && (r.buyer_name.toLowerCase().includes(query.toLowerCase()) || r.buyer_email.toLowerCase().includes(query.toLowerCase()) || r.numbers.join(" ").includes(query))),[query,status,raffleId,reservations]);
-  const linkedConfirmed=useMemo(()=>{
-    const related=new Map<string,number[]>();
-    for(const r of reservations){
-      if(!r.parent_reservation_id||r.status!=="confirmed")continue;
-      related.set(r.parent_reservation_id,[...(related.get(r.parent_reservation_id)||[]),...r.numbers]);
+  // Reunir las operaciones derivadas por reserva de origen. No se modifica
+  // el estado de ningún número: esta agrupación es solo de presentación.
+  const partialGroups=useMemo(()=>{
+    const groups=new Map<string,{confirmed:number[];pending:number[];cancelled:number[]}>();
+    const parents=new Map(reservations.map(r=>[r.id,r]));
+    for(const item of reservations){
+      if(!item.parent_reservation_id)continue;
+      const parent=parents.get(item.parent_reservation_id);
+      if(!parent)continue;
+      const group=groups.get(parent.id)||{confirmed:[],pending:[],cancelled:[]};
+      if(item.status==="confirmed")group.confirmed.push(...item.numbers);
+      groups.set(parent.id,group);
     }
-    return related;
+    for(const [id,group] of groups){
+      const parent=parents.get(id);
+      if(!parent)continue;
+      if(parent.status==="pending")group.pending.push(...parent.numbers);
+      else if(parent.status==="confirmed")group.confirmed.push(...parent.numbers);
+      else if(parent.status==="rejected")group.cancelled.push(...parent.numbers);
+      group.confirmed.sort((a,b)=>a-b);
+      group.pending.sort((a,b)=>a-b);
+      group.cancelled.sort((a,b)=>a-b);
+    }
+    return groups;
   },[reservations]);
+  const groupFor=(r:Reservation)=>partialGroups.get(r.parent_reservation_id||r.id);
+  const ticketText=(numbers:number[])=>numbers.map(n=>padded(n,999)).join(" · ");
+  const remainingPartial=!!view&&view.status==="pending"&&!!groupFor(view);
+  const lastPending=remainingPartial&&view.numbers.length===1;
+  const canConfirm=checked&&bankRef.trim().length>=4&&selectedNumbers.length>0&&!busy&&!isDemo;
   const statusLabel=(s:string)=>s==="pending"?"Pendiente":s==="confirmed"?"Confirmado":"Rechazado";
   const choose=(r:Reservation)=>{setView(r);setBankRef("");setChecked(false);setSlide(0);setError("");setRecentConfirmation(null);setSelectedNumbers(r.status==="pending"&&r.numbers.length===1?[...r.numbers]:[]);};
   async function review(action:"confirm"|"reject"){
@@ -115,13 +137,42 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
       <a className={`outline-button ${isDemo?"disabled-link":""}`} href={isDemo?"#":`/api/admin/exportar${raffleId!=="all"?`?rifa=${encodeURIComponent(raffleId)}`:""}`} onClick={e=>isDemo&&e.preventDefault()}><Download size={16}/> Exportar CSV</a>
     </div>
     <div className="panel table-panel"><div className="table-scroll"><table className="sales-table"><thead><tr><th>COMPRADOR</th><th>BONO / NÚMEROS</th><th>IMPORTE</th><th>COMPROBANTE / PAGO</th><th>ESTADO</th><th></th></tr></thead><tbody>
-      {matches.map(r=><tr key={r.id}><td><strong>{r.buyer_name}</strong><small>{r.buyer_email}</small></td><td><strong>{raffles.find(x=>x.id===r.raffle_id)?.title || "Bono"}</strong><small className="mono">{r.numbers.map(n=>padded(n,999)).join(" · ")}</small>{r.parent_reservation_id?<small>Confirmación parcial</small>:linkedConfirmed.has(r.id)?<small>{linkedConfirmed.get(r.id)?.length} confirmado(s) en otra operación · {r.numbers.length} {r.status==="pending"?"pendiente(s)":"restante(s)"}</small>:null}</td><td className="money-cell">{money(r.amount_cents)}</td><td>{r.status==="confirmed"?<span className="receipt-tag" title="Pago acreditado y validado por el administrador"><CheckCircle2 size={14}/> Recibido</span>:r.status==="rejected"?<span className="receipt-empty">Rechazado</span>:<span className="receipt-empty">{r.receipt_path?"Adjuntado · por validar":"Pendiente de validar"}</span>}</td><td><span className={`status-badge ${r.status}`}>{statusLabel(r.status)}</span></td><td><button className="open-row" onClick={()=>choose(r)} aria-label={`Ver reserva de ${r.buyer_name}`}><Eye size={18}/></button></td></tr>)}
+      {matches.map(r=>{
+        const group=groupFor(r);
+        const groupPending=group?.pending||[];
+        const groupConfirmed=group?.confirmed||[];
+        return <tr key={r.id} className={group?`split-sale-row ${r.status==="pending"?"split-sale-pending":"split-sale-processed"}`:""}>
+          <td><strong>{r.buyer_name}</strong><small>{r.buyer_email}</small></td>
+          <td className="sale-ticket-cell">
+            <strong>{raffles.find(x=>x.id===r.raffle_id)?.title||"Bono"}</strong>
+            {group?<div className="sale-split-details">
+              <span className="sale-split-tag"><CheckCircle2 size={13}/> Compra parcialmente confirmada</span>
+              {!!groupConfirmed.length&&<span className="sale-split-line confirmed"><CheckCircle2 size={15}/> <strong>Confirmados:</strong> {ticketText(groupConfirmed)}</span>}
+              {!!groupPending.length&&<span className="sale-split-line pending"><Clock3 size={15}/> <strong>{groupPending.length===1?"Pendiente:":"Pendientes:"}</strong> {ticketText(groupPending)}</span>}
+              {!!group.cancelled.length&&<span className="sale-split-line cancelled"><XCircle size={15}/> <strong>Liberados:</strong> {ticketText(group.cancelled)}</span>}
+              <small className="sale-split-operation">{r.status==="pending"?"Esta operación contiene los números pendientes":r.parent_reservation_id?"Esta operación registra números ya pagados":"Estado de la reserva original"}</small>
+            </div>:<small className="mono">{ticketText(r.numbers)}</small>}
+          </td>
+          <td className="money-cell">{money(r.amount_cents)}</td>
+          <td>{r.status==="confirmed"?<span className="receipt-tag" title="Pago acreditado y validado por el administrador"><CheckCircle2 size={14}/> Recibido</span>:r.status==="rejected"?<span className="receipt-empty">Rechazado</span>:<span className="receipt-empty">{r.receipt_path?"Adjuntado · por validar":"Pendiente de validar"}</span>}</td>
+          <td><span className={`status-badge ${r.status}`}>{statusLabel(r.status)}</span></td>
+          <td><button className="open-row" onClick={()=>choose(r)} title={r.status==="pending"&&group?"Resolver números pendientes":"Ver detalle de reserva"} aria-label={r.status==="pending"&&group?`Resolver números pendientes de ${r.buyer_name}`:`Ver reserva de ${r.buyer_name}`}><Eye size={18}/></button></td>
+        </tr>;
+      })}
       {!matches.length&&<tr><td colSpan={6} className="no-results">No hay reservas que coincidan con estos filtros.</td></tr>}
     </tbody></table></div><div className="table-footer">{matches.length} operaciones mostradas <span>Solo las confirmadas suman a la recaudación</span></div></div>
     {view&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setView(null)}}><div className="review-modal" role="dialog" aria-modal="true" aria-labelledby="review-title">
-      <div className="modal-top"><div><div className="eyebrow gold-text">DETALLE DE RESERVA</div><h2 id="review-title">Verificar transferencia.</h2></div><button onClick={()=>setView(null)} aria-label="Cerrar"><X size={22}/></button></div>
+      <div className="modal-top"><div><div className="eyebrow gold-text">DETALLE DE RESERVA</div><h2 id="review-title">{lastPending?`Resolver número ${padded(view.numbers[0],999)}`:remainingPartial?"Resolver números pendientes":"Verificar transferencia."}</h2></div><button onClick={()=>setView(null)} aria-label="Cerrar"><X size={22}/></button></div>
       <div className="modal-section"><span>COMPRADOR</span><strong>{view.buyer_name}</strong><p>{view.buyer_email} · {view.buyer_phone}</p></div>
-      <div className="modal-number-summary"><div><span>NÚMEROS</span><strong>{view.numbers.map(n=>padded(n,999)).join(" · ")}</strong></div><div><span>IMPORTE</span><strong>{money(view.amount_cents)}</strong></div></div>
+      {remainingPartial&&<div className="sale-split-modal-summary">
+        <div className="sale-split-modal-title"><Clock3 size={20}/><strong>{lastPending?"Queda un número por resolver":"Quedan números por resolver"}</strong></div>
+        <div className="sale-split-modal-numbers">
+          <div className="done"><span><CheckCircle2 size={16}/> YA CONFIRMADOS</span><strong>{ticketText(groupFor(view)?.confirmed||[])}</strong></div>
+          <div className="to-do"><span><Clock3 size={16}/> {lastPending?"NÚMERO PENDIENTE":"NÚMEROS PENDIENTES"}</span><strong>{ticketText(view.numbers)}</strong><small>{money(view.amount_cents)} pendientes de acreditar</small></div>
+        </div>
+        <p>Los números ya confirmados no se modificarán. Solo podés confirmar o liberar los pendientes.</p>
+      </div>}
+      <div className="modal-number-summary"><div><span>{remainingPartial?"NÚMEROS POR RESOLVER":"NÚMEROS"}</span><strong>{ticketText(view.numbers)}</strong></div><div><span>{remainingPartial?"IMPORTE PENDIENTE":"IMPORTE"}</span><strong>{money(view.amount_cents)}</strong></div></div>
       {recentConfirmation&&view.status==="pending"&&<div className="partial-confirmed-notice" role="status">
         <CheckCircle2 size={20}/><div><strong>{recentConfirmation.numbers.map(n=>padded(n,999)).join(" · ")} · Recibidos</strong>
         <p>{money(recentConfirmation.amount)} acreditados. El resto sigue reservado y pendiente.</p>
@@ -136,8 +187,8 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
       </div>
       {view.status==="pending"&&<>
         <fieldset className="payment-number-fieldset" disabled={busy||isDemo}>
-          <legend>Números que vas a confirmar</legend>
-          <p>Elegí únicamente los números cuyo pago ya se acreditó. Los demás seguirán pendientes.</p>
+          <legend>{remainingPartial?"Seleccioná los números pendientes a confirmar":"Números que vas a confirmar"}</legend>
+          <p>{lastPending?"El número restante ya está seleccionado. Verificá el pago antes de confirmarlo.":"Elegí únicamente los números cuyo pago ya se acreditó. Los demás seguirán pendientes."}</p>
           <div className="payment-number-selection">
             {view.numbers.map(number=><label key={number} className={`payment-number-choice ${selectedNumbers.includes(number)?"selected":""}`}>
               <input type="checkbox" checked={selectedNumbers.includes(number)}
@@ -158,9 +209,12 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
         <label className="verify-check"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/> <span>Verifiqué el dinero acreditado en la cuenta del Club.</span></label>
         {error&&<p className="form-error">{error}</p>}
         <div className="modal-actions">
-          <button disabled={busy||isDemo} className="danger-outline" onClick={()=>review("reject")}><XCircle size={17}/> Cancelar pendientes y liberar</button>
+          <button type="button" disabled={busy||isDemo} className="danger-outline" onClick={()=>review("reject")}><XCircle size={17}/> {lastPending?`Liberar ${padded(view.numbers[0],999)}`:"Cancelar pendientes y liberar"}</button>
         </div>
-        <div className={`payment-verify-slider ${busy?"is-busy":""}`}>
+        {lastPending?<div className="payment-remaining-action">
+          <button type="button" className="payment-remaining-confirm" disabled={!canConfirm} onClick={()=>void review("confirm")}><CheckCircle2 size={19}/> Confirmar {padded(view.numbers[0],999)}</button>
+          <small>Se confirmará exclusivamente este número cuando hayas verificado la acreditación bancaria.</small>
+        </div>:<div className={`payment-verify-slider ${busy?"is-busy":""}`}>
           <div className="payment-verify-slider-head"><CheckCircle2 size={19}/> <strong>Validar pago y marcar como recibido</strong></div>
           <p>Deslizá al final para confirmar únicamente los números seleccionados. Los demás seguirán pendientes.</p>
           <div className="payment-verify-track">
@@ -185,7 +239,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
             />
           </div>
           {!checked||bankRef.trim().length<4?<small>Para activar el control, seleccioná números, ingresá la referencia bancaria y marcá la verificación.</small>:<small>El pago se confirma solamente al completar el deslizamiento.</small>}
-        </div>
+        </div>}
       </>}
       {view.status!=="pending"&&<div className={`alert ${view.status==="confirmed"?"success":"error"}`}>Reserva {statusLabel(view.status).toLowerCase()}. {view.payment_reference&&`Referencia: ${view.payment_reference}`}</div>}
       {view.status==="confirmed"&&!isDemo&&<div style={{marginTop:18,display:"flex",flexDirection:"column",gap:9}}>
