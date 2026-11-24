@@ -49,7 +49,7 @@ Neon Auth tiene el administrador autorizado; el registro público de usuarios es
 
 Cuando la versión actual esté publicada, abrir https://cadb-rifas.ushapps.workers.dev/admin/recuperar para solicitar un enlace al correo registrado. La persona autorizada establece su contraseña desde el enlace recibido y luego inicia sesión en /admin/login. No compartir el enlace ni la contraseña.
 
-En producción es recomendable usar un proveedor SMTP propio para los correos de acceso; verificar la entrega antes de habilitar operaciones reales.
+Los correos de acceso y recuperación de contraseña pertenecen a Neon Auth; la confirmación de pagos por WhatsApp es un flujo independiente.
 
 IMPORTANTE: Los secretos DATABASE_URL, NEON_AUTH_COOKIE_SECRET, NEON_STORAGE_ACCESS_KEY_ID, NEON_STORAGE_SECRET_ACCESS_KEY y TURNSTILE_SECRET_KEY deben estar presentes como Runtime Secrets del Worker, no solamente en Builds > Variables and Secrets. No subir sus valores al repositorio.
 
@@ -72,23 +72,10 @@ El panel grande muestra **1.º premio, 2.º premio, 3.º premio...** y el nombre
 
 **Autorización:** la modalidad de sorteo digital debe contar con la aprobación expresa del IPRA. El formulario guarda esa referencia, pero no constituye una validación legal automática. Mantener los sorteos reales deshabilitados hasta contar con el permiso y con resultados auditados.
 
+## Confirmación de pago por WhatsApp
 
-## Correo automático después de confirmar el pago
+El administrador verifica la transferencia y confirma el pago desde `/admin/ventas`. El estado y los números vendidos se guardan en Neon sin depender de servicios de mensajería.
 
-La ruta `PATCH /api/admin/reservas/[id]` valida que el administrador haya verificado la transferencia y cargado una referencia bancaria. Tras completar `review_reservation` con estado `confirmed`, llama a `sendConfirmation(id)` en `src/lib/email.ts`. El correo contiene nombre de la persona, nombre de la rifa, importe acreditado, números vendidos y enlace público. **No se envía al crear una reserva o adjuntar un comprobante.**
+Al confirmar, o al abrir una reserva confirmada, el administrador puede seleccionar **Enviar confirmación por WhatsApp**. Se abre un chat con el número del comprador y un mensaje precargado con la rifa, los números y el importe acreditado; el envío requiere que el administrador presione Enviar en WhatsApp.
 
-En **Cloudflare Worker → Settings → Variables and secrets → Runtime** configurar:
-- `RESEND_API_KEY`: **Secret**, clave privada de Resend. No almacenarla en GitHub, ni como variable pública.
-- `MAIL_FROM`: **Variable** del tipo `Club de Amigos del Basket <rifas@TU-DOMINIO-VERIFICADO>`. Reemplazar el ejemplo por un remitente realmente validado en Resend.
-
-Antes de enviar a compradores reales, verificar un dominio propio en [Resend](https://resend.com/domains), configurar los registros DNS solicitados y hacer una prueba de envío a una casilla controlada. La URL `*.workers.dev` es la dirección de la aplicación, **no** un dominio de correo propio verificable por el Club. Sin dominio validado, el modo de prueba puede restringir los destinatarios. No enviar claves por chat ni publicarlas.
-
-El panel de ventas ahora informa si el servicio **aceptó** el mensaje o si quedó pendiente. Un fallo de correo **no revierte ni duplica el pago** y se puede utilizar el botón **Reenviar correo de confirmación** sobre una reserva confirmada. El botón de reenvío es una acción explícita del administrador y puede generar un segundo correo: usarlo solo cuando sea necesario. La respuesta exitosa de Resend confirma aceptación del envío, no entrega final en la bandeja de entrada. Para comprobar entrega, revisar los logs del proveedor.
-
-## Correos de confirmación por Gmail
-
-Después de confirmar un pago, el sistema intenta enviar el comprobante con los números mediante Gmail SMTP. El pago queda confirmado aunque Gmail no entregue el mensaje; el panel muestra el error y permite el reenvío manual.
-
-En Cloudflare Workers → `cadb-rifas` → Settings → Variables and Secrets, guardar `GMAIL_APP_PASSWORD` como **Secret** (contraseña de aplicación de Google, nunca la contraseña normal). El remitente predeterminado es `clubamigosdelbasketush@gmail.com`; `GMAIL_USER` es opcional. No publicar la contraseña en GitHub. La compatibilidad con Node.js ya está habilitada en `wrangler.jsonc`.
-
-El envío real requiere desplegar la versión actualizada y probar con una reserva de prueba confirmada, verificando la recepción y la opción de reenvío.
+No se realizan envíos automáticos de correo electrónico ni se utilizan SMTP, Gmail, Resend o Nodemailer para confirmar pagos. Los correos de recuperación de acceso gestionados por Neon Auth son independientes de esta función.
