@@ -160,22 +160,28 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
     <div className="panel table-panel"><div className="table-scroll"><table className="sales-table"><thead><tr><th>COMPRADOR</th><th>BONO / NÚMEROS</th><th>IMPORTE</th><th>COMPROBANTE / PAGO</th><th>ESTADO</th><th></th></tr></thead><tbody>
       {matches.map(r=>{
         const group=groupFor(r);
-        const groupPending=group?.pending||[];
-        const groupConfirmed=group?.confirmed||[];
+        const groupPending=group?.pending||(r.status==="pending"?r.numbers:[]);
+        const groupConfirmed=group?.confirmed||(r.status==="confirmed"?r.numbers:[]);
+        const groupCancelled=group?.cancelled||(r.status==="rejected"?r.numbers:[]);
         const totalAmount=group?group.confirmedAmount+group.pendingAmount:Number(r.amount_cents);
         const groupState=group?(group.pending.length?"pending":group.confirmed.length?"confirmed":"rejected"):r.status;
         const statusText=group?.pending.length&&group.confirmed.length?"Parcial · pendiente":group?.cancelled.length&&group.confirmed.length?"Parcial · liberado":statusLabel(groupState);
-        return <tr key={r.id} className={group?`split-sale-row ${groupPending.length?"split-sale-pending":"split-sale-processed"}`:""}>
+        const rowTone=groupPending.length?"split-sale-pending":groupConfirmed.length?"split-sale-processed":"split-sale-rejected";
+        return <tr key={r.id} className={`split-sale-row ${rowTone}`}>
           <td><strong>{r.buyer_name}</strong><small>{r.buyer_email}</small></td>
           <td className="sale-ticket-cell">
             <strong>{raffles.find(x=>x.id===r.raffle_id)?.title||"Bono"}</strong>
-            {group?<div className="sale-split-details">
-              <span className="sale-split-tag"><CheckCircle2 size={13}/> {groupPending.length?"Compra parcialmente confirmada":"Compra dividida · resuelta"}</span>
-              {!!groupConfirmed.length&&<span className="sale-split-line confirmed"><CheckCircle2 size={15}/> <strong>Confirmados:</strong> {ticketText(groupConfirmed)}</span>}
+            <div className="sale-split-details">
+              <span className={`sale-split-tag ${group?"is-split":"is-single"}`}>
+                {group?(<><CheckCircle2 size={13}/> {groupPending.length?"Compra parcialmente confirmada":"Compra dividida · resuelta"}</>)
+                :groupState==="confirmed"?(<><CheckCircle2 size={13}/> Compra confirmada</>)
+                :groupState==="pending"?(<><Clock3 size={13}/> Reserva pendiente</>)
+                :(<><XCircle size={13}/> Reserva liberada</>)}
+              </span>
+              {!!groupConfirmed.length&&<span className="sale-split-line confirmed"><CheckCircle2 size={15}/> <strong>{groupConfirmed.length===1?"Confirmado:":"Confirmados:"}</strong> {ticketText(groupConfirmed)}</span>}
               {!!groupPending.length&&<span className="sale-split-line pending"><Clock3 size={15}/> <strong>{groupPending.length===1?"Pendiente:":"Pendientes:"}</strong> {ticketText(groupPending)}</span>}
-              {!!group.cancelled.length&&<span className="sale-split-line cancelled"><XCircle size={15}/> <strong>Liberados:</strong> {ticketText(group.cancelled)}</span>}
-              <small className="sale-split-operation">{r.status==="pending"?"Esta operación contiene los números pendientes":r.parent_reservation_id?"Esta operación registra números ya pagados":"Estado de la reserva original"}</small>
-            </div>:<small className="mono">{ticketText(r.numbers)}</small>}
+              {!!groupCancelled.length&&<span className="sale-split-line cancelled"><XCircle size={15}/> <strong>{groupCancelled.length===1?"Liberado:":"Liberados:"}</strong> {ticketText(groupCancelled)}</span>}
+            </div>
           </td>
           <td className="money-cell">
             <strong>{money(totalAmount)}</strong>
@@ -198,17 +204,18 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
     {view&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setView(null)}}><div className="review-modal" role="dialog" aria-modal="true" aria-labelledby="review-title">
       <div className="modal-top"><div><div className="eyebrow gold-text">DETALLE DE RESERVA</div><h2 id="review-title">{lastPending?`Resolver número ${padded(view.numbers[0],999)}`:remainingPartial?"Resolver números pendientes":"Verificar transferencia."}</h2></div><button onClick={()=>setView(null)} aria-label="Cerrar"><X size={22}/></button></div>
       <div className="modal-section"><span>COMPRADOR</span><strong>{view.buyer_name}</strong><p>{view.buyer_email} · {view.buyer_phone}</p></div>
-      {viewedGroup&&<div className="sale-split-modal-summary">
-        <div className="sale-split-modal-title">{remainingPartial?<Clock3 size={20}/>:<CheckCircle2 size={20}/>}
-          <strong>{remainingPartial?(lastPending?"Queda un número por resolver":"Quedan números por resolver"):"Estado consolidado de la compra"}</strong>
+      <div className="sale-split-modal-summary">
+        <div className="sale-split-modal-title">
+          {viewedGroup?.pending.length||view.status==="pending"?<Clock3 size={20}/>:viewedGroup?.confirmed.length||view.status==="confirmed"?<CheckCircle2 size={20}/>:<XCircle size={20}/>}
+          <strong>{remainingPartial?(lastPending?"Queda un número por resolver":"Quedan números por resolver"):viewedGroup?"Estado consolidado de la compra":view.status==="pending"?"Reserva pendiente":view.status==="confirmed"?"Compra confirmada":"Reserva liberada"}</strong>
         </div>
         <div className="sale-split-modal-numbers">
-          {!!viewedGroup.confirmed.length&&<div className="done"><span><CheckCircle2 size={16}/> CONFIRMADOS</span><strong>{ticketText(viewedGroup.confirmed)}</strong><small>{money(viewedGroup.confirmedAmount)} acreditados</small></div>}
-          {!!viewedGroup.pending.length&&<div className="to-do"><span><Clock3 size={16}/> PENDIENTES</span><strong>{ticketText(viewedGroup.pending)}</strong><small>{money(viewedGroup.pendingAmount)} por verificar</small></div>}
-          {!!viewedGroup.cancelled.length&&<div className="released"><span><XCircle size={16}/> LIBERADOS</span><strong>{ticketText(viewedGroup.cancelled)}</strong></div>}
+          {!!(viewedGroup?.confirmed.length||(view.status==="confirmed"?view.numbers.length:0))&&<div className="done"><span><CheckCircle2 size={16}/> CONFIRMADOS</span><strong>{ticketText(viewedGroup?.confirmed||view.numbers)}</strong><small>{money(viewedGroup?.confirmedAmount??view.amount_cents)} acreditados</small></div>}
+          {!!(viewedGroup?.pending.length||(view.status==="pending"?view.numbers.length:0))&&<div className="to-do"><span><Clock3 size={16}/> PENDIENTES</span><strong>{ticketText(viewedGroup?.pending||view.numbers)}</strong><small>{money(viewedGroup?.pendingAmount??view.amount_cents)} por verificar</small></div>}
+          {!!(viewedGroup?.cancelled.length||(view.status==="rejected"?view.numbers.length:0))&&<div className="released"><span><XCircle size={16}/> LIBERADOS</span><strong>{ticketText(viewedGroup?.cancelled||view.numbers)}</strong></div>}
         </div>
-        <p>{remainingPartial?"Los números ya confirmados no se modificarán. Solo podés confirmar o liberar los pendientes.":"El detalle reúne todas las confirmaciones de esta reserva original."}</p>
-      </div>}
+        <p>{remainingPartial?"Los números ya confirmados no se modificarán. Solo podés confirmar o liberar los pendientes.":viewedGroup?"El detalle reúne todas las confirmaciones de esta reserva original.":"Estado de los números de esta reserva."}</p>
+      </div>
       <div className="modal-number-summary"><div><span>{remainingPartial?"NÚMEROS POR RESOLVER":viewedGroup?"NÚMEROS CONFIRMADOS":"NÚMEROS"}</span><strong>{ticketText(viewedGroup&&!remainingPartial?viewedGroup.confirmed:view.numbers)}</strong></div><div><span>{remainingPartial?"IMPORTE PENDIENTE":viewedGroup?"IMPORTE ACREDITADO":"IMPORTE"}</span><strong>{money(viewedGroup&&!remainingPartial?viewedGroup.confirmedAmount:view.amount_cents)}</strong></div></div>
       {recentConfirmation&&view.status==="pending"&&<div className="partial-confirmed-notice" role="status">
         <CheckCircle2 size={20}/><div><strong>{recentConfirmation.numbers.map(n=>padded(n,999)).join(" · ")} · Recibidos</strong>
