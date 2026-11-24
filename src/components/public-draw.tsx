@@ -6,7 +6,7 @@ export function PublicDrawSection({raffle,prizes=[]}:{raffle:Raffle;prizes?:Publ
  const complete=prizes.length>0&&confirmed.length===prizes.length;
  return <section className="public-draw-panel" id="sorteo">
   <div className="eyebrow gold-text"><Trophy size={14}/> SORTEO Y RESULTADOS</div>
-  <h3>{complete?"Sorteo finalizado":raffle.status==="closed"?"Resultados del sorteo":"Premios de la rifa"}</h3>
+  <h3>{complete?"Sorteo finalizado":raffle.status==="closed"?"Resultados del sorteo":"Premios del bono"}</h3>
   <p className="public-draw-lead">
    {complete?"Todos los premios tienen un número ganador confirmado.":
     raffle.status==="closed"?"Los ganadores se publican a medida que el administrador confirma cada premio.":
