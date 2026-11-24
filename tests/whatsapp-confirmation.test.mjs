@@ -36,5 +36,6 @@ test("solo está visible para reservas confirmadas y en modo real",()=>{
   const ui=readFileSync(new URL("../src/components/sales-manager.tsx",import.meta.url),"utf8");
   assert.match(ui,/view\.status==="confirmed"&&!isDemo&&<div/);
   assert.match(ui,/Enviar confirmación por WhatsApp/);
-  assert.match(ui,/target="_blank" rel="noopener noreferrer"/);
+  assert.match(ui,/openWhatsappConfirmation/);
+  assert.match(ui,/\/api\/admin\/reservas\/\$\{reservationId\}\/enlace/);
 });
