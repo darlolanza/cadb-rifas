@@ -1,0 +1,53 @@
+/** WhatsApp click-to-chat: abre el borrador; nunca envía el mensaje automáticamente. */
+export function whatsappPhone(raw: string): string | null {
+  const source=raw.trim();
+  if (!source || /[^0-9+\s().-]/.test(source)) return null;
+  let digits=source.replace(/\D/g,"");
+  if (source.startsWith("00")) digits=digits.slice(2);
+  // Argentina: celular local de 10 dígitos, con 0 de larga distancia y/o 15 local.
+  // WhatsApp requiere 54 + 9 + código de área y número, sin el prefijo 15.
+  if (digits.startsWith("54")) {
+    let national=digits.slice(2);
+    if (national.startsWith("9")) national=national.slice(1);
+    if (national.startsWith("0")) national=national.slice(1);
+    // Solo corregir el 15 cuando aparece después del código de área.
+    for (const areaLength of [2,3,4]) {
+      if (national.length===12 && national.slice(areaLength,areaLength+2)==="15") {
+        national=national.slice(0,areaLength)+national.slice(areaLength+2);
+        break;
+      }
+    }
+    return national.length===10 && /^[1-9]\d{9}$/.test(national) ? "549"+national : null;
+  }
+  if (!source.startsWith("+") && !source.startsWith("00")) {
+    if (digits.startsWith("0")) digits=digits.slice(1);
+    if (digits.length===10 && /^[1-9]\d{9}$/.test(digits)) return "549"+digits;
+    // Los números sin indicativo de país no se interpretan como internacionales.
+    return null;
+  }
+  // Los demás países se respetan tal como fueron registrados con + o 00.
+  return /^[1-9]\d{7,14}$/.test(digits) ? digits : null;
+}
+
+export function whatsappConfirmationUrl(input: {
+  phone:string; buyer:string; raffle:string; numbers:number[]; ticketCount:number; amount:string;
+}):string|null {
+  const phone=whatsappPhone(input.phone);
+  if (!phone || !input.numbers.length) return null;
+  const width=Math.max(3,String(input.ticketCount).length);
+  const numbers=input.numbers.map(n=>String(n).padStart(width,"0")).join(" · ");
+  const message=[
+    "🏀 *Club de Amigos del Basket*",
+    "",
+    `¡Hola, ${input.buyer}!`,
+    "",
+    "Te confirmamos que tu pago fue acreditado correctamente.",
+    `*Rifa:* ${input.raffle}`,
+    `*Números confirmados:* ${numbers}`,
+    `*Importe recibido:* ${input.amount}`,
+    "",
+    "¡Muchas gracias por colaborar con nuestro Club!",
+    "Conservá este mensaje como constancia de tu participación."
+  ].join("\n");
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
