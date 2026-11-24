@@ -8,5 +8,5 @@ export const dynamic="force-dynamic";
 export default async function DashboardPage(){
   if(!demoMode() && !(await currentAdmin()))redirect("/admin/login");
   const data=await getAdminData();
-  return <AdminShell isDemo={demoMode()} title="Resumen general" description="Todo lo que pasa con tus rifas, en un solo lugar."><AdminDashboard {...data}/></AdminShell>;
+  return <AdminShell isDemo={demoMode()} title="Resumen general" description="Todo lo que pasa con tus bonos, en un solo lugar."><AdminDashboard {...data}/></AdminShell>;
 }
