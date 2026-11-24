@@ -149,7 +149,7 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
     </div>
     <div className="live-prize-identity" aria-live="polite">
      <div className="live-prize-ordinal">{current?orderLabel(current.ordinal):"SIN PREMIOS"}</div>
-     <div className="live-prize-title">{current?.title||"Configurá los premios de la rifa"}</div>
+     <div className="live-prize-title">{current?.title||"Configurá los premios del bono"}</div>
      {current?.description&&<p>{current.description}</p>}
     </div>
     <button type="button" className={"live-machine "+phase+(enabled?" touchable":"")}
@@ -205,26 +205,26 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
      <strong>{padded(active.winner_number,raffle.ticket_count)}</strong>
      <p>El número ya estaba guardado antes de detenerse la animación. No se puede cambiar.</p>
     </div>:complete?<div className="live-draw-confirmed"><ShieldCheck size={20}/><div>
-     <strong>Sorteo terminado y bloqueado</strong><p>Se confirmaron los {prizes.length} premios. Esta rifa no permite otra selección.</p>
+     <strong>Sorteo terminado y bloqueado</strong><p>Se confirmaron los {prizes.length} premios. Este bono no permite otra selección.</p>
     </div></div>:<div className="live-draw-pending"><Trophy size={24}/><strong>{session?"Sorteo en curso":"Listo para configurar"}</strong>
      <p>{session?"Los resultados siguientes permanecen ocultos hasta detener cada animación.":"Solo los números vendidos participan de la selección."}</p></div>}
     {phase==="revealed"&&<button type="button" className="primary-button wide live-confirm-prize"
      onClick={()=>void confirm()} disabled={busy}>Confirmar {orderLabel(current?.ordinal||1)} <CheckCircle2 size={17}/></button>}
     {phase==="ready"&&!readyToStart&&<div className="live-draw-warning"><CircleAlert size={18}/><div>
-     <strong>Aún no puede iniciarse</strong><p>Necesitás cerrar la rifa, llegar a la fecha, contar con autorización expresa del IPRA, resolver reservas y tener al menos un número vendido por premio.</p>
-     <Link href={"/admin/rifas/"+raffle.id}>Revisar rifa y premios</Link>
+     <strong>Aún no puede iniciarse</strong><p>Necesitás cerrar el bono, llegar a la fecha, contar con autorización expresa del IPRA, resolver reservas y tener al menos un número vendido por premio.</p>
+     <Link href={"/admin/rifas/"+raffle.id}>Revisar bono y premios</Link>
     </div></div>}
     <div className="live-draw-divider"/>
     <dl className="live-draw-fields">
      <div><dt>Fecha prevista</dt><dd>{dateAR(raffle.draw_at)}</dd></div>
-     <div><dt>Rifa</dt><dd>{raffle.status==="closed"?"Cerrada":raffle.status==="draft"?"Borrador":"Publicada"}</dd></div>
+     <div><dt>Bono</dt><dd>{raffle.status==="closed"?"Cerrada":raffle.status==="draft"?"Borrador":"Publicada"}</dd></div>
      <div><dt>Permiso digital</dt><dd>{raffle.digital_draw_approval_ref||"Pendiente de IPRA"}</dd></div>
      {session&&<div><dt>Inicio de sesión</dt><dd>{new Date(session.started_at).toLocaleString("es-AR")}</dd></div>}
     </dl>
     <div className="live-draw-divider"/>
     <div className="live-draw-audit"><LockKeyhole size={16}/>
-     <span>Un único sorteo por rifa · Elección criptográfica sin reposición · Auditoría en Neon</span></div>
-    <div className="live-draw-cta"><Link href={"/admin/rifas/"+raffle.id}>Editar rifa</Link> <ChevronRight size={12}/>
+     <span>Un único sorteo por bono · Elección criptográfica sin reposición · Auditoría en Neon</span></div>
+    <div className="live-draw-cta"><Link href={"/admin/rifas/"+raffle.id}>Editar bono</Link> <ChevronRight size={12}/>
      <Link href={"/r/"+raffle.slug} target="_blank">Ver página pública</Link></div>
    </aside>
   </div>
