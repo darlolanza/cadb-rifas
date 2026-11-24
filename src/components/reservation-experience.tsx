@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Clock3, Copy, FileText, Info, Upload, XCircle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock3, Copy, FileText, Info, MessageCircle, Upload, XCircle, ShieldCheck } from "lucide-react";
 import { money, padded } from "@/lib/format";
+import { whatsappPaymentReceiptUrl } from "@/lib/whatsapp";
 type State = { id:string;numbers:number[];amount_cents:number;status:"pending"|"confirmed"|"rejected";receipt_uploaded:boolean;
-raffle:{title:string;slug:string}; bank:{holder:string;bank_name:string;cbu:string;alias:string;instructions:string}|null };
+raffle:{title:string;slug:string}; bank:{holder:string;bank_name:string;cbu:string;alias:string;instructions:string;whatsapp?:string}|null };
 export function ReservationExperience({id,token}:{id:string;token:string}) {
   const [data,setData] = useState<State|null>(null); const [error,setError] = useState("");
   const [busy,setBusy] = useState(false); const [uploaded,setUploaded] = useState(false);
@@ -23,6 +24,13 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
       setUploaded(true);await fetchState();}
     catch(e){setError(e instanceof Error?e.message:"Error al subir comprobante");}finally{setBusy(false);}
   }
+  const whatsappReceiptLink=data?.status==="pending" ? whatsappPaymentReceiptUrl({
+    clubPhone:data.bank?.whatsapp || "",
+    raffle:data.raffle.title,
+    numbers:data.numbers,
+    amount:money(data.amount_cents),
+    reservationId:data.id
+  }):null;
   return <main className="reservation-page container"><Link href="/" className="back-link"><ArrowLeft size={16}/> Volver al Club</Link>
     <div className="reservation-intro"><div className="eyebrow gold-text">RESERVA DE RIFA</div><h1>Tu reserva.</h1><p>Conservá este enlace privado para consultar el estado y adjuntar el comprobante.</p></div>
     {error && <div className="alert error">{error}</div>}
@@ -47,10 +55,11 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
       <div className="payment-whatsapp-reminder" role="note">
         <div className="payment-whatsapp-reminder-title"><Info size={19} aria-hidden="true"/> ¡IMPORTANTE! NO TE OLVIDES</div>
         <p>Enviá al <strong>WhatsApp del Club</strong> el <strong>comprobante de transferencia JUNTO CON LOS NÚMEROS QUE ELEGISTE</strong>.</p>
-        <div className="payment-whatsapp-numbers"><span>TUS NÚMEROS</span><strong>{data.numbers.map(n=>padded(n,999)).join(" · ")}</strong>
-          <button type="button" onClick={()=>void copy(data.numbers.map(n=>padded(n,999)).join(" · "))}><Copy size={15}/> Copiar números</button>
-        </div>
-        <small>Adjuntá el comprobante y escribí estos números en el mismo mensaje para que podamos identificar tu pago.</small>
+        <div className="payment-whatsapp-numbers"><span>TUS NÚMEROS</span><strong>{data.numbers.map(n=>padded(n,999)).join(" · ")}</strong></div>
+        {whatsappReceiptLink ? <a className="payment-whatsapp-send" href={whatsappReceiptLink} target="_blank" rel="noopener noreferrer">
+          <MessageCircle size={21} aria-hidden="true"/> Enviar números por WhatsApp
+        </a> : <p className="payment-whatsapp-unavailable">El WhatsApp del Club no está configurado correctamente. Comunicate con el organizador.</p>}
+        <small><strong>Antes de enviar:</strong> adjuntá en el chat la foto o PDF de tu comprobante. Los números ya están escritos en el mensaje de WhatsApp. El botón abre el chat, no lo envía automáticamente.</small>
       </div>
       <hr/><div className="eyebrow">ADJUNTÁ EL COMPROBANTE</div>
       <p>Una vez que hayas transferido, subí una imagen o PDF. El comprobante no confirma el pago por sí solo.</p>
