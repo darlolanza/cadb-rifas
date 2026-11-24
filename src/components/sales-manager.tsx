@@ -44,7 +44,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
   const whatsappLink=view?.status==="confirmed" ? whatsappConfirmationUrl({
     phone:view.buyer_phone,
     buyer:view.buyer_name,
-    raffle:raffles.find(r=>r.id===view.raffle_id)?.title || "Rifa del Club",
+    raffle:raffles.find(r=>r.id===view.raffle_id)?.title || "Bono del Club",
     numbers:view.numbers,
     ticketCount:raffles.find(r=>r.id===view.raffle_id)?.ticket_count || 999,
     amount:money(view.amount_cents)
@@ -59,12 +59,12 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
       <button type="button" aria-label="Cerrar notificación" onClick={()=>setNotification(null)}><X size={17}/></button>
     </div>}
     <div className="table-toolbar"><div className="searchbox"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar comprador, mail o número..." aria-label="Buscar reservas"/></div>
-      <select aria-label="Filtrar por rifa" value={raffleId} onChange={e=>setRaffleId(e.target.value)}><option value="all">Todas las rifas</option>{raffles.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select>
+      <select aria-label="Filtrar por bono" value={raffleId} onChange={e=>setRaffleId(e.target.value)}><option value="all">Todos los bonos</option>{raffles.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select>
       <select aria-label="Filtrar por estado" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Todos los estados</option><option value="pending">Pendientes</option><option value="confirmed">Confirmados</option><option value="rejected">Rechazados</option></select>
       <a className={`outline-button ${isDemo?"disabled-link":""}`} href={isDemo?"#":`/api/admin/exportar${raffleId!=="all"?`?rifa=${encodeURIComponent(raffleId)}`:""}`} onClick={e=>isDemo&&e.preventDefault()}><Download size={16}/> Exportar CSV</a>
     </div>
-    <div className="panel table-panel"><div className="table-scroll"><table className="sales-table"><thead><tr><th>COMPRADOR</th><th>RIFA / NÚMEROS</th><th>IMPORTE</th><th>COMPROBANTE / PAGO</th><th>ESTADO</th><th></th></tr></thead><tbody>
-      {matches.map(r=><tr key={r.id}><td><strong>{r.buyer_name}</strong><small>{r.buyer_email}</small></td><td><strong>{raffles.find(x=>x.id===r.raffle_id)?.title || "Rifa"}</strong><small className="mono">{r.numbers.map(n=>padded(n,999)).join(" · ")}</small></td><td className="money-cell">{money(r.amount_cents)}</td><td>{r.status==="confirmed"?<span className="receipt-tag" title="Pago acreditado y validado por el administrador"><CheckCircle2 size={14}/> Recibido</span>:r.status==="rejected"?<span className="receipt-empty">Rechazado</span>:<span className="receipt-empty">{r.receipt_path?"Adjuntado · por validar":"Pendiente de validar"}</span>}</td><td><span className={`status-badge ${r.status}`}>{statusLabel(r.status)}</span></td><td><button className="open-row" onClick={()=>choose(r)} aria-label={`Ver reserva de ${r.buyer_name}`}><Eye size={18}/></button></td></tr>)}
+    <div className="panel table-panel"><div className="table-scroll"><table className="sales-table"><thead><tr><th>COMPRADOR</th><th>BONO / NÚMEROS</th><th>IMPORTE</th><th>COMPROBANTE / PAGO</th><th>ESTADO</th><th></th></tr></thead><tbody>
+      {matches.map(r=><tr key={r.id}><td><strong>{r.buyer_name}</strong><small>{r.buyer_email}</small></td><td><strong>{raffles.find(x=>x.id===r.raffle_id)?.title || "Bono"}</strong><small className="mono">{r.numbers.map(n=>padded(n,999)).join(" · ")}</small></td><td className="money-cell">{money(r.amount_cents)}</td><td>{r.status==="confirmed"?<span className="receipt-tag" title="Pago acreditado y validado por el administrador"><CheckCircle2 size={14}/> Recibido</span>:r.status==="rejected"?<span className="receipt-empty">Rechazado</span>:<span className="receipt-empty">{r.receipt_path?"Adjuntado · por validar":"Pendiente de validar"}</span>}</td><td><span className={`status-badge ${r.status}`}>{statusLabel(r.status)}</span></td><td><button className="open-row" onClick={()=>choose(r)} aria-label={`Ver reserva de ${r.buyer_name}`}><Eye size={18}/></button></td></tr>)}
       {!matches.length&&<tr><td colSpan={6} className="no-results">No hay reservas que coincidan con estos filtros.</td></tr>}
     </tbody></table></div><div className="table-footer">{matches.length} operaciones mostradas <span>Solo las confirmadas suman a la recaudación</span></div></div>
     {view&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setView(null)}}><div className="review-modal" role="dialog" aria-modal="true" aria-labelledby="review-title">
