@@ -1,3 +1,9 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
+const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+
 test("el enlace de WhatsApp solo está dentro del modal de recordatorio",()=>{
   const ui=read("src/components/reservation-experience.tsx");
   assert.match(ui,/showWhatsappReminder&&whatsappReceiptLink/);
@@ -10,12 +16,6 @@ test("el enlace de WhatsApp solo está dentro del modal de recordatorio",()=>{
   assert.match(ui,/href=\{whatsappReceiptLink\} target="_blank"/);
   assert.match(ui,/event\.key==="Escape"/);
 });
-
-import test from "node:test";
-import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
-import {runInNewContext} from "node:vm";
-const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("la reserva ofrece WhatsApp con números precargados solamente si está pendiente",()=>{
   const ui=read("src/components/reservation-experience.tsx");
