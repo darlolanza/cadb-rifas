@@ -21,7 +21,7 @@ export function RaffleForm({isDemo,raffle}:{isDemo:boolean;raffle?:Raffle}) {
       <label className="span-full">Enlace público <small>(slug)</small><div className="input-prefix"><span>/r/</span><input required value={slug} readOnly={!!raffle} pattern="[a-z0-9]+(-[a-z0-9]+)*" onChange={e=>setSlug(makeSlug(e.target.value))}/></div></label>
       <label className="span-full">Descripción corta<textarea required rows={2} minLength={10} maxLength={250} value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Una línea que explique la causa"/></label>
       <label className="span-full">Historia y motivo de la recaudación<textarea required rows={6} minLength={15} maxLength={6000} value={description} onChange={e=>setDescription(e.target.value)}/></label>
-      <label>Premio principal<input required minLength={3} value={prize} onChange={e=>setPrize(e.target.value)} placeholder="Ej.: Camiseta oficial"/></label>
+      <label>Premio principal<input required minLength={3} value={prize} readOnly={!!raffle} onChange={e=>setPrize(e.target.value)} placeholder="Ej.: Camiseta oficial"/>{raffle&&<small>Para modificar los premios y su orden, usá «Premios de la rifa» al final de esta página.</small>}</label>
       <label>Fecha del sorteo<input type="datetime-local" value={draw} onChange={e=>setDraw(e.target.value)}/></label>
       <label>Precio por número (ARS)<input type="number" min="1" required value={price} onChange={e=>setPrice(e.target.value)}/></label>
       <label>Cantidad de números<input type="number" min="10" max="5000" required disabled={!!raffle} value={count} onChange={e=>setCount(e.target.value)}/><small>Primera rifa sugerida: 300 números (001 al 300). El número total queda fijo al crearla.</small></label>

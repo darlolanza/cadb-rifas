@@ -4,7 +4,7 @@ import Script from "next/script";
 import Link from "next/link";
 import { PublicDrawSection } from "@/components/public-draw";
 import { ArrowLeft, ArrowRight, Check, Clock3, Copy, Info, LockKeyhole, RefreshCcw, ShieldCheck, Ticket, Trophy, X } from "lucide-react";
-import type { PublicRaffle, Ticket as TicketType } from "@/lib/types";
+import type { PublicRaffle, PublicPrize, Ticket as TicketType } from "@/lib/types";
 import { dateAR, demoMode, money, padded } from "@/lib/format";
 
 declare global { interface Window { turnstile?: { render: (element: HTMLElement, options: {sitekey:string, callback:(token:string)=>void,"expired-callback":()=>void}) => string } } }
@@ -12,6 +12,7 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
   const {raffle,bank} = initial;
   const isClosed=raffle.status!=="published";
   const [tickets, setTickets] = useState<TicketType[]>(initial.tickets);
+  const [prizes,setPrizes] = useState<PublicPrize[]>(initial.prizes||[]);
   const [selected, setSelected] = useState<number[]>([]);
   const [filter, setFilter] = useState<"all"|"available">("all");
   const [name,setName] = useState("");
@@ -32,6 +33,7 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
       if (response.ok) {
         const data = await response.json() as PublicRaffle;
         setTickets(data.tickets);
+        setPrizes(data.prizes||[]);
         setSelected(before=>before.filter(n=>data.tickets.some(t=>t.number===n && t.status==="available")));
       }
     } catch { /* Keep visible last-known state if offline */ }
@@ -91,7 +93,7 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
           <section className="legal-section"><h3>Información del sorteo</h3><p><strong>Autorización:</strong> {raffle.permit_ref || "Pendiente"}</p><p><strong>Premio:</strong> {raffle.prize}</p><p><strong>Condiciones:</strong> {raffle.terms || "Consultar las bases con el organizador."}</p></section>
         </div>
         <aside className="buy-aside" id="reservar">
-          {isClosed && <PublicDrawSection raffle={raffle} draw={initial.draw}/>}
+          {isClosed && <PublicDrawSection raffle={raffle} prizes={prizes}/>}
           {!isClosed && <>
           <div className="buy-card"><div className="buy-card-top"><div className="eyebrow gold-text">RESERVA ONLINE</div><h2>Tu selección.</h2><p>Reservá tus números y transferí al CBU del Club.</p></div>
             <div className="selection-display">{selected.length ? <div className="selected-list">{selected.map(n=><button key={n} onClick={()=>toggle(n)} type="button">{padded(n,max)} <X size={13}/></button>)}</div> : <div className="no-selection"><Ticket size={30}/><span>Todavía no elegiste números</span><a href="#numeros">Ver números disponibles <ArrowRight size={14}/></a></div>}</div>
@@ -108,7 +110,7 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
               <button type="submit" className="primary-button wide" disabled={busy || selected.length===0 || isDemo || isClosed}>{busy?"Reservando...":isClosed?"Reservas cerradas":isDemo?"Reserva desactivada · Demo":"Reservar números"}<ArrowRight size={17}/></button>
             </form><div className="card-foot"><LockKeyhole size={15}/> No se cobra aquí. Pagás por transferencia luego de reservar.</div>
           </div>
-          <PublicDrawSection raffle={raffle} draw={initial.draw}/>
+          <PublicDrawSection raffle={raffle} prizes={prizes}/>
           <div className="info-mini"><Clock3 size={18}/><p><strong>Reservas sin vencimiento automático.</strong><br/>Los números quedan apartados hasta que el administrador confirma o rechaza el pago.</p></div>
           </>}
         </aside>

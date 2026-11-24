@@ -60,3 +60,14 @@ Las nuevas rifas se precargan con 300 números (001–300). La opción «Sorteos
 La página de la rifa permanece accesible al cerrarse, sin aceptar más reservas, y muestra el resultado solo después de la confirmación. Los participantes y la página pública no reciben nombres ni correos de compradores. El número ganador también está registrado de forma inmutable en Neon.
 
 **Aprobación legal:** IPRA TDF describe extracción manual/quiniela como modalidades de rifas. Este sistema digital solo puede utilizarse si existe autorización expresa documentada para el mecanismo electrónico, identificada por `digital_draw_approval_ref` en la ficha de la rifa. El formulario no implica que IPRA la haya otorgado; el Club debe obtener y acreditar tal autorización.
+
+
+## Premios consecutivos (n premios, selección única)
+
+La ficha de cada rifa incluye un **editor de premios**: añadir, quitar, describir y ordenar hasta 50, siempre antes de publicar. El primer premio alimenta el campo de portada; los nombres, orden y cantidad quedan congelados al publicar. Neon creó `public.raffle_prizes` y las rutinas `save_cadb_raffle_prizes`, `start_cadb_multi_draw`, `reveal_cadb_multi_prize`, `confirm_cadb_multi_prize`.
+
+Al iniciar el sorteo, una única transacción guarda un ganador diferente por premio exclusivamente entre los tickets vendidos. Para seleccionar sin sesgos se utiliza `gen_random_bytes` de PostgreSQL con muestreo por rechazo; después de cada elección se excluye ese número. No se permite iniciar si la cantidad de ventas confirmadas es menor a la de premios. El botón de iniciar no vuelve a estar disponible luego de crear la sesión.
+
+El panel grande muestra **1.º premio, 2.º premio, 3.º premio...** y el nombre correspondiente. Cada toque inicia o detiene la animación visual del premio activo; solo después de revelar y confirmar en el panel lateral se habilita el siguiente. Si el usuario recarga, la sesión y los números quedan guardados y se retoma el mismo premio sin volver a elegir ganadores. En la página pública se muestran progresivamente *solo* los premios confirmados; la lista de números que todavía no se revelaron nunca sale en el HTML ni en la API pública.
+
+**Autorización:** la modalidad de sorteo digital debe contar con la aprobación expresa del IPRA. El formulario guarda esa referencia, pero no constituye una validación legal automática. Mantener los sorteos reales deshabilitados hasta contar con el permiso y con resultados auditados.
