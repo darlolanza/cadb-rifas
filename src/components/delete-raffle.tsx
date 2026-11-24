@@ -46,7 +46,7 @@ export function DeleteRaffle({raffleId, raffleTitle, isDemo}:{raffleId:string;ra
       <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:14}}>
         <button type="button" disabled={busy} className="outline-button" onClick={()=>{setOpen(false);setError("");setConfirmation("");}}>Cancelar</button>
         <button type="button" disabled={busy||confirmation!==raffleTitle} onClick={deleteRaffle}
-          style={{padding:"10px 16px",background:"#b42318",color:"#fff",border:0,borderRadius:6,cursor:busy?"wait":"pointer",opacity:busy||confirmation!==raffleTitle?.5:1}}>
+          style={{padding:"10px 16px",background:"#b42318",color:"#fff",border:0,borderRadius:6,cursor:busy?"wait":"pointer",opacity:(busy||confirmation!==raffleTitle)?0.5:1}}>
           {busy?"Eliminando...":"Eliminar definitivamente"}
         </button>
       </div>
