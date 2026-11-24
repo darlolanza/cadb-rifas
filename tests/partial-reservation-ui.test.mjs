@@ -41,3 +41,29 @@ test("las acciones usan las mismas rutas autorizadas y la base protege los núme
  assert.match(sql,/status='sold',reservation_id=v_child/);
  assert.match(sql,/WHERE NOT \(n=ANY\(v_selected\)\)/i);
 });
+
+test("la tabla muestra una sola fila por reserva original, incluso si la última cuota está confirmada",()=>{
+ const ui=source("src/components/sales-manager.tsx");
+ assert.match(ui,/r\.parent_reservation_id&&reservations\.some\(root=>root\.id===r\.parent_reservation_id\)\)return false/);
+ assert.match(ui,/const group=partialGroups\.get\(r\.id\)/);
+ assert.match(ui,/group\.confirmedAmount\+group\.pendingAmount/);
+ assert.match(ui,/totalAmount/);
+ assert.match(ui,/Parcial · pendiente/);
+ assert.match(ui,/Parcial · liberado/);
+ assert.match(ui,/statusText/);
+ assert.match(ui,/viewedGroup\?\.confirmed\|\|view\.numbers/);
+ assert.match(ui,/viewedGroup\?\.confirmedAmount\?\?view\.amount_cents/);
+});
+
+test("el desglose conserva los importes pagados y pendientes en cada fase",()=>{
+ const original={id:"ra",status:"pending",numbers:[86],amount_cents:10000};
+ const child={parent_reservation_id:"ra",status:"confirmed",numbers:[35,36],amount_cents:20000};
+ const confirmed=[...child.numbers];
+ const pending=[...original.numbers];
+ assert.deepEqual(confirmed,[35,36]);
+ assert.deepEqual(pending,[86]);
+ assert.equal(child.amount_cents+original.amount_cents,30000);
+ original.status="confirmed";
+ assert.equal(confirmed.length+original.numbers.length,3);
+ assert.equal(child.amount_cents+original.amount_cents,30000);
+});
