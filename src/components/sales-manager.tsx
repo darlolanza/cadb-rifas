@@ -15,7 +15,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
   const [bankRef,setBankRef]=useState("");
   const [checked,setChecked]=useState(false);
   const [selectedNumbers,setSelectedNumbers]=useState<number[]>([]);
-  const [recentConfirmation,setRecentConfirmation]=useState<{numbers:number[];amount:number;url:string|null}|null>(null);
+  const [recentConfirmation,setRecentConfirmation]=useState<{numbers:number[];amount:number;reservationId:string;url:string|null}|null>(null);
   const [slide,setSlide]=useState(0);
   const reviewInFlight=useRef(false);
   const [busy,setBusy]=useState(false);
@@ -52,7 +52,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
           amount:money(confirmedAmount)
         });
         if(pendingNumbers.length){
-          setRecentConfirmation({numbers:confirmedNumbers,amount:confirmedAmount,url:link});
+          setRecentConfirmation({numbers:confirmedNumbers,amount:confirmedAmount,reservationId:result.confirmed_reservation_id,url:link});
           setNotification(`${confirmedNumbers.length} número(s) confirmado(s) y ${pendingNumbers.length} pendiente(s). Solo se contabilizó el importe acreditado.`);
           setView(prev=>prev?{...prev,numbers:pendingNumbers,amount_cents:Number(result.pending_amount_cents),status:"pending"}:prev);
           setSelectedNumbers(pendingNumbers.length===1?[...pendingNumbers]:[]);
@@ -79,6 +79,27 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
     ticketCount:raffles.find(r=>r.id===view.raffle_id)?.ticket_count || 999,
     amount:money(view.amount_cents)
   }) : null;
+  async function openWhatsappConfirmation(reservationId:string, link:string){
+    // Abrir una pestaña desde el clic evita el bloqueo de ventanas emergentes
+    // mientras el servidor genera el enlace privado de la reserva.
+    const tab=window.open("about:blank","_blank");
+    if(tab)tab.opener=null;
+    setError("");
+    try{
+      const response=await fetch(`/api/admin/reservas/${reservationId}/enlace`,{method:"POST"});
+      const data=await response.json();
+      if(!response.ok||typeof data.url!=="string")throw new Error(data.error||"No se pudo obtener el enlace de la reserva");
+      const url=new URL(link);
+      const body=url.searchParams.get("text")||"";
+      const fullMessage=body+"\\n\\n*Consultá tu reserva:*\\n"+data.url;
+      url.searchParams.set("text",fullMessage);
+      if(tab)tab.location.href=url.toString();
+      else window.location.href=url.toString();
+    }catch(e){
+      tab?.close();
+      setError(e instanceof Error?e.message:"No se pudo preparar el mensaje de WhatsApp");
+    }
+  }
   async function viewReceipt(id:string){
     const response=await fetch(`/api/admin/comprobantes/${id}`);const data=await response.json();
     if(response.ok)window.open(data.url,"_blank","noopener,noreferrer");else setError(data.error||"No se pudo abrir");
@@ -104,7 +125,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
       {recentConfirmation&&view.status==="pending"&&<div className="partial-confirmed-notice" role="status">
         <CheckCircle2 size={20}/><div><strong>{recentConfirmation.numbers.map(n=>padded(n,999)).join(" · ")} · Recibidos</strong>
         <p>{money(recentConfirmation.amount)} acreditados. El resto sigue reservado y pendiente.</p>
-        {recentConfirmation.url&&<a href={recentConfirmation.url} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> Enviar confirmación por WhatsApp</a>}
+        {recentConfirmation.url&&<button type="button" className="partial-confirmation-whatsapp" onClick={()=>void openWhatsappConfirmation(recentConfirmation.reservationId,recentConfirmation.url!)}><MessageCircle size={16}/> Enviar confirmación por WhatsApp</button>}
         </div>
       </div>}
       <div className="modal-section"><span>COMPROBANTE / PAGO</span>
@@ -172,15 +193,15 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
           Podés enviarle la confirmación por WhatsApp. Se abrirá el chat del comprador con el mensaje listo para revisar y enviar; no se envía solo.
         </p>
         {whatsappLink?
-          <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="outline-button wide"
+          <button type="button" onClick={()=>void openWhatsappConfirmation(view.id,whatsappLink)} className="outline-button wide"
             style={{borderColor:"#168a56",color:"#147a4a",display:"flex",alignItems:"center",justifyContent:"center",gap:9}}>
             <MessageCircle size={19}/> Enviar confirmación por WhatsApp
-          </a>
+          </button>
         :<p role="status" className="hint" style={{margin:0}}>
           No hay un número de WhatsApp válido con código de país. Revisá el teléfono del comprador antes de enviarle la confirmación.
         </p>}
       </div>}
-      {view.status==="confirmed"&&error&&<p role="alert" className="form-error">{error}</p>}
+      {view.status==="confirmed"&&error&&<p role="alert" className="form-error">{error}</p>}{recentConfirmation&&error&&<p role="alert" className="form-error">{error}</p>}
       {isDemo&&<p className="hint">Vista demostrativa: acciones de pago desactivadas.</p>}
     </div></div>}
   </>;
