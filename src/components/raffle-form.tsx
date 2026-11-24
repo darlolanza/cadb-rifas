@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ImagePlus, Info, Save } from "lucide-react";
 import type { Raffle } from "@/lib/types";
 export function RaffleForm({isDemo,raffle}:{isDemo:boolean;raffle?:Raffle}) {
   const router=useRouter();const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [image,setImage]=useState(raffle?.image_url || "");
   const [title,setTitle]=useState(raffle?.title || "");const [slug,setSlug]=useState(raffle?.slug || "");const [summary,setSummary]=useState(raffle?.summary || "");const [description,setDescription]=useState(raffle?.description || "");const [prize,setPrize]=useState(raffle?.prize || "");const [price,setPrice]=useState(raffle?String(raffle.price_cents/100):"");const [count,setCount]=useState(raffle?String(raffle.ticket_count):"300");const [draw,setDraw]=useState(raffle?.draw_at ? (()=>{const d=new Date(raffle.draw_at);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);})() : "");const [permit,setPermit]=useState(raffle?.permit_ref || "");const [digitalApproval,setDigitalApproval]=useState(raffle?.digital_draw_approval_ref || "");const [terms,setTerms]=useState(raffle?.terms || "");
+  useEffect(()=>{if(raffle)setPrize(raffle.prize);},[raffle?.prize]);
   const makeSlug=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80);
   async function upload(file:File) {if(isDemo)return setError("La carga está desactivada en la demo");
     setBusy(true);setError("");const data=new FormData();data.set("file",file);

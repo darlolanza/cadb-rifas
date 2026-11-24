@@ -47,10 +47,10 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
     .select("prizes_locked,prize").eq("id",id).maybeSingle();
   if(lockedError)return fail(lockedError.message,500);
   // Después de publicar se congela el catálogo: la ficha no puede sobrescribir el primer premio.
-  if(locked?.prizes_locked && fields.prize!==locked.prize)
-    return fail("Los premios se fijaron al publicar la rifa y no pueden cambiarse",409);
+  // En una rifa existente el título del premio principal se administra solo desde la lista de premios.
+  const currentPrize=locked?.prize;
   const { data, error } = await adminDb().from("raffles").update({
-    ...fields, price_cents:price_pesos*100,
+    ...fields, prize:currentPrize, price_cents:price_pesos*100,
     draw_at: draw_at ? new Date(draw_at).toISOString() : null,
     image_url: image_url || null
   }).eq("id",id).select("id").single();
