@@ -24,8 +24,8 @@ test("el panel informa del resultado del envío y permite reintentar sin modific
 test("Gmail SMTP usa contraseña de aplicación almacenada como secreto",()=>{
  const mail=read("src/lib/email.ts");
  assert.match(mail,/GMAIL_APP_PASSWORD/);
- assert.match(mail,/smtp\\.gmail\\.com/);
+ assert.match(mail,/smtp\.gmail\.com/);
  assert.match(mail,/port:465/);
- assert.match(mail,/nodemailer\\.createTransport/);
- assert.doesNotMatch(mail,/api\\.resend\\.com/);
+ assert.match(mail,/nodemailer\.createTransport/);
+ assert.doesNotMatch(mail,/api\.resend\.com/);
 });
