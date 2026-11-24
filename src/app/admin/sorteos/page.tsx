@@ -18,7 +18,7 @@ export default async function SorteosPage(){
    db.from("raffle_live_draws").select("raffle_id,status").then(r=>{if(r.error)throw r.error;return r.data as LiveDraw[]}),
    db.from("raffle_prizes").select("raffle_id,status").then(r=>{if(r.error)throw r.error;return r.data as Array<{raffle_id:string;status:string}>})
   ]);
- return <AdminShell title="Sorteos y resultados" description="Un único sorteo por rifa, con varios premios consecutivos y ganadores diferentes." isDemo={isDemo}>
+ return <AdminShell title="Sorteos y resultados" description="Un único sorteo por bono, con varios premios consecutivos y ganadores diferentes." isDemo={isDemo}>
   <div className="admin-raffle-grid">
    {raffles.map(raffle=>{
     const draw=draws.find(x=>x.raffle_id===raffle.id);
@@ -32,7 +32,7 @@ export default async function SorteosPage(){
       </span></div>
      <h2>{raffle.title}</h2><p>{raffle.ticket_count} números emitidos · {prizeCount} {prizeCount===1?"premio":"premios"}</p>
      <div className="managed-row"><span>Premios confirmados</span><strong>{confirmed} / {prizeCount}</strong></div>
-     <div className="managed-row"><span>Estado de la rifa</span>
+     <div className="managed-row"><span>Estado del bono</span>
       <strong>{raffle.status==="draft"?"Borrador":raffle.status==="published"?"Publicada":"Cerrada"}</strong></div>
      <div className="managed-raffle-actions">
       <Link className="outline-button" href={"/admin/sorteos/"+raffle.id}>{draw?.status==="confirmed"?"Ver resultados":
@@ -41,9 +41,9 @@ export default async function SorteosPage(){
      </div>
     </article>;
    })}
-   {!raffles.length&&<div className="panel form-panel"><PlayCircle size={34}/><h2>Todavía no hay rifas</h2>
-    <p>Creá una rifa para definir los premios y realizar el sorteo.</p>
-    <Link className="primary-button" href="/admin/rifas/nueva">Nueva rifa <ArrowRight size={16}/></Link></div>}
+   {!raffles.length&&<div className="panel form-panel"><PlayCircle size={34}/><h2>Todavía no hay bonos</h2>
+    <p>Creá un bono para definir los premios y realizar el sorteo.</p>
+    <Link className="primary-button" href="/admin/rifas/nueva">Nuevo bono <ArrowRight size={16}/></Link></div>}
   </div>
  </AdminShell>;
 }
