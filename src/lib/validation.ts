@@ -17,13 +17,14 @@ export const raffleSchema = z.object({
   mode: z.enum(["draw","sale"]).default("draw"),
   pickup_details: z.string().trim().max(3000).default(""),
   price_pesos: z.coerce.number().int().min(1).max(100000000),
-  ticket_count: z.coerce.number().int().min(10).max(5000),
+  ticket_count: z.coerce.number().int().min(1).max(5000),
   draw_at: z.string().nullable().optional(),
   image_url: z.union([z.string().url().max(1200),z.literal("")]).optional(),
   permit_ref: z.string().trim().max(160).optional(),
   digital_draw_approval_ref: z.string().trim().max(160).optional(),
   terms: z.string().trim().max(6000).optional()
 }).superRefine((value,ctx)=>{
+  if(value.mode==="draw"&&value.ticket_count<10)ctx.addIssue({code:"custom",path:["ticket_count"],message:"El sorteo requiere al menos diez números"});
   if(value.mode==="sale"&&value.pickup_details.length<10)ctx.addIssue({code:"custom",path:["pickup_details"],message:"Indicá dónde y cuándo se retiran los productos"});
 });
 export const bankSchema = z.object({
