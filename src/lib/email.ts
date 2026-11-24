@@ -4,7 +4,7 @@ import nodemailer from "nodemailer";
 const clean = (text:string) => text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 /** Confirmación por SMTP Gmail. El pago confirmado NO depende de la entrega del email. */
 export async function sendConfirmation(reservationId: string): Promise<{sent:boolean;reason?:string}> {
-  const password=process.env.GMAIL_APP_PASSWORD?.replace(/\\s+/g, "");
+  const password=process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "");
   const user=process.env.GMAIL_USER || "clubamigosdelbasketush@gmail.com";
   if(!password)return {sent:false,reason:"Contraseña de aplicación Gmail no configurada"};
   const db=adminDb();
