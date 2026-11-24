@@ -13,7 +13,7 @@ export default async function SorteoEnVivo({params}:{params:Promise<{id:string}>
  const {data:raffle,error}=isDemo
   ?{data:demoRaffles.find(r=>r.id===id)||null,error:null}
   :await db.from("raffles").select("*").eq("id",id).maybeSingle();
- if(error||!raffle)notFound();
+ if(error||!raffle||raffle.mode==="sale")notFound();
  const [draw,sold,reserved,prizeRows]=isDemo?[
   {data:null,error:null},
   {data:demoTickets(raffle as Raffle).filter(t=>t.status==="sold"),error:null},
