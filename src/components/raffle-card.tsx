@@ -6,7 +6,7 @@ export function RaffleCard({raffle, sold=0}: {raffle:Raffle; sold?:number}) {
   return <Link href={`/r/${raffle.slug}`} className="raffle-card">
     <div className="raffle-card-art">
       {raffle.image_url ? <img src={raffle.image_url} alt={`Premio de ${raffle.title}`} /> : <div className="abstract-ball"><div className="abstract-lines"/></div>}
-      <span className="art-tag">{raffle.status==="closed"?"RIFA FINALIZADA":"RIFA SOLIDARIA"}</span>
+      <span className="art-tag">{raffle.status==="closed"?"BONO FINALIZADO":"BONO CONTRIBUCIÓN"}</span>
       <span className="art-go"><ArrowUpRight size={22}/></span>
     </div>
     <div className="raffle-card-body">
