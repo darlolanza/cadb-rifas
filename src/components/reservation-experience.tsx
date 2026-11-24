@@ -44,6 +44,14 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
         {([ ["BANCO", data.bank.bank_name], ["TITULAR",data.bank.holder], ["CBU",data.bank.cbu], ["ALIAS",data.bank.alias] ] as string[][]).map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong><button title={`Copiar ${label}`} onClick={()=>copy(value)}><Copy size={17}/></button></div>)}
         {data.bank.instructions&&<p className="bank-instructions"><Info size={15}/>{data.bank.instructions}</p>}
       </div>:<div className="alert error">El Club todavía no configuró la cuenta bancaria. Comunicate con el organizador antes de pagar.</div>}
+      <div className="payment-whatsapp-reminder" role="note">
+        <div className="payment-whatsapp-reminder-title"><Info size={19} aria-hidden="true"/> ¡IMPORTANTE! NO TE OLVIDES</div>
+        <p>Enviá al <strong>WhatsApp del Club</strong> el <strong>comprobante de transferencia JUNTO CON LOS NÚMEROS QUE ELEGISTE</strong>.</p>
+        <div className="payment-whatsapp-numbers"><span>TUS NÚMEROS</span><strong>{data.numbers.map(n=>padded(n,999)).join(" · ")}</strong>
+          <button type="button" onClick={()=>void copy(data.numbers.map(n=>padded(n,999)).join(" · "))}><Copy size={15}/> Copiar números</button>
+        </div>
+        <small>Adjuntá el comprobante y escribí estos números en el mismo mensaje para que podamos identificar tu pago.</small>
+      </div>
       <hr/><div className="eyebrow">ADJUNTÁ EL COMPROBANTE</div>
       <p>Una vez que hayas transferido, subí una imagen o PDF. El comprobante no confirma el pago por sí solo.</p>
       {data.receipt_uploaded&&<div className="alert success"><FileText size={18}/> Comprobante recibido. Pendiente de revisión bancaria.</div>}
