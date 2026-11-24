@@ -39,6 +39,7 @@ export function whatsappPhone(raw: string): string | null {
 
 export function whatsappConfirmationUrl(input: {
   phone:string; buyer:string; raffle:string; numbers:number[]; ticketCount:number; amount:string;
+  reservationUrl?:string;
 }):string|null {
   const phone=whatsappPhone(input.phone);
   if (!phone || !input.numbers.length) return null;
@@ -53,6 +54,7 @@ export function whatsappConfirmationUrl(input: {
     `*Bono:* ${input.raffle}`,
     `*Números confirmados:* ${numbers}`,
     `*Importe recibido:* ${input.amount}`,
+    ...(input.reservationUrl?["", "*Consultá tu reserva:*",input.reservationUrl]:[]),
     "",
     "¡Muchas gracias por colaborar con nuestro Club!",
     "Conservá este mensaje como constancia de tu participación."
