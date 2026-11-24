@@ -8,7 +8,7 @@ test("confirmar o rechazar pago no dispara correo",()=>{
   const route=read("src/app/api/admin/reservas/[id]/route.ts");
   assert.match(route,/review_reservation/);
   assert.doesNotMatch(route,/sendConfirmation|email_sent|email_note|nodemailer/);
-  assert.match(route,/return ok\(\{ success: true \}\)/);
+  assert.match(route,/return ok\(\{success:true/);
 });
 
 test("eliminado el proveedor SMTP, la ruta de reenvio y la configuracion",()=>{
