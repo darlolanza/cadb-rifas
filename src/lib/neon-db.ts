@@ -10,6 +10,7 @@ function sql(){
 const cols:Record<string,string[]>={
  admin_users:["user_id","created_at"],
  raffles:["id","slug","title","summary","description","prize","image_url","price_cents","ticket_count","draw_at","status","permit_ref","terms","created_at","updated_at"],
+ raffle_draws:["raffle_id","provider","modality","rule_code","official_draw_id","official_result_url","extract_numbers","picked_position","picked_lottery_number","winning_ticket","status","verified_by","verified_at","created_at","updated_at"],
  tickets:["id","raffle_id","number","status","reservation_id"],
  reservations:["id","raffle_id","buyer_name","buyer_email","buyer_phone","numbers","amount_cents","token_hash","status","receipt_path","bank_snapshot","payment_reference","created_at","confirmed_at","reviewed_at","reviewed_by"],
  club_settings:["id","holder","bank_name","cbu","alias","whatsapp","instructions","updated_at"],

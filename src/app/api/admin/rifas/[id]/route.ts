@@ -11,6 +11,14 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const { id } = await context.params;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail("Acción inválida");
+  if (parsed.data.action === "publish") {
+    const { data: raffle, error: readError } = await adminDb().from("raffles").select("ticket_count,draw_at").eq("id",id).maybeSingle();
+    if(readError || !raffle)return fail("Rifa no encontrada",404);
+    if(raffle.ticket_count===300){
+      const { data: draw, error: drawError } = await adminDb().from("raffle_draws").select("official_draw_id,rule_code").eq("raffle_id",id).maybeSingle();
+      if(drawError || !raffle.draw_at || !draw?.official_draw_id || draw.rule_code!=="lotba300_v1")return fail("Para publicar 300 números, definí primero fecha y sorteo oficial en Sorteos y resultados.");
+    }
+  }
   const { data, error } = await adminDb().from("raffles").update({ status: parsed.data.action === "publish" ? "published" : parsed.data.action === "close" ? "closed" : "draft" }).eq("id", id).select("id,status").single();
   if(error)return fail(error.message);
   const { currentAdmin }=await import("@/lib/auth");const user=await currentAdmin();

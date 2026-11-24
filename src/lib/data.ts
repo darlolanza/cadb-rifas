@@ -1,7 +1,7 @@
 import { adminDb } from "./neon-db";
 import { demoMode } from "./format";
 import { demoPublic, demoRaffles, demoTickets, demoReservations } from "./demo";
-import type { Bank, PublicRaffle, Raffle, Reservation, Ticket } from "./types";
+import type { Bank, PublicRaffle, PublicDraw, Raffle, Reservation, Ticket } from "./types";
 
 /** PostgREST returns at most ~1000 rows by default; always paginate ticket sets. */
 async function fetchAll(table: string, columns: string, modifier?: (query: any) => any): Promise<any[]> {
@@ -27,11 +27,12 @@ export async function getRaffle(slug: string): Promise<PublicRaffle | null> {
   const db = adminDb();
   const { data: raffle } = await db.from("raffles").select("*").eq("slug", slug).eq("status", "published").maybeSingle();
   if (!raffle) return null;
-  const [ticketData, { data: settings }] = await Promise.all([
+  const [ticketData, { data: settings }, { data: draw }] = await Promise.all([
     fetchAll("tickets", "number,status", q => q.eq("raffle_id", raffle.id).order("number", { ascending: true })),
-    db.from("club_settings").select("holder,bank_name,cbu,alias,whatsapp,instructions").eq("id", 1).maybeSingle()
+    db.from("club_settings").select("holder,bank_name,cbu,alias,whatsapp,instructions").eq("id", 1).maybeSingle(),
+    db.from("raffle_draws").select("raffle_id,provider,modality,rule_code,official_draw_id,official_result_url,picked_position,picked_lottery_number,winning_ticket,status,verified_at").eq("raffle_id",raffle.id).maybeSingle()
   ]);
-  return { raffle: raffle as Raffle, tickets: ticketData as Ticket[], bank: settings as Bank | null };
+  return { raffle: raffle as Raffle, tickets: ticketData as Ticket[], bank: settings as Bank | null, draw: draw as PublicDraw | null };
 }
 export async function getAdminData() {
   if (demoMode()) return { raffles: demoRaffles, reservations: demoReservations, tickets: demoRaffles.flatMap(r => demoTickets(r).map(t => ({ ...t, raffle_id: r.id }))), settings: null as Bank | null };
