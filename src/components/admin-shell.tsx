@@ -10,7 +10,7 @@ const nav = [
   {href:"/admin",title:"Resumen general",icon:LayoutDashboard},
   {href:"/admin/analiticas",title:"Analíticas",icon:ChartNoAxesCombined},
   {href:"/admin/ventas",title:"Ventas y reservas",icon:Wallet},
-  {href:"/admin/rifas",title:"Mis rifas",icon:Ticket},
+  {href:"/admin/rifas",title:"Mis bonos",icon:Ticket},
   {href:"/admin/sorteos",title:"Sorteos y resultados",icon:Trophy},
   {href:"/admin/ajustes",title:"Configuración",icon:Settings},
 ];
@@ -26,7 +26,7 @@ export function AdminShell({children,title,description,action,isDemo=false}:{chi
       <div className="side-label">ESPACIO DE TRABAJO</div><nav className="admin-nav">{nav.map(item=><Link onClick={()=>setOpen(false)} href={item.href} key={item.href} className={pathname===item.href || ((item.href==="/admin/rifas" || item.href==="/admin/sorteos") && pathname.startsWith(item.href+"/"))?"active":""}><item.icon size={18}/>{item.title}{item.href==="/admin/ventas"&&<span className="nav-dot"/>}</Link>)}</nav>
       <div className="sidebar-bottom"><Link href="/" target="_blank"><ExternalLink size={17}/> Ver sitio público</Link><button onClick={signOut}><LogOut size={17}/> {isDemo?"Salir de la demo":"Cerrar sesión"}</button></div>
     </aside>
-    <div className="admin-content"><div className="admin-topbar"><button onClick={()=>setOpen(true)} className="hamburger" aria-label="Abrir menú"><Menu size={22}/></button><div className="topbar-left"><span className="topbar-dot"/> PANEL DE CONTROL <span className="topbar-divider">/</span> CLUB DE AMIGOS DEL BASKET</div><Link href="/admin/rifas/nueva" className="topbar-create"><Plus size={17}/> Nueva rifa</Link></div>
+    <div className="admin-content"><div className="admin-topbar"><button onClick={()=>setOpen(true)} className="hamburger" aria-label="Abrir menú"><Menu size={22}/></button><div className="topbar-left"><span className="topbar-dot"/> PANEL DE CONTROL <span className="topbar-divider">/</span> CLUB DE AMIGOS DEL BASKET</div><Link href="/admin/rifas/nueva" className="topbar-create"><Plus size={17}/> Nuevo bono</Link></div>
       <div className="admin-pad"><div className="admin-page-head"><div><div className="eyebrow gold-text">ÁREA PRIVADA · ADMINISTRACIÓN</div><h1>{title}</h1>{description&&<p>{description}</p>}</div>{action&&<div className="head-action">{action}</div>}</div>{children}</div>
     </div>
   </div>;
