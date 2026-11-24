@@ -25,14 +25,15 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
   // independientes en la base y la contabilidad; solo se consolidan en la vista.
   const partialGroups=useMemo(()=>{
     const byId=new Map<string,Reservation>(reservations.map(r=>[r.id,r] as const));
-    const groups=new Map<string,{
+    type PartialGroup={
       confirmed:number[];pending:number[];cancelled:number[];
       confirmedAmount:number;pendingAmount:number;confirmedOperations:Reservation[];
-    }>();
+    };
+    const groups=new Map<string,PartialGroup>();
     for(const item of reservations){
       if(!item.parent_reservation_id||!byId.has(item.parent_reservation_id))continue;
       const id=item.parent_reservation_id;
-      const group=groups.get(id)||{confirmed:[],pending:[],cancelled:[],confirmedAmount:0,pendingAmount:0,confirmedOperations:[]};
+      const group:PartialGroup=groups.get(id)||{confirmed:[],pending:[],cancelled:[],confirmedAmount:0,pendingAmount:0,confirmedOperations:[]};
       if(item.status==="confirmed"){
         group.confirmed.push(...item.numbers);
         group.confirmedAmount+=Number(item.amount_cents);
