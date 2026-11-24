@@ -53,7 +53,7 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   // En una rifa existente el título del premio principal se administra solo desde la lista de premios.
   const currentPrize=locked?.prize;
   const { data, error } = await adminDb().from("raffles").update({
-    ...fields, prize:currentPrize, price_cents:price_pesos*100,
+    ...fields, prize:mode==="sale"?parsed.data.prize:currentPrize, price_cents:price_pesos*100,
     draw_at: draw_at ? new Date(draw_at).toISOString() : null,
     image_url: image_url || null
   }).eq("id",id).select("id").single();
