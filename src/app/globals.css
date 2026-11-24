@@ -382,3 +382,41 @@
 .payment-verify-track input[type="range"]:disabled{opacity:.5;cursor:not-allowed}
 .payment-verify-slider small{display:block;margin-top:10px;color:#54705b;font-size:11px;line-height:1.5}
 @media(max-width:550px){.payment-verify-slider{padding:13px}.payment-verify-track>span{font-size:11px}}
+
+
+/* Aviso previo a salir a WhatsApp desde una reserva. */
+.wa-reminder-overlay{
+  position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:rgba(17,17,17,.68);
+}
+.wa-reminder-dialog{
+  position:relative;width:min(420px,100%);padding:30px 26px 24px;
+  background:#fff;color:#202020;border-radius:12px;
+  box-shadow:0 24px 80px #0005;text-align:center;
+}
+.wa-reminder-close{
+  position:absolute;right:10px;top:10px;display:grid;place-items:center;
+  width:36px;height:36px;background:transparent;border:0;border-radius:7px;
+  color:#666;cursor:pointer;
+}
+.wa-reminder-close:hover{background:#f2f2f2}
+.wa-reminder-icon{
+  display:inline-grid;place-items:center;width:58px;height:58px;
+  border-radius:50%;background:#fff1b8;color:#8a6200;
+}
+.wa-reminder-dialog h2{margin:16px 0 9px;font-size:24px;line-height:1.2}
+.wa-reminder-dialog p{margin:0;color:#505050;font-size:15px;line-height:1.55}
+.wa-reminder-dialog p strong{color:#202020}
+.wa-reminder-actions{display:flex;gap:10px;margin-top:24px}
+.wa-reminder-actions>button,.wa-reminder-actions>a{
+  display:flex;align-items:center;justify-content:center;gap:8px;flex:1;
+  min-height:48px;border-radius:7px;font-size:14px;font-weight:800;
+  text-decoration:none;cursor:pointer;
+}
+.wa-reminder-back{border:1px solid #d5d5d5;background:#fff;color:#202020}
+.wa-reminder-submit{border:1px solid #146b3d;background:#147b46;color:#fff!important}
+.wa-reminder-submit:hover{background:#0b6637}
+.wa-reminder-actions>button:focus-visible,.wa-reminder-actions>a:focus-visible,.wa-reminder-close:focus-visible{
+  outline:3px solid #d6a622;outline-offset:3px;
+}
+@media(max-width:420px){.wa-reminder-dialog{padding:28px 18px 20px}.wa-reminder-dialog h2{font-size:22px}}
