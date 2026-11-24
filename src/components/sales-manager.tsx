@@ -50,7 +50,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
   const groupFor=(r:Reservation)=>partialGroups.get(r.parent_reservation_id||r.id);
   const ticketText=(numbers:number[])=>numbers.map(n=>padded(n,999)).join(" · ");
   const remainingPartial=!!view&&view.status==="pending"&&!!groupFor(view);
-  const lastPending=remainingPartial&&view.numbers.length===1;
+  const lastPending=!!view&&remainingPartial&&view.numbers.length===1;
   const canConfirm=checked&&bankRef.trim().length>=4&&selectedNumbers.length>0&&!busy&&!isDemo;
   const statusLabel=(s:string)=>s==="pending"?"Pendiente":s==="confirmed"?"Confirmado":"Rechazado";
   const choose=(r:Reservation)=>{setView(r);setBankRef("");setChecked(false);setSlide(0);setError("");setRecentConfirmation(null);setSelectedNumbers(r.status==="pending"&&r.numbers.length===1?[...r.numbers]:[]);};
