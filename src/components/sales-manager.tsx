@@ -15,6 +15,8 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
   const [checked,setChecked]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
+  const [notification,setNotification]=useState<{sent:boolean;message:string}|null>(null);
+  const [resendBusy,setResendBusy]=useState(false);
   const matches=useMemo(()=>reservations.filter(r => (status==="all" || r.status===status) && (raffleId==="all" || r.raffle_id===raffleId) && (r.buyer_name.toLowerCase().includes(query.toLowerCase()) || r.buyer_email.toLowerCase().includes(query.toLowerCase()) || r.numbers.join(" ").includes(query))),[query,status,raffleId,reservations]);
   const statusLabel=(s:string)=>s==="pending"?"Pendiente":s==="confirmed"?"Confirmado":"Rechazado";
   const choose=(r:Reservation)=>{setView(r);setBankRef("");setChecked(false);setError("");};
@@ -25,14 +27,46 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
     try{
       const response=await fetch(`/api/admin/reservas/${view.id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,payment_reference:bankRef,verified:checked})});
       const result=await response.json();if(!response.ok)throw new Error(result.error || "Error de revisión");
-      setView(null);router.refresh();
+      if(action==="confirm"){
+        const sent=result.email_sent===true;
+        setNotification({sent,message:sent
+          ?"Pago confirmado. Correo de confirmación enviado al comprador."
+          :"Pago confirmado y números vendidos. El correo no se envió: "+(result.email_note||"servicio de correo no disponible")+". Podés reintentar desde la reserva confirmada."
+        });
+        if(!sent){
+          setView(prev=>prev?{...prev,status:"confirmed",payment_reference:bankRef}:prev);
+        }else setView(null);
+      }else{
+        setNotification({sent:true,message:"Reserva rechazada y números liberados."});
+        setView(null);
+      }
+      router.refresh();
     }catch(e){setError(e instanceof Error?e.message:"Error");}finally{setBusy(false);}
+  }
+  async function resendConfirmation(){
+    if(!view||view.status!=="confirmed"||resendBusy)return;
+    setResendBusy(true);setError("");
+    try{
+      const response=await fetch(`/api/admin/reservas/${view.id}/reenviar`,{method:"POST"});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||"No se pudo enviar el correo");
+      setNotification({sent:true,message:"Correo de confirmación reenviado al comprador."});
+      setView(null);
+    }catch(e){
+      const reason=e instanceof Error?e.message:"No se pudo reenviar el correo";
+      setNotification({sent:false,message:"No se pudo enviar el correo: "+reason});
+      setError(reason);
+    }finally{setResendBusy(false);}
   }
   async function viewReceipt(id:string){
     const response=await fetch(`/api/admin/comprobantes/${id}`);const data=await response.json();
     if(response.ok)window.open(data.url,"_blank","noopener,noreferrer");else setError(data.error||"No se pudo abrir");
   }
   return <>
+    {notification&&<div role="status" className={`email-delivery-alert ${notification.sent?"success":"warning"}`}>
+      <div><strong>{notification.sent?"Notificación de pago":"Pago confirmado · Correo pendiente"}</strong><p>{notification.message}</p></div>
+      <button type="button" aria-label="Cerrar notificación" onClick={()=>setNotification(null)}><X size={17}/></button>
+    </div>}
     <div className="table-toolbar"><div className="searchbox"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar comprador, mail o número..." aria-label="Buscar reservas"/></div>
       <select aria-label="Filtrar por rifa" value={raffleId} onChange={e=>setRaffleId(e.target.value)}><option value="all">Todas las rifas</option>{raffles.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select>
       <select aria-label="Filtrar por estado" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Todos los estados</option><option value="pending">Pendientes</option><option value="confirmed">Confirmados</option><option value="rejected">Rechazados</option></select>
@@ -54,6 +88,11 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
         <div className="modal-actions"><button disabled={busy||isDemo} className="danger-outline" onClick={()=>review("reject")}><XCircle size={17}/> Rechazar y liberar</button><button disabled={busy||isDemo||!checked||bankRef.trim().length<4} className="primary-button" onClick={()=>review("confirm")}><CheckCircle2 size={17}/> Confirmar pago</button></div>
       </>}
       {view.status!=="pending"&&<div className={`alert ${view.status==="confirmed"?"success":"error"}`}>Reserva {statusLabel(view.status).toLowerCase()}. {view.payment_reference&&`Referencia: ${view.payment_reference}`}</div>}
+      {view.status==="confirmed"&&!isDemo&&<>
+        <p className="resend-email-hint">El envío automático se intenta al confirmar el pago. Si no llegó, podés reenviar el comprobante de participación sin volver a confirmar la transferencia.</p>
+        {error&&<p role="alert" className="form-error">{error}</p>}
+        <button type="button" disabled={resendBusy} className="outline-button wide" onClick={()=>void resendConfirmation()}>{resendBusy?"Enviando...":"Reenviar correo de confirmación"}</button>
+      </>}
       {isDemo&&<p className="hint">Vista demostrativa: acciones de pago desactivadas.</p>}
     </div></div>}
   </>;
