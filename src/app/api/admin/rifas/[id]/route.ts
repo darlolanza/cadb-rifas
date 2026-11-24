@@ -59,3 +59,72 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   await adminDb().from("audit_log").insert({actor_id:user?.id,action:"raffle_edit",entity_id:id});
   return ok(data);
 }
+
+const deleteSchema=z.object({confirmation:z.string().min(1).max(130)});
+
+export async function DELETE(request:Request,context:{params:Promise<{id:string}>}){
+  if(demoMode() || !(await guard()))return fail("No autorizado",401);
+  const {id}=await context.params;
+  if(!z.string().uuid().safeParse(id).success)return fail("Identificador inválido",400);
+  const parsed=deleteSchema.safeParse(await request.json().catch(()=>null));
+  if(!parsed.success)return fail("Escribí el nombre de la rifa para confirmar",400);
+  const {currentAdmin}=await import("@/lib/auth");
+  const user=await currentAdmin();
+  if(!user)return fail("No autorizado",401);
+  const db=adminDb();
+  const {data:raffle,error:readError}=await db.from("raffles").select("id,title").eq("id",id).maybeSingle();
+  if(readError)return fail("No se pudo verificar la rifa",500);
+  if(!raffle)return fail("Rifa no encontrada",404);
+  if(parsed.data.confirmation!==raffle.title)return fail("El nombre no coincide con la rifa",400);
+
+  // La función en Neon elimina todos los registros de esta rifa en una sola transacción.
+  // Protege los sorteos iniciados y registra quién ejecutó la eliminación.
+  const {data,error}=await db.rpc("delete_cadb_raffle",{p_raffle_id:id,p_actor:user.id});
+  if(error){
+    if(error.message.includes("sorteo iniciado")||error.message.includes("resultado verificado"))
+      return fail(error.message,409);
+    console.error("Error al eliminar rifa:",error.message);
+    return fail("No se pudo eliminar la rifa de forma segura",500);
+  }
+
+  let storageWarning=false;
+  const keys=Array.isArray(data?.receipts)
+    ?data.receipts.filter((key:unknown):key is string=>typeof key==="string" && key.length>0)
+    :[];
+  if(keys.length){
+    const removed=await db.storage.from("comprobantes").remove(keys);
+    if(removed.error){
+      storageWarning=true;
+      console.error("Falló la limpieza de comprobantes:",removed.error.message);
+    }
+  }
+
+  // Borrar la portada solo si pertenece al bucket del Club y no se usa en otra rifa.
+  const url=data?.image_url;
+  const endpoint=process.env.NEON_STORAGE_ENDPOINT;
+  if(typeof url==="string" && endpoint){
+    try{
+      const image=new URL(url);
+      const origin=new URL(endpoint);
+      const prefix="/portadas-rifas/";
+      if(image.origin===origin.origin && image.pathname.startsWith(prefix)){
+        const key=decodeURIComponent(image.pathname.slice(prefix.length));
+        const {data:shared,error:checkError}=await db.from("raffles").select("id").eq("image_url",url).range(0,0);
+        if(checkError){
+          storageWarning=true;
+          console.error("No se pudo verificar la portada compartida:",checkError.message);
+        }else if(!shared?.length && key && !key.includes("/") && !key.includes("\\") && !key.includes("..")){
+          const removed=await db.storage.from("portadas-rifas").remove([key]);
+          if(removed.error){
+            storageWarning=true;
+            console.error("Falló la limpieza de portada:",removed.error.message);
+          }
+        }
+      }
+    }catch{
+      storageWarning=true;
+      console.error("Formato de URL de portada inválido durante la limpieza");
+    }
+  }
+  return ok({deleted:true,storage_warning:storageWarning});
+}
