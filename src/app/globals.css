@@ -306,3 +306,38 @@
     height:126%;
   }
 }
+
+
+/* Reserva: recordatorio visible para enviar comprobante y números por WhatsApp. */
+.payment-whatsapp-reminder {
+  margin:20px 0 16px;
+  padding:18px 19px;
+  background:#fff1b8;
+  color:#202020;
+  border:2px solid #d59c0a;
+  border-left:6px solid #202020;
+  border-radius:7px;
+  box-shadow:0 5px 18px #49310014;
+}
+.payment-whatsapp-reminder-title {
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:900;letter-spacing:.045em;
+}
+.payment-whatsapp-reminder p{margin:12px 0;line-height:1.55;font-size:14px}
+.payment-whatsapp-reminder p strong{font-weight:900}
+.payment-whatsapp-numbers {
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;
+  padding:12px;background:#fff9e7;border:1px solid #ddc77c;border-radius:5px;
+}
+.payment-whatsapp-numbers span{font-size:10px;font-weight:800;letter-spacing:.08em}
+.payment-whatsapp-numbers strong{font-size:18px;letter-spacing:.025em;overflow-wrap:anywhere}
+.payment-whatsapp-numbers button{
+  display:inline-flex;align-items:center;gap:5px;margin-left:auto;
+  padding:8px 10px;border:1px solid #ba8c20;background:white;
+  border-radius:5px;cursor:pointer;color:#202020;font-size:12px;font-weight:700;
+}
+.payment-whatsapp-reminder small{display:block;margin-top:11px;line-height:1.5;font-size:12px}
+@media(max-width:550px){
+  .payment-whatsapp-reminder{padding:15px}
+  .payment-whatsapp-numbers button{margin-left:0}
+}
