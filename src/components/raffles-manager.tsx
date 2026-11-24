@@ -20,13 +20,13 @@ export function RafflesManager({raffles,tickets,draws=[],isDemo}:{raffles:Raffle
       <h2>{r.title}</h2><p>{r.summary}</p>
       <div className="managed-raffle-numbers"><div><strong>{sold}</strong><span>Vendidos</span></div><div><strong>{reserved}</strong><span>Reservados</span></div><div><strong>{r.ticket_count-sold-reserved}</strong><span>Disponibles</span></div></div>
       <div className="progress"><i style={{width:`${sold/r.ticket_count*100}%`}}/></div>
-      <div className="managed-row"><span>Precio por número</span><strong>{money(r.price_cents)}</strong></div><div className="managed-row"><span>Emisión</span><strong>{r.ticket_count} números</strong></div>
-      <div className="managed-raffle-actions"><Link href={`/admin/rifas/${r.id}`} className="outline-button">Editar / detalles</Link><Link href={`/admin/sorteos/${r.id}`} className="outline-button">Pantalla de sorteo <Trophy size={14}/></Link><Link href={`/r/${r.slug}`} className="outline-button" target="_blank" title="Abrir bono"><ExternalLink size={16}/></Link></div>
+      <div className="managed-row"><span>{r.mode==="sale"?"Precio por unidad":"Precio por número"}</span><strong>{money(r.price_cents)}</strong></div><div className="managed-row"><span>{r.mode==="sale"?"Stock":"Emisión"}</span><strong>{r.ticket_count} {r.mode==="sale"?"unidades":"números"}</strong></div>
+      <div className="managed-raffle-actions"><Link href={`/admin/rifas/${r.id}`} className="outline-button">Editar / detalles</Link>{r.mode!=="sale"&&<Link href={`/admin/sorteos/${r.id}`} className="outline-button">Pantalla de sorteo <Trophy size={14}/></Link>}<Link href={`/r/${r.slug}`} className="outline-button" target="_blank" title="Abrir bono"><ExternalLink size={16}/></Link></div>
       {r.status==="draft"&&<button disabled={busy===r.id||isDemo} className="wide action-publish" onClick={()=>update(r.id,"publish")}>Publicar bono <ArrowUpRight size={16}/></button>}
       {r.status==="published"&&<button disabled={busy===r.id||isDemo} className="wide action-close" onClick={()=>update(r.id,"close")}>Cerrar bono</button>}
       {r.status==="closed"&&!liveDraw&&<button disabled={busy===r.id||isDemo} className="wide action-close" onClick={()=>update(r.id,"draft")}>Pasar a borrador</button>}
       {liveDraw&&<div className="draw-note"><Trophy size={15}/> {liveDraw.status==="confirmed"?"Sorteo realizado y resultado publicado.":"Sorteo iniciado: el resultado quedó guardado."} No se puede volver a sortear.</div>}
     </article>;
   })}
-  <Link href="/admin/rifas/nueva" className="new-raffle-tile"><Plus size={38}/><strong>Crear nuevo bono</strong><span>Definí premios, números y condiciones.</span></Link></div>{error&&<div className="alert error">{error}</div>}</>;
+  <Link href="/admin/rifas/nueva" className="new-raffle-tile"><Plus size={38}/><strong>Crear nuevo bono</strong><span>Definí premios o productos, cantidades y condiciones.</span></Link></div>{error&&<div className="alert error">{error}</div>}</>;
 }
