@@ -10,6 +10,7 @@ import { dateAR, demoMode, money, padded } from "@/lib/format";
 declare global { interface Window { turnstile?: { render: (element: HTMLElement, options: {sitekey:string, callback:(token:string)=>void,"expired-callback":()=>void}) => string } } }
 export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDemo:boolean}) {
   const {raffle,bank} = initial;
+  const isClosed=raffle.status!=="published";
   const [tickets, setTickets] = useState<TicketType[]>(initial.tickets);
   const [selected, setSelected] = useState<number[]>([]);
   const [filter, setFilter] = useState<"all"|"available">("all");
@@ -43,6 +44,7 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
   async function reserve(event:React.FormEvent) {
     event.preventDefault(); setError("");
     if (isDemo) return setError("Estás viendo una demostración. Conectá Neon y publicá una rifa real para recibir reservas.");
+    if(isClosed)return setError("Las reservas de esta rifa están cerradas.");
     if (!bank?.cbu) return setError("El organizador todavía no configuró el CBU de cobro.");
     if (!selected.length) return setError("Elegí al menos un número.");
     setBusy(true);
@@ -75,7 +77,6 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
             <div><small>NÚMEROS TOTALES</small><strong>{raffle.ticket_count}</strong></div>
           </div>
           <section className="story-section"><div className="section-kicker"><span/> UNA CAUSA PARA COMPARTIR</div><h2>Tu participación<br/><em>hace la diferencia.</em></h2><p>{raffle.description}</p></section>
-          <PublicDrawSection raffle={raffle} draw={initial.draw} tickets={tickets}/>
           <section className="number-section" id="numeros">
             <div className="section-kicker"><span/> SELECCIONÁ TUS NÚMEROS</div>
             <div className="num-header"><div><h2>Elegí tu suerte.</h2><p>Los números en amarillo están disponibles para seleccionar.</p></div><button type="button" className="refresh-btn" onClick={refresh}><RefreshCcw size={16}/> Actualizar</button></div>
@@ -83,7 +84,7 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
             <div className="progress big-progress"><i style={{width:`${(sold / Math.max(1,max))*100}%`}}/></div>
             <div className="number-toolbar"><div className="legend"><span><i className="legend-dot available"/> Disponible</span><span><i className="legend-dot picked"/> Seleccionado</span><span><i className="legend-dot busy-dot"/> Reservado</span><span><i className="legend-dot sold-dot"/> Vendido</span></div><div className="filter-pills"><button type="button" className={filter==="all"?"active":""} onClick={()=>setFilter("all")}>Todos</button><button type="button" className={filter==="available"?"active":""} onClick={()=>setFilter("available")}>Disponibles</button></div></div>
             <div className="number-grid">
-              {tickets.filter(t=>filter==="all" || t.status==="available").map(t=><button key={t.number} type="button" aria-pressed={selected.includes(t.number)} disabled={t.status!=="available"} title={t.status==="reserved" ? "Reservado" : t.status==="sold" ? "Vendido" : `Número ${t.number}`} className={`number-item ${t.status} ${selected.includes(t.number)?"selected":""}`} onClick={()=>toggle(t.number)}>{padded(t.number,max)}</button>)}
+              {tickets.filter(t=>filter==="all" || t.status==="available").map(t=><button key={t.number} type="button" aria-pressed={selected.includes(t.number)} disabled={t.status!=="available"||isClosed} title={t.status==="reserved" ? "Reservado" : t.status==="sold" ? "Vendido" : `Número ${t.number}`} className={`number-item ${t.status} ${selected.includes(t.number)?"selected":""}`} onClick={()=>toggle(t.number)}>{padded(t.number,max)}</button>)}
             </div>
             <div className="grid-footnote"><Info size={14}/> Las reservas quedan pendientes hasta comprobar la transferencia bancaria.</div>
           </section>
@@ -102,9 +103,10 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
                 if (captchaRoot.current && window.turnstile) window.turnstile.render(captchaRoot.current,{sitekey:captchaSite,callback:setCaptcha,"expired-callback":()=>setCaptcha("")});
               }}/><div ref={captchaRoot} className="captcha-root"/></>}
               {error && <p className="form-error" role="alert">{error}</p>}
-              <button type="submit" className="primary-button wide" disabled={busy || selected.length===0 || isDemo}>{busy?"Reservando...": isDemo ? "Reserva desactivada · Demo" : "Reservar números"}<ArrowRight size={17}/></button>
+              <button type="submit" className="primary-button wide" disabled={busy || selected.length===0 || isDemo || isClosed}>{busy?"Reservando...":isClosed?"Reservas cerradas":isDemo?"Reserva desactivada · Demo":"Reservar números"}<ArrowRight size={17}/></button>
             </form><div className="card-foot"><LockKeyhole size={15}/> No se cobra aquí. Pagás por transferencia luego de reservar.</div>
           </div>
+          <PublicDrawSection raffle={raffle} draw={initial.draw}/>
           <div className="info-mini"><Clock3 size={18}/><p><strong>Reservas sin vencimiento automático.</strong><br/>Los números quedan apartados hasta que el administrador confirma o rechaza el pago.</p></div>
         </aside>
       </div>

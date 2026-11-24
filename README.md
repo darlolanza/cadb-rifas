@@ -65,3 +65,11 @@ Se bloquea modificar la fuente una vez publicada la rifa, y solo se puede public
 No se debe publicar ni vender la rifa sin permiso vigente de IPRA que admita expresamente esta modalidad y reglas.
 
 **Control de cierre:** la API no permite reservar números después de la fecha y hora programadas del sorteo; tampoco permite reabrir rifas cuyo resultado ya fue verificado. La base aplica un bloqueo adicional a nuevas reservas posteriores al horario de sorteo.
+
+
+## Sorteo digital exclusivo por rifa (reemplaza la integración LOTBA)
+La opción «Sorteos y resultados» ahora abre una pantalla propia de sorteo con ruleta visual. Un toque/espacio inicia una **única** selección criptográfica en Neon de entre los tickets en estado `sold`. Otro toque/espacio detiene gradualmente los números animados y revela el ganador ya grabado. El botón de confirmar solo publica el registro; no selecciona un segundo ganador. Si el navegador se cierra, se puede retomar la animación del mismo resultado. El estado `confirmed` no se puede revertir. La clave primaria `raffle_id`, la rutina SQL serializada, los triggers y los registros de auditoría impiden repetir sorteos o alterar la lista de elegibles.
+
+La página de la rifa permanece accesible al cerrarse, sin aceptar más reservas, y muestra el resultado solo después de la confirmación. Los participantes y la página pública no reciben nombres ni correos de compradores. El número ganador también está registrado de forma inmutable en Neon.
+
+**Aprobación legal:** IPRA TDF describe extracción manual/quiniela como modalidades de rifas. Este sistema digital solo puede utilizarse si existe autorización expresa documentada para el mecanismo electrónico, identificada por `digital_draw_approval_ref` en la ficha de la rifa. El formulario no implica que IPRA la haya otorgado; el Club debe obtener y acreditar tal autorización.
