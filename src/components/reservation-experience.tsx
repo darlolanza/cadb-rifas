@@ -62,7 +62,7 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
         <div className="partial-paid-buyer-heading"><CheckCircle2 size={19}/><strong>{data.confirmed_numbers.length} {data.confirmed_numbers.length===1?"número confirmado":"números confirmados"}</strong></div>
         <div className="partial-paid-buyer-numbers">{data.confirmed_numbers.map(n=><span key={n}>{padded(n,999)}</span>)}</div>
         <p>Pago acreditado: <strong>{money(Number(data.confirmed_amount_cents)||0)}</strong>. {data.status==="pending"?"Los números de arriba todavía están pendientes.":"Estos números permanecen confirmados."}</p>
-      </div>
+      </div>}
       <div className="reservation-ref">ID de reserva: <code>{data.id}</code></div>
       <Link href={`/r/${data.raffle.slug}`} className="back-link">Ver el bono <ArrowLeft size={14}/></Link>
     </section>
