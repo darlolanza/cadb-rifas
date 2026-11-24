@@ -43,6 +43,12 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   if(drawnError)return fail(drawnError.message,500);
   if(drawn)return fail("La rifa ya fue sorteada y sus condiciones están bloqueadas.",409);
   if (!original) return fail("Rifa no encontrada",404);
+  const {data:locked,error:lockedError}=await adminDb().from("raffles")
+    .select("prizes_locked,prize").eq("id",id).maybeSingle();
+  if(lockedError)return fail(lockedError.message,500);
+  // Después de publicar se congela el catálogo: la ficha no puede sobrescribir el primer premio.
+  if(locked?.prizes_locked && fields.prize!==locked.prize)
+    return fail("Los premios se fijaron al publicar la rifa y no pueden cambiarse",409);
   const { data, error } = await adminDb().from("raffles").update({
     ...fields, price_cents:price_pesos*100,
     draw_at: draw_at ? new Date(draw_at).toISOString() : null,

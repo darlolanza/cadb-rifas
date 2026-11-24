@@ -6,7 +6,7 @@ export type Raffle = {
   id: string; slug: string; title: string; summary: string; description: string;
   prize: string; image_url: string | null; price_cents: number;
   ticket_count: number; draw_at: string | null; status: RaffleStatus;
-  permit_ref: string | null; digital_draw_approval_ref?: string | null; terms: string; created_at: string;
+  permit_ref: string | null; digital_draw_approval_ref?: string | null; prizes_locked?:boolean; terms: string; created_at: string;
 };
 export type RaffleDraw = {
   raffle_id:string; provider:string; modality:string; rule_code:"lotba300_v1";
@@ -23,12 +23,28 @@ export type PublicDraw = {
   status:"confirmed";winner_number:number;eligible_numbers:number[];entropy_hex:string;
   algorithm:string;started_at:string;confirmed_at:string;
 };
+export type RafflePrize = {
+  id:string;raffle_id:string;ordinal:number;title:string;description:string;
+  status:"pending"|"revealed"|"confirmed";winner_number:number|null;
+  revealed_at:string|null;confirmed_at:string|null;
+};
+export type PublicPrize = {
+  ordinal:number;title:string;description:string;
+  status:"pending"|"confirmed";winner_number:number|null;confirmed_at:string|null;
+};
+export type DrawStagePrize = {
+  ordinal:number;title:string;description:string;
+  status:"pending"|"revealed"|"confirmed";winner_number:number|null;confirmed_at:string|null;
+};
+export type DrawStageSession = {
+  status:"started"|"confirmed";eligible_numbers:number[];started_at:string;confirmed_at:string|null;
+};
 export type Ticket = { number: number; status: TicketStatus };
 export type Bank = {
   holder: string; bank_name: string; cbu: string; alias: string;
   whatsapp: string; instructions: string;
 };
-export type PublicRaffle = { raffle: Raffle; tickets: Ticket[]; bank: Bank | null; draw?: PublicDraw | null };
+export type PublicRaffle = { raffle: Raffle; tickets: Ticket[]; bank: Bank | null; draw?: PublicDraw | null; prizes?: PublicPrize[] };
 export type Reservation = {
   id: string; raffle_id: string; buyer_name: string; buyer_email: string;
   buyer_phone: string; numbers: number[]; amount_cents: number;

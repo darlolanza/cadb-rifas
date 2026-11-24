@@ -1,7 +1,7 @@
 import { adminDb } from "./neon-db";
 import { demoMode } from "./format";
 import { demoPublic, demoRaffles, demoTickets, demoReservations } from "./demo";
-import type { Bank, PublicRaffle, PublicDraw, Raffle, Reservation, Ticket } from "./types";
+import type { Bank, PublicRaffle, PublicDraw, PublicPrize, Raffle, Reservation, Ticket } from "./types";
 
 /** PostgREST returns at most ~1000 rows by default; always paginate ticket sets. */
 async function fetchAll(table: string, columns: string, modifier?: (query: any) => any): Promise<any[]> {
@@ -27,12 +27,20 @@ export async function getRaffle(slug: string): Promise<PublicRaffle | null> {
   const db = adminDb();
   const { data: raffle } = await db.from("raffles").select("*").eq("slug", slug).maybeSingle();
   if (!raffle || raffle.status==="draft") return null;
-  const [ticketData, { data: settings }, { data: draw }] = await Promise.all([
+  const [ticketData, { data: settings }, { data: draw }, { data: prizeRows, error: prizeError }] = await Promise.all([
     fetchAll("tickets", "number,status", q => q.eq("raffle_id", raffle.id).order("number", { ascending: true })),
     db.from("club_settings").select("holder,bank_name,cbu,alias,whatsapp,instructions").eq("id", 1).maybeSingle(),
-    db.from("raffle_live_draws").select("status,winner_number,eligible_numbers,entropy_hex,algorithm,started_at,confirmed_at").eq("raffle_id",raffle.id).eq("status","confirmed").maybeSingle()
+    db.from("raffle_live_draws").select("status,winner_number,eligible_numbers,entropy_hex,algorithm,started_at,confirmed_at").eq("raffle_id",raffle.id).eq("status","confirmed").maybeSingle(),
+    db.from("raffle_prizes").select("ordinal,title,description,status,winner_number,confirmed_at").eq("raffle_id",raffle.id).order("ordinal",{ascending:true})
   ]);
-  return { raffle: raffle as Raffle, tickets: ticketData as Ticket[], bank: settings as Bank | null, draw: draw as PublicDraw | null };
+  if(prizeError)throw prizeError;
+  const prizes:PublicPrize[]=(prizeRows||[]).map((prize:any)=>({
+    ordinal:prize.ordinal,title:prize.title,description:prize.description,
+    status:prize.status==="confirmed"?"confirmed":"pending",
+    winner_number:prize.status==="confirmed"?prize.winner_number:null,
+    confirmed_at:prize.status==="confirmed"?prize.confirmed_at:null
+  }));
+  return { raffle: raffle as Raffle, tickets: ticketData as Ticket[], bank: settings as Bank | null, draw: draw as PublicDraw | null, prizes };
 }
 export async function getAdminData() {
   if (demoMode()) return { raffles: demoRaffles, reservations: demoReservations, tickets: demoRaffles.flatMap(r => demoTickets(r).map(t => ({ ...t, raffle_id: r.id }))), settings: null as Bank | null,draws:[] as Array<{raffle_id:string;status:"started"|"confirmed"}> };
