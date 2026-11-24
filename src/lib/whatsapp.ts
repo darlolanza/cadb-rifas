@@ -59,3 +59,24 @@ export function whatsappConfirmationUrl(input: {
   ].join("\n");
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
+
+/** Mensaje que prepara el comprador para enviar comprobante y números al Club. */
+export function whatsappPaymentReceiptUrl(input:{
+  clubPhone:string; raffle:string; numbers:number[]; amount:string; reservationId:string;
+}):string|null {
+  const phone=whatsappPhone(input.clubPhone);
+  if(!phone||!input.numbers.length)return null;
+  const numbers=input.numbers.map(n=>String(n).padStart(3,"0")).join(" · ");
+  const message=[
+    "Hola, Club de Amigos del Basket.",
+    "Realicé la transferencia correspondiente a mi reserva.",
+    "",
+    `*Rifa:* ${input.raffle}`,
+    `*Números seleccionados:* ${numbers}`,
+    `*Importe:* ${input.amount}`,
+    `*Reserva:* ${input.reservationId}`,
+    "",
+    "📎 *Adjunto el comprobante de transferencia en este chat.*"
+  ].join("\n");
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
