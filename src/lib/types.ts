@@ -49,5 +49,6 @@ export type Reservation = {
   id: string; raffle_id: string; buyer_name: string; buyer_email: string;
   buyer_phone: string; numbers: number[]; amount_cents: number;
   status: ReservationStatus; receipt_path: string | null;
+  parent_reservation_id?: string | null;
   payment_reference: string | null; created_at: string; confirmed_at: string | null;
 };
