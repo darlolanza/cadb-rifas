@@ -91,6 +91,8 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
           <section className="legal-section"><h3>Información del sorteo</h3><p><strong>Autorización:</strong> {raffle.permit_ref || "Pendiente"}</p><p><strong>Premio:</strong> {raffle.prize}</p><p><strong>Condiciones:</strong> {raffle.terms || "Consultar las bases con el organizador."}</p></section>
         </div>
         <aside className="buy-aside" id="reservar">
+          {isClosed && <PublicDrawSection raffle={raffle} draw={initial.draw}/>}
+          {!isClosed && <>
           <div className="buy-card"><div className="buy-card-top"><div className="eyebrow gold-text">RESERVA ONLINE</div><h2>Tu selección.</h2><p>Reservá tus números y transferí al CBU del Club.</p></div>
             <div className="selection-display">{selected.length ? <div className="selected-list">{selected.map(n=><button key={n} onClick={()=>toggle(n)} type="button">{padded(n,max)} <X size={13}/></button>)}</div> : <div className="no-selection"><Ticket size={30}/><span>Todavía no elegiste números</span><a href="#numeros">Ver números disponibles <ArrowRight size={14}/></a></div>}</div>
             <div className="order-total"><span>{selected.length} {selected.length===1?"número":"números"}</span><strong>{money(selected.length * raffle.price_cents)}</strong></div>
@@ -108,6 +110,7 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
           </div>
           <PublicDrawSection raffle={raffle} draw={initial.draw}/>
           <div className="info-mini"><Clock3 size={18}/><p><strong>Reservas sin vencimiento automático.</strong><br/>Los números quedan apartados hasta que el administrador confirma o rechaza el pago.</p></div>
+          </>}
         </aside>
       </div>
     </div>
