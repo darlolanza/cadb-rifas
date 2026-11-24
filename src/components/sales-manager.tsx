@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Clock3, Download, Eye, FileText, MessageCircle, Search, X, XCircle } from "lucide-react";
+import { CheckCircle2, Clock3, Download, Eye, MessageCircle, Search, X, XCircle } from "lucide-react";
 import type { Raffle, Reservation } from "@/lib/types";
 import { money, padded } from "@/lib/format";
 import { whatsappConfirmationUrl } from "@/lib/whatsapp";
@@ -15,6 +15,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
   const [bankRef,setBankRef]=useState("");
   const [checked,setChecked]=useState(false);
   const [slide,setSlide]=useState(0);
+  const reviewInFlight=useRef(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [notification,setNotification]=useState<string|null>(null);
@@ -22,8 +23,9 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
   const statusLabel=(s:string)=>s==="pending"?"Pendiente":s==="confirmed"?"Confirmado":"Rechazado";
   const choose=(r:Reservation)=>{setView(r);setBankRef("");setChecked(false);setSlide(0);setError("");};
   async function review(action:"confirm"|"reject"){
-    if(!view)return;
+    if(!view||reviewInFlight.current)return;
     if(action==="reject" && !window.confirm("¿Rechazar esta reserva y liberar sus números?"))return;
+    reviewInFlight.current=true;
     setBusy(true);setSlide(0);setError("");
     try{
       const response=await fetch(`/api/admin/reservas/${view.id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,payment_reference:bankRef,verified:checked})});
@@ -37,7 +39,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
         setView(null);
       }
       router.refresh();
-    }catch(e){setError(e instanceof Error?e.message:"Error");}finally{setBusy(false);}
+    }catch(e){setError(e instanceof Error?e.message:"Error");}finally{reviewInFlight.current=false;setBusy(false);}
   }
   const whatsappLink=view?.status==="confirmed" ? whatsappConfirmationUrl({
     phone:view.buyer_phone,
@@ -92,7 +94,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
               disabled={busy||isDemo||!checked||bankRef.trim().length<4}
               onChange={event=>setSlide(Number(event.target.value))}
               onPointerUp={event=>{
-                if(Number(event.currentTarget.value)>=95 && !busy)void review("confirm");
+                if(Number(event.currentTarget.value)>=95 && !busy && !reviewInFlight.current)void review("confirm");
                 else setSlide(0);
               }}
               onTouchEnd={event=>{
@@ -100,7 +102,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
                 else setSlide(0);
               }}
               onKeyUp={event=>{
-                if((event.key==="ArrowRight"||event.key==="End"||event.key==="Enter"||event.key===" ")&&Number(event.currentTarget.value)>=95&&!busy)void review("confirm");
+                if((event.key==="ArrowRight"||event.key==="End"||event.key==="Enter"||event.key===" ")&&Number(event.currentTarget.value)>=95&&!busy&&!reviewInFlight.current)void review("confirm");
               }}
               onBlur={()=>{if(!busy)setSlide(0);}}
               style={{background:`linear-gradient(to right,#238956 ${slide}%,#e9e9e9 ${slide}%)`}}
