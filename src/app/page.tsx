@@ -35,7 +35,7 @@ export default async function HomePage() {
   let recentResults: RecentResult[] = [];
   if (demoMode()) raffles.forEach(r => solds[r.id] = demoTickets(r).filter(t=>t.status==="sold").length);
   else {
-    // Neon usa un adaptador de consultas propio; no soporta joins ni .limit() de PostgREST.
+    // Neon usa un adaptador de consultas propio; no soporta joins ni los modificadores de PostgREST.
     // Leemos únicamente los tres últimos premios ya confirmados, nunca los resultados ocultos.
     const [{data: soldRows}, {data: prizeRows, error: prizesError}] = await Promise.all([
       adminDb().from("tickets").select("raffle_id").eq("status","sold"),
