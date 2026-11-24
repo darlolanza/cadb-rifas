@@ -290,3 +290,30 @@
 .email-delivery-alert p{font-size:12px;line-height:1.65;margin:5px 0 0}
 .email-delivery-alert button{background:transparent;border:0;color:inherit;display:grid;place-items:center;flex-shrink:0}
 .resend-email-hint{font-size:11px;color:#7b7b7b;line-height:1.65;margin:14px 0}
+
+
+/* Portada CDAB: escudo de abeja grande, con recorte editorial sobre el lienzo amarillo. */
+.hero-visual-art .hero-bee {
+  position:absolute;
+  z-index:0;
+  top:-18%;
+  right:-31%;
+  width:96%;
+  height:130%;
+  object-fit:contain;
+  object-position:center;
+  pointer-events:none;
+  user-select:none;
+  /* Lleva las áreas claras del escudo hacia el amarillo del arte de referencia. */
+  filter:sepia(1) saturate(3.3) hue-rotate(348deg) contrast(1.12);
+}
+.hero-visual-art .hero-visual-over { z-index:2; }
+.hero-visual-art .visual-side-label { z-index:2; }
+@media (max-width: 700px) {
+  .hero-visual-art .hero-bee {
+    top:-13%;
+    right:-35%;
+    width:113%;
+    height:126%;
+  }
+}
