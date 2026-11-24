@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, CheckCircle2, Clock3, Download, Eye, FileText, Search, X, XCircle } from "lucide-react";
+import { Check, CheckCircle2, Clock3, Download, Eye, FileText, MessageCircle, Search, X, XCircle } from "lucide-react";
 import type { Raffle, Reservation } from "@/lib/types";
 import { money, padded } from "@/lib/format";
+import { whatsappConfirmationUrl } from "@/lib/whatsapp";
 export function SalesManager({reservations,raffles,isDemo}:{reservations:Reservation[];raffles:Raffle[];isDemo:boolean}) {
   const router=useRouter();
   const [query,setQuery]=useState("");
@@ -33,9 +34,8 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
           ?"Pago confirmado. Correo de confirmación enviado al comprador."
           :"Pago confirmado y números vendidos. El correo no se envió: "+(result.email_note||"servicio de correo no disponible")+". Podés reintentar desde la reserva confirmada."
         });
-        if(!sent){
-          setView(prev=>prev?{...prev,status:"confirmed",payment_reference:bankRef}:prev);
-        }else setView(null);
+        // Mantener abierto el detalle para ofrecer WhatsApp inmediatamente después de confirmar.
+        setView(prev=>prev?{...prev,status:"confirmed",payment_reference:bankRef}:prev);
       }else{
         setNotification({sent:true,message:"Reserva rechazada y números liberados."});
         setView(null);
@@ -58,6 +58,14 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
       setError(reason);
     }finally{setResendBusy(false);}
   }
+  const whatsappLink=view?.status==="confirmed" ? whatsappConfirmationUrl({
+    phone:view.buyer_phone,
+    buyer:view.buyer_name,
+    raffle:raffles.find(r=>r.id===view.raffle_id)?.title || "Rifa del Club",
+    numbers:view.numbers,
+    ticketCount:raffles.find(r=>r.id===view.raffle_id)?.ticket_count || 999,
+    amount:money(view.amount_cents)
+  }) : null;
   async function viewReceipt(id:string){
     const response=await fetch(`/api/admin/comprobantes/${id}`);const data=await response.json();
     if(response.ok)window.open(data.url,"_blank","noopener,noreferrer");else setError(data.error||"No se pudo abrir");
@@ -88,6 +96,19 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
         <div className="modal-actions"><button disabled={busy||isDemo} className="danger-outline" onClick={()=>review("reject")}><XCircle size={17}/> Rechazar y liberar</button><button disabled={busy||isDemo||!checked||bankRef.trim().length<4} className="primary-button" onClick={()=>review("confirm")}><CheckCircle2 size={17}/> Confirmar pago</button></div>
       </>}
       {view.status!=="pending"&&<div className={`alert ${view.status==="confirmed"?"success":"error"}`}>Reserva {statusLabel(view.status).toLowerCase()}. {view.payment_reference&&`Referencia: ${view.payment_reference}`}</div>}
+      {view.status==="confirmed"&&!isDemo&&<div style={{marginTop:18,display:"flex",flexDirection:"column",gap:9}}>
+        <p style={{fontSize:13,color:"#6f6f6f",lineHeight:1.6,margin:0}}>
+          Podés enviarle la confirmación por WhatsApp. Se abrirá el chat del comprador con el mensaje listo para revisar y enviar; no se envía solo.
+        </p>
+        {whatsappLink?
+          <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="outline-button wide"
+            style={{borderColor:"#168a56",color:"#147a4a",display:"flex",alignItems:"center",justifyContent:"center",gap:9}}>
+            <MessageCircle size={19}/> Enviar confirmación por WhatsApp
+          </a>
+        :<p role="status" className="hint" style={{margin:0}}>
+          No hay un número de WhatsApp válido con código de país. Revisá el teléfono del comprador antes de enviarle la confirmación.
+        </p>}
+      </div>}
       {view.status==="confirmed"&&!isDemo&&<>
         <p className="resend-email-hint">El envío automático se intenta al confirmar el pago. Si no llegó, podés reenviar el comprobante de participación sin volver a confirmar la transferencia.</p>
         {error&&<p role="alert" className="form-error">{error}</p>}
