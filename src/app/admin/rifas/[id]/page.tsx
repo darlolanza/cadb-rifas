@@ -2,6 +2,7 @@ import { notFound,redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin-shell";
 import { RaffleForm } from "@/components/raffle-form";
 import { PrizeEditor } from "@/components/prize-editor";
+import { DeleteRaffle } from "@/components/delete-raffle";
 import { currentAdmin } from "@/lib/auth";
 import { adminDb } from "@/lib/neon-db";
 import { demoMode } from "@/lib/format";
@@ -17,5 +18,6 @@ export default async function EditRaffle({params}:{params:Promise<{id:string}>})
   return <AdminShell isDemo={demoMode()} title="Editar rifa" description="Modificá la rifa y ordená todos sus premios antes de publicarla.">
     <RaffleForm raffle={raffle} isDemo={demoMode()}/>
     <PrizeEditor raffle={raffle} initial={prizes||[]} isDemo={demoMode()}/>
+    <DeleteRaffle raffleId={raffle.id} raffleTitle={raffle.title} isDemo={demoMode()}/>
   </AdminShell>;
 }
