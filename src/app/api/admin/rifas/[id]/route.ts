@@ -19,9 +19,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
   if(parsed.data.action==="publish"){
     const {data:raffle,error:readError}=await adminDb().from("raffles")
-      .select("draw_at,permit_ref,digital_draw_approval_ref").eq("id",id).maybeSingle();
+      .select("mode,draw_at,permit_ref,pickup_details,digital_draw_approval_ref").eq("id",id).maybeSingle();
     if(readError||!raffle)return fail("Rifa no encontrada",404);
-    if(!raffle.draw_at)return fail("Definí la fecha del sorteo antes de publicar.");
+    if(raffle.mode!=="sale"&&!raffle.draw_at)return fail("Definí la fecha del sorteo antes de publicar.");
+    if(raffle.mode==="sale"&&(!raffle.pickup_details||raffle.pickup_details.trim().length<10))return fail("Completá dónde y cuándo se retiran los productos.");
     // La aprobación específica es necesaria para ejecutar el sorteo digital, no para publicar la campaña.
   }
   const { data, error } = await adminDb().from("raffles").update({ status: parsed.data.action === "publish" ? "published" : parsed.data.action === "close" ? "closed" : "draft" }).eq("id", id).select("id,status").single();
@@ -36,13 +37,15 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   const { id } = await context.params;
   const parsed = raffleSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Datos inválidos");
-  const { price_pesos, ticket_count, slug, draw_at, image_url, ...fields } = parsed.data;
+  const { price_pesos, ticket_count, slug, draw_at, image_url, mode, ...fields } = parsed.data;
   const { data: original } = await adminDb().from("raffles").select("status").eq("id", id).maybeSingle();
   const {data:drawn,error:drawnError}=await adminDb().from("raffle_live_draws")
     .select("status").eq("raffle_id",id).maybeSingle();
   if(drawnError)return fail(drawnError.message,500);
   if(drawn)return fail("La rifa ya fue sorteada y sus condiciones están bloqueadas.",409);
   if (!original) return fail("Rifa no encontrada",404);
+  const {data:currentMode}=await adminDb().from("raffles").select("mode").eq("id",id).maybeSingle();
+  if(mode!==(currentMode?.mode||"draw"))return fail("La modalidad no se puede cambiar después de crear el bono.",409);
   const {data:locked,error:lockedError}=await adminDb().from("raffles")
     .select("prizes_locked,prize").eq("id",id).maybeSingle();
   if(lockedError)return fail(lockedError.message,500);
