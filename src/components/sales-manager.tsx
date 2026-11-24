@@ -161,7 +161,10 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
         const group=groupFor(r);
         const groupPending=group?.pending||[];
         const groupConfirmed=group?.confirmed||[];
-        return <tr key={r.id} className={group?`split-sale-row ${r.status==="pending"?"split-sale-pending":"split-sale-processed"}`:""}>
+        const totalAmount=group?group.confirmedAmount+group.pendingAmount:Number(r.amount_cents);
+        const groupState=group?(group.pending.length?"pending":group.confirmed.length?"confirmed":"rejected"):r.status;
+        const statusText=group?.pending.length&&group.confirmed.length?"Parcial · pendiente":statusLabel(groupState);
+        return <tr key={r.id} className={group?`split-sale-row ${groupPending.length?"split-sale-pending":"split-sale-processed"}`:""}>
           <td><strong>{r.buyer_name}</strong><small>{r.buyer_email}</small></td>
           <td className="sale-ticket-cell">
             <strong>{raffles.find(x=>x.id===r.raffle_id)?.title||"Bono"}</strong>
@@ -173,10 +176,20 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
               <small className="sale-split-operation">{r.status==="pending"?"Esta operación contiene los números pendientes":r.parent_reservation_id?"Esta operación registra números ya pagados":"Estado de la reserva original"}</small>
             </div>:<small className="mono">{ticketText(r.numbers)}</small>}
           </td>
-          <td className="money-cell">{money(r.amount_cents)}</td>
-          <td>{r.status==="confirmed"?<span className="receipt-tag" title="Pago acreditado y validado por el administrador"><CheckCircle2 size={14}/> Recibido</span>:r.status==="rejected"?<span className="receipt-empty">Rechazado</span>:<span className="receipt-empty">{r.receipt_path?"Adjuntado · por validar":"Pendiente de validar"}</span>}</td>
-          <td><span className={`status-badge ${r.status}`}>{statusLabel(r.status)}</span></td>
-          <td><button className="open-row" onClick={()=>choose(r)} title={r.status==="pending"&&group?"Resolver números pendientes":"Ver detalle de reserva"} aria-label={r.status==="pending"&&group?`Resolver números pendientes de ${r.buyer_name}`:`Ver reserva de ${r.buyer_name}`}><Eye size={18}/></button></td>
+          <td className="money-cell">
+            <strong>{money(totalAmount)}</strong>
+            {group&&group.pendingAmount>0&&group.confirmedAmount>0&&<div className="split-money-breakdown">
+              <span>{money(group.confirmedAmount)} acreditados</span>
+              <span>{money(group.pendingAmount)} pendientes</span>
+            </div>}
+          </td>
+          <td>{group?.confirmedAmount&&group?.pendingAmount?
+            <div className="split-payment-result"><span className="receipt-tag"><CheckCircle2 size={14}/> Parcial recibido</span><small>Resta verificar {money(group.pendingAmount)}</small></div>
+            :groupState==="confirmed"?<span className="receipt-tag" title="Pago acreditado y validado por el administrador"><CheckCircle2 size={14}/> Recibido</span>
+            :groupState==="rejected"?<span className="receipt-empty">{group?.confirmed.length?"Parcial recibido · resto liberado":"Rechazado"}</span>
+            :<span className="receipt-empty">{r.receipt_path?"Adjuntado · por validar":"Pendiente de validar"}</span>}</td>
+          <td><span className={`status-badge ${groupState}`}>{statusText}</span></td>
+          <td><button className="open-row" onClick={()=>choose(r)} title={groupPending.length?"Resolver números pendientes":"Ver detalle de reserva"} aria-label={groupPending.length?`Resolver números pendientes de ${r.buyer_name}`:`Ver reserva de ${r.buyer_name}`}><Eye size={18}/></button></td>
         </tr>;
       })}
       {!matches.length&&<tr><td colSpan={6} className="no-results">No hay reservas que coincidan con estos filtros.</td></tr>}
@@ -184,15 +197,18 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
     {view&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setView(null)}}><div className="review-modal" role="dialog" aria-modal="true" aria-labelledby="review-title">
       <div className="modal-top"><div><div className="eyebrow gold-text">DETALLE DE RESERVA</div><h2 id="review-title">{lastPending?`Resolver número ${padded(view.numbers[0],999)}`:remainingPartial?"Resolver números pendientes":"Verificar transferencia."}</h2></div><button onClick={()=>setView(null)} aria-label="Cerrar"><X size={22}/></button></div>
       <div className="modal-section"><span>COMPRADOR</span><strong>{view.buyer_name}</strong><p>{view.buyer_email} · {view.buyer_phone}</p></div>
-      {remainingPartial&&<div className="sale-split-modal-summary">
-        <div className="sale-split-modal-title"><Clock3 size={20}/><strong>{lastPending?"Queda un número por resolver":"Quedan números por resolver"}</strong></div>
-        <div className="sale-split-modal-numbers">
-          <div className="done"><span><CheckCircle2 size={16}/> YA CONFIRMADOS</span><strong>{ticketText(groupFor(view)?.confirmed||[])}</strong></div>
-          <div className="to-do"><span><Clock3 size={16}/> {lastPending?"NÚMERO PENDIENTE":"NÚMEROS PENDIENTES"}</span><strong>{ticketText(view.numbers)}</strong><small>{money(view.amount_cents)} pendientes de acreditar</small></div>
+      {viewedGroup&&<div className="sale-split-modal-summary">
+        <div className="sale-split-modal-title">{remainingPartial?<Clock3 size={20}/>:<CheckCircle2 size={20}/>}
+          <strong>{remainingPartial?(lastPending?"Queda un número por resolver":"Quedan números por resolver"):"Estado consolidado de la compra"}</strong>
         </div>
-        <p>Los números ya confirmados no se modificarán. Solo podés confirmar o liberar los pendientes.</p>
+        <div className="sale-split-modal-numbers">
+          {!!viewedGroup.confirmed.length&&<div className="done"><span><CheckCircle2 size={16}/> CONFIRMADOS</span><strong>{ticketText(viewedGroup.confirmed)}</strong><small>{money(viewedGroup.confirmedAmount)} acreditados</small></div>}
+          {!!viewedGroup.pending.length&&<div className="to-do"><span><Clock3 size={16}/> PENDIENTES</span><strong>{ticketText(viewedGroup.pending)}</strong><small>{money(viewedGroup.pendingAmount)} por verificar</small></div>}
+          {!!viewedGroup.cancelled.length&&<div className="released"><span><XCircle size={16}/> LIBERADOS</span><strong>{ticketText(viewedGroup.cancelled)}</strong></div>}
+        </div>
+        <p>{remainingPartial?"Los números ya confirmados no se modificarán. Solo podés confirmar o liberar los pendientes.":"El detalle reúne todas las confirmaciones de esta reserva original."}</p>
       </div>}
-      <div className="modal-number-summary"><div><span>{remainingPartial?"NÚMEROS POR RESOLVER":"NÚMEROS"}</span><strong>{ticketText(view.numbers)}</strong></div><div><span>{remainingPartial?"IMPORTE PENDIENTE":"IMPORTE"}</span><strong>{money(view.amount_cents)}</strong></div></div>
+      <div className="modal-number-summary"><div><span>{remainingPartial?"NÚMEROS POR RESOLVER":viewedGroup?"NÚMEROS CONFIRMADOS":"NÚMEROS"}</span><strong>{ticketText(viewedGroup&&!remainingPartial?viewedGroup.confirmed:view.numbers)}</strong></div><div><span>{remainingPartial?"IMPORTE PENDIENTE":viewedGroup?"IMPORTE ACREDITADO":"IMPORTE"}</span><strong>{money(viewedGroup&&!remainingPartial?viewedGroup.confirmedAmount:view.amount_cents)}</strong></div></div>
       {recentConfirmation&&view.status==="pending"&&<div className="partial-confirmed-notice" role="status">
         <CheckCircle2 size={20}/><div><strong>{recentConfirmation.numbers.map(n=>padded(n,999)).join(" · ")} · Recibidos</strong>
         <p>{money(recentConfirmation.amount)} acreditados. El resto sigue reservado y pendiente.</p>
@@ -200,7 +216,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
         </div>
       </div>}
       <div className="modal-section"><span>COMPROBANTE / PAGO</span>
-        {view.status==="confirmed"?<p><CheckCircle2 size={16} style={{verticalAlign:"middle",color:"#387e4c"}}/> Recibido · pago validado por el administrador.</p>
+        {view.status==="confirmed"?<p><CheckCircle2 size={16} style={{verticalAlign:"middle",color:"#387e4c"}}/> {viewedGroup?"Números confirmados · pagos validados por el administrador.":"Recibido · pago validado por el administrador."}</p>
          :view.status==="rejected"?<p>Pago rechazado.</p>
          :<p>Pendiente de validación. Revisá la transferencia acreditada y el comprobante recibido por WhatsApp.</p>}
         {view.receipt_path&&<button className="outline-button" onClick={()=>isDemo?setError("Comprobante de ejemplo") : viewReceipt(view.id)}><Eye size={16}/> Ver comprobante adjunto en la web</button>}
@@ -262,6 +278,21 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
         </div>}
       </>}
       {view.status!=="pending"&&<div className={`alert ${view.status==="confirmed"?"success":"error"}`}>Reserva {statusLabel(view.status).toLowerCase()}. {view.payment_reference&&`Referencia: ${view.payment_reference}`}</div>}
+      {remainingPartial&&!recentConfirmation&&!isDemo&&!!viewedGroup?.confirmedOperations.length&&<div className="split-resend-confirmation">
+        <p>Los números ya acreditados se pueden volver a confirmar al comprador por WhatsApp, con su enlace privado.</p>
+        <button type="button" className="outline-button wide" onClick={()=>{
+          const paid=viewedGroup.confirmedOperations[0];
+          const link=whatsappConfirmationUrl({
+            phone:view.buyer_phone,buyer:view.buyer_name,
+            raffle:raffles.find(r=>r.id===view.raffle_id)?.title||"Bono del Club",
+            numbers:viewedGroup.confirmed,
+            ticketCount:raffles.find(r=>r.id===view.raffle_id)?.ticket_count||999,
+            amount:money(viewedGroup.confirmedAmount)
+          });
+          if(link)void openWhatsappConfirmation(paid.id,link);
+          else setError("El comprador no tiene un WhatsApp válido.");
+        }}><MessageCircle size={17}/> Enviar confirmación de números pagados</button>
+      </div>}
       {view.status==="confirmed"&&!isDemo&&<div style={{marginTop:18,display:"flex",flexDirection:"column",gap:9}}>
         <p style={{fontSize:13,color:"#6f6f6f",lineHeight:1.6,margin:0}}>
           Podés enviarle la confirmación por WhatsApp. Se abrirá el chat del comprador con el mensaje listo para revisar y enviar; no se envía solo.
