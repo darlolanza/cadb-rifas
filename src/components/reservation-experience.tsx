@@ -61,11 +61,15 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
         </a> : <p className="payment-whatsapp-unavailable">El WhatsApp del Club no está configurado correctamente. Comunicate con el organizador.</p>}
         <small><strong>Antes de enviar:</strong> adjuntá en el chat la foto o PDF de tu comprobante. Los números ya están escritos en el mensaje de WhatsApp. El botón abre el chat, no lo envía automáticamente.</small>
       </div>
-      <hr/><div className="eyebrow">ADJUNTÁ EL COMPROBANTE</div>
-      <p>Una vez que hayas transferido, subí una imagen o PDF. El comprobante no confirma el pago por sí solo.</p>
-      {data.receipt_uploaded&&<div className="alert success"><FileText size={18}/> Comprobante recibido. Pendiente de revisión bancaria.</div>}
-      <form className="upload-row" onSubmit={upload}><label className="file-input">Elegir comprobante<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required/></label><button className="primary-button" disabled={busy}>{busy?"Subiendo...":"Enviar"}<Upload size={16}/></button></form>
-      <small className="hint">JPG, PNG, WebP o PDF · máximo 5 MB.</small>
+      {/* Bloque de carga de comprobantes oculto: se conserva comentado para recuperarlo en el futuro.
+          El flujo visible actual solicita enviar comprobante y números al WhatsApp del Club.
+                <hr/><div className="eyebrow">ADJUNTÁ EL COMPROBANTE</div>
+                <p>Una vez que hayas transferido, subí una imagen o PDF. El comprobante no confirma el pago por sí solo.</p>
+                {data.receipt_uploaded&&<div className="alert success"><FileText size={18}/> Comprobante recibido. Pendiente de revisión bancaria.</div>}
+                <form className="upload-row" onSubmit={upload}><label className="file-input">Elegir comprobante<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required/></label><button className="primary-button" disabled={busy}>{busy?"Subiendo...":"Enviar"}<Upload size={16}/></button></form>
+                <small className="hint">JPG, PNG, WebP o PDF · máximo 5 MB.</small>
+          
+      */}
       <div className="bank-footer"><ShieldCheck size={18}/> Nunca confirmamos una venta únicamente por una captura de pantalla.</div>
     </section>}
     </div>}
