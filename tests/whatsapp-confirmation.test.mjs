@@ -30,6 +30,13 @@ test("el enlace precarga números, bono, importe y no envía automáticamente",(
   assert.match(message,/Bono de prueba/);
   assert.match(message,/\$ 30\.000/);
   assert.match(message,/pago fue acreditado/);
+  const withLink=whatsappConfirmationUrl({
+    phone:"+54 9 2901 654888",buyer:"Comprador de prueba",
+    raffle:"Bono de prueba",numbers:[1,27],ticketCount:300,amount:"$ 20.000",
+    reservationUrl:"https://cadb-rifas.ushapps.workers.dev/reserva/uuid?clave=token"
+  });
+  assert.match(decodeURIComponent(withLink.split("?text=")[1]),/Consultá tu reserva:/);
+  assert.match(decodeURIComponent(withLink.split("?text=")[1]),/reserva\/uuid\?clave=token/);
 });
 
 test("solo está visible para reservas confirmadas y en modo real",()=>{
