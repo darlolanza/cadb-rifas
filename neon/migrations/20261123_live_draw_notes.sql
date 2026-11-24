@@ -1,0 +1,13 @@
+-- 2026-11-23 · Modalidad de sorteo digital una sola vez
+-- No elimina el esquema anterior; el viejo endpoint se reemplaza y no queda habilitado.
+-- Aplicada en Neon production. Se guarda para versionado y auditoría.
+ALTER TABLE public.raffles ADD COLUMN IF NOT EXISTS digital_draw_approval_ref text NOT NULL DEFAULT '';
+-- raffle_live_draws: PRIMARY KEY(raffle_id) evita más de un sorteo por rifa.
+-- El ganador se fija mediante pgcrypto gen_random_bytes(4) con rechazo para eliminar sesgo de módulo.
+-- El conjunto de números vendidos queda congelado y auditado.
+-- Se requieren cierre de rifa, fin de plazo, ninguna reserva pendiente y permiso digital del IPRA.
+-- Las funciones SQL y triggers se instalaron directamente en Neon production, evitando recrear
+-- datos del sorteo o repetir funciones desde un despliegue en ejecución.
+-- Para reconstruir esquema en otra DB, consultar la versión de producción de dichas funciones
+-- start_cadb_live_draw, confirm_cadb_live_draw, guard_live_draw_immutable,
+-- guard_drawn_raffle y guard_live_drawn_tickets.

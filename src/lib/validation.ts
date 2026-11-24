@@ -19,6 +19,7 @@ export const raffleSchema = z.object({
   draw_at: z.string().nullable().optional(),
   image_url: z.union([z.string().url().max(1200),z.literal("")]).optional(),
   permit_ref: z.string().trim().max(160).optional(),
+  digital_draw_approval_ref: z.string().trim().max(160).optional(),
   terms: z.string().trim().max(6000).optional()
 });
 export const bankSchema = z.object({

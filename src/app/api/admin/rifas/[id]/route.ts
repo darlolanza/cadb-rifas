@@ -12,18 +12,17 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail("Acción inválida");
   if(parsed.data.action!=="close"){
-    const {data:completed,error:completedError}=await adminDb().from("raffle_draws")
+    const {data:live,error:liveError}=await adminDb().from("raffle_live_draws")
       .select("status").eq("raffle_id",id).maybeSingle();
-    if(completedError)return fail(completedError.message,500);
-    if(completed?.status==="verified")return fail("Esta rifa ya tiene un resultado oficial verificado y no puede reabrirse.",409);
+    if(liveError)return fail(liveError.message,500);
+    if(live)return fail("El sorteo de esta rifa ya se inició: no se puede volver a publicar ni reabrir.",409);
   }
-  if (parsed.data.action === "publish") {
-    const { data: raffle, error: readError } = await adminDb().from("raffles").select("ticket_count,draw_at").eq("id",id).maybeSingle();
-    if(readError || !raffle)return fail("Rifa no encontrada",404);
-    if(raffle.ticket_count===300){
-      const { data: draw, error: drawError } = await adminDb().from("raffle_draws").select("official_draw_id,rule_code").eq("raffle_id",id).maybeSingle();
-      if(drawError || !raffle.draw_at || !draw?.official_draw_id || draw.rule_code!=="lotba300_v1")return fail("Para publicar 300 números, definí primero fecha y sorteo oficial en Sorteos y resultados.");
-    }
+  if(parsed.data.action==="publish"){
+    const {data:raffle,error:readError}=await adminDb().from("raffles")
+      .select("draw_at,permit_ref,digital_draw_approval_ref").eq("id",id).maybeSingle();
+    if(readError||!raffle)return fail("Rifa no encontrada",404);
+    if(!raffle.draw_at)return fail("Definí la fecha del sorteo antes de publicar.");
+    if(!raffle.digital_draw_approval_ref?.trim())return fail("Falta autorización expresa del IPRA para el sorteo digital.",409);
   }
   const { data, error } = await adminDb().from("raffles").update({ status: parsed.data.action === "publish" ? "published" : parsed.data.action === "close" ? "closed" : "draft" }).eq("id", id).select("id,status").single();
   if(error)return fail(error.message);
@@ -39,6 +38,10 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Datos inválidos");
   const { price_pesos, ticket_count, slug, draw_at, image_url, ...fields } = parsed.data;
   const { data: original } = await adminDb().from("raffles").select("status").eq("id", id).maybeSingle();
+  const {data:drawn,error:drawnError}=await adminDb().from("raffle_live_draws")
+    .select("status").eq("raffle_id",id).maybeSingle();
+  if(drawnError)return fail(drawnError.message,500);
+  if(drawn)return fail("La rifa ya fue sorteada y sus condiciones están bloqueadas.",409);
   if (!original) return fail("Rifa no encontrada",404);
   const { data, error } = await adminDb().from("raffles").update({
     ...fields, price_cents:price_pesos*100,

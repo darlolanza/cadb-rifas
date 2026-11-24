@@ -18,19 +18,19 @@ async function fetchAll(table: string, columns: string, modifier?: (query: any) 
 }
 export async function getPublished() : Promise<Raffle[]> {
   if (demoMode()) return demoRaffles;
-  const { data, error } = await adminDb().from("raffles").select("*").eq("status", "published").order("created_at", { ascending: false });
+  const { data, error } = await adminDb().from("raffles").select("*").order("created_at", { ascending: false });
   if (error) throw error;
-  return data as Raffle[];
+  return (data as Raffle[]).filter(r => r.status!=="draft");
 }
 export async function getRaffle(slug: string): Promise<PublicRaffle | null> {
   if (demoMode()) return demoPublic(slug);
   const db = adminDb();
-  const { data: raffle } = await db.from("raffles").select("*").eq("slug", slug).eq("status", "published").maybeSingle();
-  if (!raffle) return null;
+  const { data: raffle } = await db.from("raffles").select("*").eq("slug", slug).maybeSingle();
+  if (!raffle || raffle.status==="draft") return null;
   const [ticketData, { data: settings }, { data: draw }] = await Promise.all([
     fetchAll("tickets", "number,status", q => q.eq("raffle_id", raffle.id).order("number", { ascending: true })),
     db.from("club_settings").select("holder,bank_name,cbu,alias,whatsapp,instructions").eq("id", 1).maybeSingle(),
-    db.from("raffle_draws").select("raffle_id,provider,modality,rule_code,official_draw_id,official_result_url,picked_position,picked_lottery_number,winning_ticket,status,verified_at").eq("raffle_id",raffle.id).maybeSingle()
+    db.from("raffle_live_draws").select("status,winner_number,eligible_numbers,entropy_hex,algorithm,started_at,confirmed_at").eq("raffle_id",raffle.id).eq("status","confirmed").maybeSingle()
   ]);
   return { raffle: raffle as Raffle, tickets: ticketData as Ticket[], bank: settings as Bank | null, draw: draw as PublicDraw | null };
 }

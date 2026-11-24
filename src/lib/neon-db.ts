@@ -9,8 +9,9 @@ function sql(){
 }
 const cols:Record<string,string[]>={
  admin_users:["user_id","created_at"],
- raffles:["id","slug","title","summary","description","prize","image_url","price_cents","ticket_count","draw_at","status","permit_ref","terms","created_at","updated_at"],
+ raffles:["id","slug","title","summary","description","prize","image_url","price_cents","ticket_count","draw_at","status","permit_ref","digital_draw_approval_ref","terms","created_at","updated_at"],
  raffle_draws:["raffle_id","provider","modality","rule_code","official_draw_id","official_result_url","extract_numbers","picked_position","picked_lottery_number","winning_ticket","status","verified_by","verified_at","created_at","updated_at"],
+ raffle_live_draws:["raffle_id","status","eligible_numbers","winner_number","entropy_hex","algorithm","started_by","started_at","confirmed_by","confirmed_at"],
  tickets:["id","raffle_id","number","status","reservation_id"],
  reservations:["id","raffle_id","buyer_name","buyer_email","buyer_phone","numbers","amount_cents","token_hash","status","receipt_path","bank_snapshot","payment_reference","created_at","confirmed_at","reviewed_at","reviewed_by"],
  club_settings:["id","holder","bank_name","cbu","alias","whatsapp","instructions","updated_at"],
@@ -103,6 +104,16 @@ export function adminDb(){
      const a=args;
      await sql()`select public.review_reservation(${a.p_reservation_id}::uuid,${a.p_action},${a.p_payment_reference},${a.p_actor})`;
      return{data:null,error:null};
+    }
+    if(name==="start_live_draw"){
+      const a=args;
+      const r=await sql()`select public.start_cadb_live_draw(${a.p_raffle_id}::uuid,${a.p_actor}) as result`;
+      return{data:r[0].result,error:null};
+    }
+    if(name==="confirm_live_draw"){
+      const a=args;
+      const r=await sql()`select public.confirm_cadb_live_draw(${a.p_raffle_id}::uuid,${a.p_actor}) as result`;
+      return{data:r[0].result,error:null};
     }
     throw new Error("Procedimiento no permitido");
    }catch(e){return{data:null,error:e instanceof Error?e:new Error(String(e))};}
