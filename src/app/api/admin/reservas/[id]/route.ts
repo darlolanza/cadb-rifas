@@ -3,7 +3,6 @@ import { adminDb } from "@/lib/neon-db";
 import { currentAdmin } from "@/lib/auth";
 import { demoMode } from "@/lib/format";
 import { z } from "zod";
-import { sendConfirmation } from "@/lib/email";
 const schema = z.object({ action: z.enum(["confirm", "reject"]), payment_reference: z.string().max(120).default(""), verified: z.boolean().default(false) });
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   if (demoMode() || !(await guard())) return fail("No autorizado", 401);
@@ -22,9 +21,5 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     p_actor: user.id
   });
   if (error) return fail(error.message, 409);
-  if (parsed.data.action === "confirm") {
-    const mail = await sendConfirmation(id);
-    return ok({ success: true, email_sent: mail.sent, email_note: mail.reason });
-  }
   return ok({ success: true });
 }
