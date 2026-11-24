@@ -36,7 +36,7 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
     reservationId:data.id
   }):null;
   return <main className="reservation-page container"><Link href="/" className="back-link"><ArrowLeft size={16}/> Volver al Club</Link>
-    <div className="reservation-intro"><div className="eyebrow gold-text">RESERVA DE RIFA</div><h1>Tu reserva.</h1><p>Conservá este enlace privado para consultar el estado y adjuntar el comprobante.</p></div>
+    <div className="reservation-intro"><div className="eyebrow gold-text">RESERVA DE BONO</div><h1>Tu reserva.</h1><p>Conservá este enlace privado para consultar el estado y adjuntar el comprobante.</p></div>
     {error && <div className="alert error">{error}</div>}
     {!data && !error && <div className="loading-card">Cargando tu reserva…</div>}
     {data && <div className="reservation-columns"><section className="reservation-box">
@@ -48,7 +48,7 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
       <div className="reservation-numbers">{data.numbers.map(n=><span key={n}>{padded(n,999)}</span>)}</div>
       <div className="order-total light"><span>Importe total</span><strong>{money(data.amount_cents)}</strong></div>
       <div className="reservation-ref">ID de reserva: <code>{data.id}</code></div>
-      <Link href={`/r/${data.raffle.slug}`} className="back-link">Ver la rifa <ArrowLeft size={14}/></Link>
+      <Link href={`/r/${data.raffle.slug}`} className="back-link">Ver el bono <ArrowLeft size={14}/></Link>
     </section>
     {data.status==="pending" && <section className="reservation-box bank-box"><div className="eyebrow gold-text">PASO SIGUIENTE</div><h2>Transferí al Club.</h2>
       <p>Realizá la transferencia desde tu banco al CBU de la cuenta del Club. El pago se verifica manualmente.</p>
