@@ -22,7 +22,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       .select("draw_at,permit_ref,digital_draw_approval_ref").eq("id",id).maybeSingle();
     if(readError||!raffle)return fail("Rifa no encontrada",404);
     if(!raffle.draw_at)return fail("Definí la fecha del sorteo antes de publicar.");
-    if(!raffle.digital_draw_approval_ref?.trim())return fail("Falta autorización expresa del IPRA para el sorteo digital.",409);
+    // La aprobación específica es necesaria para ejecutar el sorteo digital, no para publicar la campaña.
   }
   const { data, error } = await adminDb().from("raffles").update({ status: parsed.data.action === "publish" ? "published" : parsed.data.action === "close" ? "closed" : "draft" }).eq("id", id).select("id,status").single();
   if(error)return fail(error.message);
