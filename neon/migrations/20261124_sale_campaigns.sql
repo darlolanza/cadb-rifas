@@ -58,3 +58,19 @@ DROP TRIGGER IF EXISTS t_cadb_no_lottery_result_for_sales ON public.raffle_draws
 CREATE TRIGGER t_cadb_no_lottery_result_for_sales
  BEFORE INSERT OR UPDATE ON public.raffle_draws
  FOR EACH ROW EXECUTE FUNCTION public.cadb_block_draw_for_sales();
+
+
+-- Las ventas no requieren catálogo de premios ni bloquean el nombre del producto.
+CREATE OR REPLACE FUNCTION public.cadb_freeze_prizes_on_publish()
+ RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+ IF NEW.status='published' AND OLD.status IS DISTINCT FROM 'published' THEN
+   IF NEW.mode='draw' AND NOT EXISTS(
+     SELECT 1 FROM public.raffle_prizes WHERE raffle_id=OLD.id
+   ) THEN RAISE EXCEPTION 'No hay premios configurados para esta rifa'; END IF;
+   NEW.prizes_locked:=(NEW.mode='draw');
+ END IF;
+ RETURN NEW;
+END; $function$;
