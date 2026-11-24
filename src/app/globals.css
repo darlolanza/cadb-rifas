@@ -491,3 +491,13 @@
 .split-resend-confirmation{margin:15px 0;padding:14px;border:1px solid #c3dccb;background:#f5fbf6;border-radius:7px}
 .split-resend-confirmation p{font-size:12px;color:#4c6153;line-height:1.55;margin:0 0 10px}
 .split-resend-confirmation button{display:flex;align-items:center;justify-content:center;gap:8px;color:#14643c;border-color:#a7d2b6;min-height:42px}
+
+
+/* La misma jerarquía visual para reservas de uno o varios números. */
+.sales-table tr.split-sale-rejected{background:#fff8f7}
+.sales-table tr.split-sale-rejected .sale-ticket-cell{box-shadow:inset 3px 0 0 #b66c66}
+.sale-split-tag.is-single{font-weight:750}
+.split-sale-pending .sale-split-tag.is-single{background:#fff2d7;border-color:#ebd3a0;color:#8a5e10}
+.split-sale-processed .sale-split-tag.is-single{background:#e9f5ec;border-color:#b9d9c3;color:#17663d}
+.split-sale-rejected .sale-split-tag.is-single{background:#f9e9e8;border-color:#e5c6c3;color:#924b45}
+.sales-table tr.split-sale-row .sale-split-details{margin-top:9px}
