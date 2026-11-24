@@ -1,3 +1,16 @@
+test("el enlace de WhatsApp solo está dentro del modal de recordatorio",()=>{
+  const ui=read("src/components/reservation-experience.tsx");
+  assert.match(ui,/showWhatsappReminder&&whatsappReceiptLink/);
+  assert.match(ui,/onClick=\{\(\)=>setShowWhatsappReminder\(true\)\}/);
+  assert.match(ui,/role="dialog" aria-modal="true"/);
+  assert.match(ui,/Antes de enviar/);
+  assert.match(ui,/No olvides adjuntar el/);
+  assert.match(ui,/comprobante de transferencia/);
+  assert.match(ui,/Volver/);
+  assert.match(ui,/href=\{whatsappReceiptLink\} target="_blank"/);
+  assert.match(ui,/event\.key==="Escape"/);
+});
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
