@@ -108,3 +108,24 @@ BEGIN
    EXECUTE old_fn;
  END IF;
 END; $migration$;
+
+
+-- Permitir validar números de una reserva existente aun después del cierre de ventas.
+-- No habilita nuevas reservas de compradores fuera del plazo.
+CREATE OR REPLACE FUNCTION public.reject_late_raffle_reservations()
+ RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE v_cutoff timestamptz;
+BEGIN
+ IF NEW.parent_reservation_id IS NOT NULL AND NEW.status='confirmed' AND EXISTS(
+   SELECT 1 FROM public.reservations parent
+   WHERE parent.id=NEW.parent_reservation_id
+     AND parent.raffle_id=NEW.raffle_id AND parent.status='pending'
+ ) THEN RETURN NEW; END IF;
+ SELECT draw_at INTO v_cutoff FROM public.raffles WHERE id=NEW.raffle_id;
+ IF v_cutoff IS NOT NULL AND now()>=v_cutoff THEN
+   RAISE EXCEPTION 'La reserva se cerró al llegar la fecha del sorteo';
+ END IF;
+ RETURN NEW;
+END; $function$;
