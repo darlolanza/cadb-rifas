@@ -281,17 +281,6 @@
   .hero-visual-art .visual-underline{width:76px;height:5px;margin-top:12px}
 }
 
-/* Estado del correo transaccional al confirmar la transferencia */
-.email-delivery-alert{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;
- padding:14px 16px;border:1px solid;border-radius:6px;margin-bottom:16px}
-.email-delivery-alert.success{background:#eef9ee;border-color:#bdddbb;color:#32623b}
-.email-delivery-alert.warning{background:#fff8e8;border-color:#edd49b;color:#745217}
-.email-delivery-alert strong{font-size:13px}
-.email-delivery-alert p{font-size:12px;line-height:1.65;margin:5px 0 0}
-.email-delivery-alert button{background:transparent;border:0;color:inherit;display:grid;place-items:center;flex-shrink:0}
-.resend-email-hint{font-size:11px;color:#7b7b7b;line-height:1.65;margin:14px 0}
-
-
 /* Portada CDAB: escudo de abeja grande, con recorte editorial sobre el lienzo amarillo. */
 .hero-visual-art .hero-bee {
   position:absolute;
