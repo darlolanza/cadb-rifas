@@ -501,3 +501,25 @@
 .split-sale-processed .sale-split-tag.is-single{background:#e9f5ec;border-color:#b9d9c3;color:#17663d}
 .split-sale-rejected .sale-split-tag.is-single{background:#f9e9e8;border-color:#e5c6c3;color:#924b45}
 .sales-table tr.split-sale-row .sale-split-details{margin-top:9px}
+
+
+/* Modalidad de campaña: sorteo o venta directa. */
+.campaign-mode-fieldset{border:0;margin:0 0 14px;padding:0;min-width:0}
+.campaign-mode-fieldset legend{font-size:13px;font-weight:800;color:#222;margin-bottom:12px}
+.campaign-mode-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.campaign-mode-options>label{display:grid;grid-template-columns:auto 1fr;align-items:start;column-gap:10px;row-gap:4px;border:1px solid #d9d9d9;border-radius:8px;padding:14px;background:#fff;cursor:pointer}
+.campaign-mode-options>label.selected{background:#fff9e6;border-color:#cc9b1e;box-shadow:0 0 0 1px #cc9b1e}
+.campaign-mode-options input{grid-row:span 2;accent-color:#c89b1f;margin:3px 0}
+.campaign-mode-options strong{font-size:14px}
+.campaign-mode-options small{font-size:12px;line-height:1.5;color:#686868}
+.campaign-mode-fieldset:disabled>div>label{cursor:default;opacity:.75}
+.campaign-mode-fieldset>small{display:block;font-size:12px;color:#646464;margin-top:8px}
+.pickup-information{display:flex;flex-direction:column;gap:7px}
+.pickup-information span{white-space:pre-line;overflow-wrap:anywhere;line-height:1.6}
+.pickup-confirmed-box{padding:18px;background:#f0f9f1;border:1px solid #b7dac0;border-radius:8px;margin:20px 0}
+.pickup-confirmed-head{display:flex;align-items:center;gap:8px;color:#176b43;font-size:16px}
+.pickup-confirmed-box p{font-size:13px;line-height:1.6;margin:12px 0}
+.pickup-confirmed-details{display:flex;flex-direction:column;gap:5px}
+.pickup-confirmed-details span{white-space:pre-line;overflow-wrap:anywhere}
+.pickup-confirmed-box small{font-size:12px;line-height:1.6;color:#43674d}
+@media(max-width:650px){.campaign-mode-options{grid-template-columns:1fr}}
