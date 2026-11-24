@@ -281,32 +281,29 @@
   .hero-visual-art .visual-underline{width:76px;height:5px;margin-top:12px}
 }
 
-/* Portada CDAB: escudo de abeja grande, con recorte editorial sobre el lienzo amarillo. */
+/* Portada CDAB: abeja amarilla PNG transparente, grande y recortada a la derecha. */
 .hero-visual-art .hero-bee {
   position:absolute;
   z-index:0;
-  top:-18%;
-  right:-31%;
-  width:96%;
+  top:-14%;
+  right:-14%;
+  width:78%;
   height:130%;
   object-fit:contain;
   object-position:center;
   pointer-events:none;
   user-select:none;
-  /* Lleva las áreas claras del escudo hacia el amarillo del arte de referencia. */
-  image-rendering:auto;
 }
 .hero-visual-art .hero-visual-over { z-index:2; }
 .hero-visual-art .visual-side-label { z-index:2; }
-@media (max-width: 700px) {
+@media (max-width:700px) {
   .hero-visual-art .hero-bee {
-    top:-13%;
-    right:-35%;
-    width:113%;
-    height:126%;
+    top:-12%;
+    right:-23%;
+    width:100%;
+    height:132%;
   }
 }
-
 
 /* Reserva: recordatorio visible para enviar comprobante y números por WhatsApp. */
 .payment-whatsapp-reminder {
