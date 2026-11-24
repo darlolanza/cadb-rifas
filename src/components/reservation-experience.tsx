@@ -5,7 +5,7 @@ import { ArrowLeft, CheckCircle2, Clock3, Copy, Info, MessageCircle, TriangleAle
 // Para restaurar el formulario de comprobantes: importar FileText y Upload de lucide-react.
 import { money, padded } from "@/lib/format";
 import { whatsappPaymentReceiptUrl } from "@/lib/whatsapp";
-type State = { id:string;numbers:number[];amount_cents:number;status:"pending"|"confirmed"|"rejected";receipt_uploaded:boolean;
+type State = { id:string;numbers:number[];amount_cents:number;status:"pending"|"confirmed"|"rejected";receipt_uploaded:boolean;confirmed_numbers?:number[];confirmed_amount_cents?:number;
 raffle:{title:string;slug:string}; bank:{holder:string;bank_name:string;cbu:string;alias:string;instructions:string;whatsapp?:string}|null };
 export function ReservationExperience({id,token}:{id:string;token:string}) {
   const [data,setData] = useState<State|null>(null); const [error,setError] = useState("");
@@ -47,17 +47,22 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
     reservationId:data.id
   }):null;
   return <main className="reservation-page container"><Link href="/" className="back-link"><ArrowLeft size={16}/> Volver al Club</Link>
-    <div className="reservation-intro"><div className="eyebrow gold-text">RESERVA DE BONO</div><h1>Tu reserva.</h1><p>Conservá este enlace privado para consultar el estado y adjuntar el comprobante.</p></div>
+    <div className="reservation-intro"><div className="eyebrow gold-text">RESERVA DE BONO</div><h1>Tu reserva.</h1><p>Conservá este enlace privado para consultar el estado de tus números y enviar el comprobante por WhatsApp.</p></div>
     {error && <div className="alert error">{error}</div>}
     {!data && !error && <div className="loading-card">Cargando tu reserva…</div>}
     {data && <div className="reservation-columns"><section className="reservation-box">
       <div className={`state-icon ${data.status}`}>
         {data.status==="pending"?<Clock3 size={28}/>:data.status==="confirmed"?<CheckCircle2 size={28}/>:<XCircle size={28}/>}
       </div><span className="eyebrow">{data.raffle.title}</span>
-      <h2>{data.status==="pending"?"Números apartados":data.status==="confirmed"?"¡Pago confirmado!":"Reserva rechazada"}</h2>
-      <p>{data.status==="pending"?"Tus números están reservados y nadie más puede elegirlos mientras verificamos el pago.":data.status==="confirmed"?"El administrador verificó el ingreso de tu transferencia. Tus números ya están vendidos a tu nombre.":"El administrador rechazó esta reserva y liberó los números."}</p>
+      <h2>{data.status==="pending"?(data.confirmed_numbers?.length?"Números pendientes":"Números apartados"):data.status==="confirmed"?"¡Pago confirmado!":"Reserva rechazada"}</h2>
+      <p>{data.status==="pending"?"Los números que figuran acá siguen reservados mientras verificamos el pago.":data.status==="confirmed"?"El administrador verificó el ingreso de tu transferencia. Tus números ya están vendidos a tu nombre.":"El administrador rechazó esta reserva y liberó los números."}</p>
       <div className="reservation-numbers">{data.numbers.map(n=><span key={n}>{padded(n,999)}</span>)}</div>
-      <div className="order-total light"><span>Importe total</span><strong>{money(data.amount_cents)}</strong></div>
+      <div className="order-total light"><span>{data.confirmed_numbers?.length?"Importe de estos números":"Importe total"}</span><strong>{money(data.amount_cents)}</strong></div>
+      {!!data.confirmed_numbers?.length&&<div className="partial-paid-buyer" role="status">
+        <div className="partial-paid-buyer-heading"><CheckCircle2 size={19}/><strong>{data.confirmed_numbers.length} {data.confirmed_numbers.length===1?"número confirmado":"números confirmados"}</strong></div>
+        <div className="partial-paid-buyer-numbers">{data.confirmed_numbers.map(n=><span key={n}>{padded(n,999)}</span>)}</div>
+        <p>Pago acreditado: <strong>{money(Number(data.confirmed_amount_cents)||0)}</strong>. {data.status==="pending"?"Los números de arriba todavía están pendientes.":"Estos números permanecen confirmados."}</p>
+      </div>
       <div className="reservation-ref">ID de reserva: <code>{data.id}</code></div>
       <Link href={`/r/${data.raffle.slug}`} className="back-link">Ver el bono <ArrowLeft size={14}/></Link>
     </section>
