@@ -67,3 +67,31 @@ test("el desglose conserva los importes pagados y pendientes en cada fase",()=>{
  assert.equal(confirmed.length+original.numbers.length,3);
  assert.equal(child.amount_cents+original.amount_cents,30000);
 });
+
+test("reservas de un número usan las mismas etiquetas y filas que las compras divididas",()=>{
+ const ui=source("src/components/sales-manager.tsx");
+ assert.match(ui,/const groupPending=group\?\.pending\|\|\(r\.status==="pending"\?r\.numbers:\[\]\)/);
+ assert.match(ui,/const groupConfirmed=group\?\.confirmed\|\|\(r\.status==="confirmed"\?r\.numbers:\[\]\)/);
+ assert.match(ui,/const groupCancelled=group\?\.cancelled\|\|\(r\.status==="rejected"\?r\.numbers:\[\]\)/);
+ assert.match(ui,/className=\{`split-sale-row \$\{rowTone\}`\}/);
+ assert.match(ui,/Compra confirmada/);
+ assert.match(ui,/Reserva pendiente/);
+ assert.match(ui,/Reserva liberada/);
+ assert.match(ui,/Confirmado:/);
+ assert.match(ui,/Pendiente:/);
+ assert.match(ui,/Liberado:/);
+ assert.match(ui,/groupConfirmed\.length===1/);
+ assert.match(ui,/groupPending\.length===1/);
+ assert.match(ui,/groupCancelled\.length===1/);
+ const css=source("src/app/globals.css");
+ assert.match(css,/split-sale-rejected/);
+ assert.match(css,/sale-split-tag\.is-single/);
+});
+
+test("el detalle del ojo muestra estado uniforme también para reserva simple",()=>{
+ const ui=source("src/components/sales-manager.tsx");
+ assert.match(ui,/<div className="sale-split-modal-summary">/);
+ assert.match(ui,/viewedGroup\?\.confirmed\|\|view\.numbers/);
+ assert.match(ui,/viewedGroup\?\.pending\|\|view\.numbers/);
+ assert.match(ui,/viewedGroup\?\.cancelled\|\|view\.numbers/);
+});
