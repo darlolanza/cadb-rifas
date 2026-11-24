@@ -71,3 +71,16 @@ Al iniciar el sorteo, una única transacción guarda un ganador diferente por pr
 El panel grande muestra **1.º premio, 2.º premio, 3.º premio...** y el nombre correspondiente. Cada toque inicia o detiene la animación visual del premio activo; solo después de revelar y confirmar en el panel lateral se habilita el siguiente. Si el usuario recarga, la sesión y los números quedan guardados y se retoma el mismo premio sin volver a elegir ganadores. En la página pública se muestran progresivamente *solo* los premios confirmados; la lista de números que todavía no se revelaron nunca sale en el HTML ni en la API pública.
 
 **Autorización:** la modalidad de sorteo digital debe contar con la aprobación expresa del IPRA. El formulario guarda esa referencia, pero no constituye una validación legal automática. Mantener los sorteos reales deshabilitados hasta contar con el permiso y con resultados auditados.
+
+
+## Correo automático después de confirmar el pago
+
+La ruta `PATCH /api/admin/reservas/[id]` valida que el administrador haya verificado la transferencia y cargado una referencia bancaria. Tras completar `review_reservation` con estado `confirmed`, llama a `sendConfirmation(id)` en `src/lib/email.ts`. El correo contiene nombre de la persona, nombre de la rifa, importe acreditado, números vendidos y enlace público. **No se envía al crear una reserva o adjuntar un comprobante.**
+
+En **Cloudflare Worker → Settings → Variables and secrets → Runtime** configurar:
+- `RESEND_API_KEY`: **Secret**, clave privada de Resend. No almacenarla en GitHub, ni como variable pública.
+- `MAIL_FROM`: **Variable** del tipo `Club de Amigos del Basket <rifas@TU-DOMINIO-VERIFICADO>`. Reemplazar el ejemplo por un remitente realmente validado en Resend.
+
+Antes de enviar a compradores reales, verificar un dominio propio en [Resend](https://resend.com/domains), configurar los registros DNS solicitados y hacer una prueba de envío a una casilla controlada. La URL `*.workers.dev` es la dirección de la aplicación, **no** un dominio de correo propio verificable por el Club. Sin dominio validado, el modo de prueba puede restringir los destinatarios. No enviar claves por chat ni publicarlas.
+
+El panel de ventas ahora informa si el servicio **aceptó** el mensaje o si quedó pendiente. Un fallo de correo **no revierte ni duplica el pago** y se puede utilizar el botón **Reenviar correo de confirmación** sobre una reserva confirmada. El botón de reenvío es una acción explícita del administrador y puede generar un segundo correo: usarlo solo cuando sea necesario. La respuesta exitosa de Resend confirma aceptación del envío, no entrega final en la bandeja de entrada. Para comprobar entrega, revisar los logs del proveedor.
