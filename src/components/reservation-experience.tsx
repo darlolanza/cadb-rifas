@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Clock3, Copy, Info, MessageCircle, XCircle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock3, Copy, Info, MessageCircle, TriangleAlert, X, XCircle, ShieldCheck } from "lucide-react";
 // Para restaurar el formulario de comprobantes: importar FileText y Upload de lucide-react.
 import { money, padded } from "@/lib/format";
 import { whatsappPaymentReceiptUrl } from "@/lib/whatsapp";
@@ -9,6 +9,8 @@ type State = { id:string;numbers:number[];amount_cents:number;status:"pending"|"
 raffle:{title:string;slug:string}; bank:{holder:string;bank_name:string;cbu:string;alias:string;instructions:string;whatsapp?:string}|null };
 export function ReservationExperience({id,token}:{id:string;token:string}) {
   const [data,setData] = useState<State|null>(null); const [error,setError] = useState("");
+  const [showWhatsappReminder,setShowWhatsappReminder]=useState(false);
+  const reminderCloseRef=useRef<HTMLButtonElement>(null);
   // Estado reservado para restaurar la carga de comprobantes:
   // const [busy,setBusy] = useState(false); const [uploaded,setUploaded] = useState(false);
   async function fetchState(){
@@ -17,6 +19,15 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
     setData(json);return json as State;
   }
   useEffect(()=>{fetchState().catch(e=>setError(e.message)); const timer=setInterval(()=>fetchState().catch(()=>{}),25000);return()=>clearInterval(timer);},[id,token]);
+  useEffect(()=>{
+    if(!showWhatsappReminder)return;
+    reminderCloseRef.current?.focus();
+    const onKeyDown=(event:KeyboardEvent)=>{
+      if(event.key==="Escape")setShowWhatsappReminder(false);
+    };
+    window.addEventListener("keydown",onKeyDown);
+    return ()=>window.removeEventListener("keydown",onKeyDown);
+  },[showWhatsappReminder]);
   const copy=(value:string)=>navigator.clipboard.writeText(value);
   /* Handler original de carga de comprobantes, conservado para restauración.
   async function upload(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setError("");setBusy(true);
@@ -60,9 +71,9 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
         <div className="payment-whatsapp-reminder-title"><Info size={19} aria-hidden="true"/> ¡IMPORTANTE! NO TE OLVIDES</div>
         <p>Enviá al <strong>WhatsApp del Club</strong> el <strong>comprobante de transferencia JUNTO CON LOS NÚMEROS QUE ELEGISTE</strong>.</p>
         <div className="payment-whatsapp-numbers"><span>TUS NÚMEROS</span><strong>{data.numbers.map(n=>padded(n,999)).join(" · ")}</strong></div>
-        {whatsappReceiptLink ? <a className="payment-whatsapp-send" href={whatsappReceiptLink} target="_blank" rel="noopener noreferrer">
+        {whatsappReceiptLink ? <button type="button" className="payment-whatsapp-send" onClick={()=>setShowWhatsappReminder(true)}>
           <MessageCircle size={21} aria-hidden="true"/> Enviar números por WhatsApp
-        </a> : <p className="payment-whatsapp-unavailable">El WhatsApp del Club no está configurado correctamente. Comunicate con el organizador.</p>}
+        </button> : <p className="payment-whatsapp-unavailable">El WhatsApp del Club no está configurado correctamente. Comunicate con el organizador.</p>}
         <small><strong>Antes de enviar:</strong> adjuntá en el chat la foto o PDF de tu comprobante. Los números ya están escritos en el mensaje de WhatsApp. El botón abre el chat, no lo envía automáticamente.</small>
       </div>
       {/* Bloque de carga de comprobantes oculto: se conserva comentado para recuperarlo en el futuro.
@@ -77,5 +88,20 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
       <div className="bank-footer"><ShieldCheck size={18}/> Nunca confirmamos una venta únicamente por una captura de pantalla.</div>
     </section>}
     </div>}
+    {showWhatsappReminder&&whatsappReceiptLink&&
+      <div className="wa-reminder-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)setShowWhatsappReminder(false);}}>
+        <div className="wa-reminder-dialog" role="dialog" aria-modal="true" aria-labelledby="wa-reminder-title" aria-describedby="wa-reminder-description">
+          <button ref={reminderCloseRef} type="button" className="wa-reminder-close" aria-label="Cerrar aviso" onClick={()=>setShowWhatsappReminder(false)}><X size={19}/></button>
+          <span className="wa-reminder-icon"><TriangleAlert size={27} aria-hidden="true"/></span>
+          <h2 id="wa-reminder-title">Antes de enviar</h2>
+          <p id="wa-reminder-description">No olvides adjuntar el <strong>comprobante de transferencia</strong> en WhatsApp.</p>
+          <div className="wa-reminder-actions">
+            <button type="button" className="wa-reminder-back" onClick={()=>setShowWhatsappReminder(false)}>Volver</button>
+            <a href={whatsappReceiptLink} target="_blank" rel="noopener noreferrer" className="wa-reminder-submit" onClick={()=>setShowWhatsappReminder(false)}>
+              Enviar <MessageCircle size={18} aria-hidden="true"/>
+            </a>
+          </div>
+        </div>
+      </div>}
   </main>;
 }
