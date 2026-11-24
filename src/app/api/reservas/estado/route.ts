@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     }
   }
   if(!data)return fail("Reserva no encontrada",404);
-  const { data: raffle } = await adminDb().from("raffles").select("title,slug,draw_at").eq("id", data.raffle_id).single();
+  const { data: raffle } = await adminDb().from("raffles").select("title,slug,draw_at,mode,prize,pickup_details").eq("id", data.raffle_id).single();
   // Con el mismo enlace privado, el comprador puede consultar los números
   // ya pagados aunque se hayan separado de los que siguen pendientes.
   const {data:partialConfirmations,error:relatedError}=await adminDb().from("reservations")
