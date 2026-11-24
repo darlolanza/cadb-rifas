@@ -21,36 +21,56 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [notification,setNotification]=useState<string|null>(null);
-  const matches=useMemo(()=>reservations.filter(r => (status==="all" || r.status===status) && (raffleId==="all" || r.raffle_id===raffleId) && (r.buyer_name.toLowerCase().includes(query.toLowerCase()) || r.buyer_email.toLowerCase().includes(query.toLowerCase()) || r.numbers.join(" ").includes(query))),[query,status,raffleId,reservations]);
-  // Reunir las operaciones derivadas por reserva de origen. No se modifica
-  // el estado de ningún número: esta agrupación es solo de presentación.
+  // Una sola fila por reserva original. Las operaciones hijas continúan
+  // independientes en la base y la contabilidad; solo se consolidan en la vista.
   const partialGroups=useMemo(()=>{
-    const groups=new Map<string,{confirmed:number[];pending:number[];cancelled:number[]}>();
-    const parents=new Map<string,Reservation>(reservations.map(r=>[r.id,r] as const));
+    const byId=new Map<string,Reservation>(reservations.map(r=>[r.id,r] as const));
+    const groups=new Map<string,{
+      confirmed:number[];pending:number[];cancelled:number[];
+      confirmedAmount:number;pendingAmount:number;confirmedOperations:Reservation[];
+    }>();
     for(const item of reservations){
-      if(!item.parent_reservation_id)continue;
-      const parent=parents.get(item.parent_reservation_id);
-      if(!parent)continue;
-      const group=groups.get(parent.id)||{confirmed:[],pending:[],cancelled:[]};
-      if(item.status==="confirmed")group.confirmed.push(...item.numbers);
-      groups.set(parent.id,group);
+      if(!item.parent_reservation_id||!byId.has(item.parent_reservation_id))continue;
+      const id=item.parent_reservation_id;
+      const group=groups.get(id)||{confirmed:[],pending:[],cancelled:[],confirmedAmount:0,pendingAmount:0,confirmedOperations:[]};
+      if(item.status==="confirmed"){
+        group.confirmed.push(...item.numbers);
+        group.confirmedAmount+=Number(item.amount_cents);
+        group.confirmedOperations.push(item);
+      }else if(item.status==="pending"){
+        group.pending.push(...item.numbers);
+        group.pendingAmount+=Number(item.amount_cents);
+      }else group.cancelled.push(...item.numbers);
+      groups.set(id,group);
     }
     for(const [id,group] of groups){
-      const parent=parents.get(id);
-      if(!parent)continue;
-      if(parent.status==="pending")group.pending.push(...parent.numbers);
-      else if(parent.status==="confirmed")group.confirmed.push(...parent.numbers);
-      else if(parent.status==="rejected")group.cancelled.push(...parent.numbers);
-      group.confirmed.sort((a,b)=>a-b);
-      group.pending.sort((a,b)=>a-b);
-      group.cancelled.sort((a,b)=>a-b);
+      const root=byId.get(id);
+      if(!root)continue;
+      if(root.status==="pending"){group.pending.push(...root.numbers);group.pendingAmount+=Number(root.amount_cents);}
+      else if(root.status==="confirmed"){
+        group.confirmed.push(...root.numbers);
+        group.confirmedAmount+=Number(root.amount_cents);
+        group.confirmedOperations.push(root);
+      }else group.cancelled.push(...root.numbers);
+      for(const numbers of [group.confirmed,group.pending,group.cancelled])numbers.sort((a,b)=>a-b);
     }
     return groups;
   },[reservations]);
   const groupFor=(r:Reservation)=>partialGroups.get(r.parent_reservation_id||r.id);
+  const matches=useMemo(()=>reservations.filter(r=>{
+    if(r.parent_reservation_id&&reservations.some(root=>root.id===r.parent_reservation_id))return false;
+    const group=partialGroups.get(r.id);
+    const eligible=status==="all"||(status==="pending"?(group?group.pending.length>0:r.status==="pending"):status==="confirmed"?(group?group.confirmed.length>0:r.status==="confirmed"):r.status==="rejected"&&(!group||group.cancelled.length>0));
+    const numbers=group?[...group.confirmed,...group.pending,...group.cancelled]:r.numbers;
+    return eligible&&(raffleId==="all"||r.raffle_id===raffleId)&&(
+      r.buyer_name.toLowerCase().includes(query.toLowerCase())||
+      r.buyer_email.toLowerCase().includes(query.toLowerCase())||
+      numbers.join(" ").includes(query));
+  }),[query,status,raffleId,reservations,partialGroups]);
   const ticketText=(numbers:number[])=>numbers.map(n=>padded(n,999)).join(" · ");
   const remainingPartial=!!view&&view.status==="pending"&&!!groupFor(view);
   const lastPending=!!view&&remainingPartial&&view.numbers.length===1;
+  const viewedGroup=view?groupFor(view):undefined;
   const canConfirm=checked&&bankRef.trim().length>=4&&selectedNumbers.length>0&&!busy&&!isDemo;
   const statusLabel=(s:string)=>s==="pending"?"Pendiente":s==="confirmed"?"Confirmado":"Rechazado";
   const choose=(r:Reservation)=>{setView(r);setBankRef("");setChecked(false);setSlide(0);setError("");setRecentConfirmation(null);setSelectedNumbers(r.status==="pending"&&r.numbers.length===1?[...r.numbers]:[]);};
@@ -97,9 +117,9 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
     phone:view.buyer_phone,
     buyer:view.buyer_name,
     raffle:raffles.find(r=>r.id===view.raffle_id)?.title || "Bono del Club",
-    numbers:view.numbers,
+    numbers:viewedGroup?.confirmed||view.numbers,
     ticketCount:raffles.find(r=>r.id===view.raffle_id)?.ticket_count || 999,
-    amount:money(view.amount_cents)
+    amount:money(viewedGroup?.confirmedAmount??view.amount_cents)
   }) : null;
   async function openWhatsappConfirmation(reservationId:string, link:string){
     // Abrir una pestaña desde el clic evita el bloqueo de ventanas emergentes
