@@ -1,15 +1,21 @@
 import { notFound,redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin-shell";
 import { RaffleForm } from "@/components/raffle-form";
+import { PrizeEditor } from "@/components/prize-editor";
 import { currentAdmin } from "@/lib/auth";
 import { adminDb } from "@/lib/neon-db";
 import { demoMode } from "@/lib/format";
 import { demoRaffles } from "@/lib/demo";
-import type { Raffle } from "@/lib/types";
+import type { Raffle,RafflePrize } from "@/lib/types";
 export const dynamic="force-dynamic";
 export default async function EditRaffle({params}:{params:Promise<{id:string}>}){
   if(!demoMode() && !(await currentAdmin()))redirect("/admin/login");
   const {id}=await params;const raffle=demoMode()?demoRaffles.find(r=>r.id===id):(await adminDb().from("raffles").select("*").eq("id",id).maybeSingle()).data as Raffle|null;
   if(!raffle)notFound();
-  return <AdminShell isDemo={demoMode()} title="Editar rifa" description="Modificá su contenido y consultá la configuración."><RaffleForm raffle={raffle} isDemo={demoMode()}/></AdminShell>;
+  const prizes=demoMode()?[]:(await adminDb().from("raffle_prizes").select("*").eq("raffle_id",id)
+    .order("ordinal",{ascending:true})).data as RafflePrize[];
+  return <AdminShell isDemo={demoMode()} title="Editar rifa" description="Modificá la rifa y ordená todos sus premios antes de publicarla.">
+    <RaffleForm raffle={raffle} isDemo={demoMode()}/>
+    <PrizeEditor raffle={raffle} initial={prizes||[]} isDemo={demoMode()}/>
+  </AdminShell>;
 }
