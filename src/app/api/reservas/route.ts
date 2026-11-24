@@ -23,6 +23,11 @@ export async function POST(request: Request) {
   const { company, captcha, ...form } = parsed.data;
   if (company) return fail("Solicitud inválida");
   if (!(await verifyCaptcha(captcha))) return fail("Verificación anti-spam no completada", 403);
+  const { data:raffle, error:raffleError }=await adminDb().from("raffles")
+    .select("id,status,draw_at").eq("id",form.raffle_id).maybeSingle();
+  if(raffleError || !raffle || raffle.status!=="published")return fail("Rifa no disponible",409);
+  if(raffle.draw_at && new Date(raffle.draw_at).getTime() <= Date.now())
+    return fail("La venta de números se cerró al llegar la fecha del sorteo",409);
   const token = randomBytes(32).toString("hex");
   const hash = createHash("sha256").update(token).digest("hex");
   const { data, error } = await adminDb().rpc("reserve_tickets", {

@@ -63,3 +63,5 @@ Modalidad propuesta sujeta a autorización expresa en las bases por IPRA: Quinie
 Se bloquea modificar la fuente una vez publicada la rifa, y solo se puede publicar resultado una vez cerrada, pasado el horario previsto y resueltas las reservas pendientes. Si el billete seleccionado no está vendido, **no se adjudica ni se reemplaza automáticamente**: se aplicará lo dispuesto por las bases autorizadas. Una vez verificado, se almacena el extracto, enlace oficial, ganador y auditoría, sin exponer compradores.
 
 No se debe publicar ni vender la rifa sin permiso vigente de IPRA que admita expresamente esta modalidad y reglas.
+
+**Control de cierre:** la API no permite reservar números después de la fecha y hora programadas del sorteo; tampoco permite reabrir rifas cuyo resultado ya fue verificado. La base aplica un bloqueo adicional a nuevas reservas posteriores al horario de sorteo.

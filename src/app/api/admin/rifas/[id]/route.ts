@@ -11,6 +11,12 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const { id } = await context.params;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail("Acción inválida");
+  if(parsed.data.action!=="close"){
+    const {data:completed,error:completedError}=await adminDb().from("raffle_draws")
+      .select("status").eq("raffle_id",id).maybeSingle();
+    if(completedError)return fail(completedError.message,500);
+    if(completed?.status==="verified")return fail("Esta rifa ya tiene un resultado oficial verificado y no puede reabrirse.",409);
+  }
   if (parsed.data.action === "publish") {
     const { data: raffle, error: readError } = await adminDb().from("raffles").select("ticket_count,draw_at").eq("id",id).maybeSingle();
     if(readError || !raffle)return fail("Rifa no encontrada",404);
