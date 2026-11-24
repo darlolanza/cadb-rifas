@@ -52,3 +52,14 @@ Cuando la versión actual esté publicada, abrir https://cadb-rifas.ushapps.work
 En producción es recomendable usar un proveedor SMTP propio para los correos de acceso; verificar la entrega antes de habilitar operaciones reales.
 
 IMPORTANTE: Los secretos DATABASE_URL, NEON_AUTH_COOKIE_SECRET, NEON_STORAGE_ACCESS_KEY_ID, NEON_STORAGE_SECRET_ACCESS_KEY y TURNSTILE_SECRET_KEY deben estar presentes como Runtime Secrets del Worker, no solamente en Builds > Variables and Secrets. No subir sus valores al repositorio.
+
+
+## Sorteos y resultados · primera rifa de 300 números
+
+Las nuevas rifas se precargan con 300 números (001–300). El panel incluye **Sorteos y resultados** en `/admin/sorteos`. La información se conserva en `public.raffle_draws`, agregada con la migración `neon/migrations/20261123_raffle_draws.sql`.
+
+Modalidad propuesta sujeta a autorización expresa en las bases por IPRA: Quiniela de la Ciudad (LOTBA), Nocturna. Se leen en orden las posiciones 1 a 20 del extracto oficial (cuatro dígitos cada una); se descartan las que terminen en 900–999. La primera terminación de tres cifras 000–899 se asigna a un billete con (últimas tres cifras % 300) + 1. Así cada billete tiene tres resultados equiprobables en el conjunto de 900 terminaciones aceptadas. Los resultados se cargan manualmente y el administrador los coteja con el extracto oficial, sin scraping ni selección aleatoria propia.
+
+Se bloquea modificar la fuente una vez publicada la rifa, y solo se puede publicar resultado una vez cerrada, pasado el horario previsto y resueltas las reservas pendientes. Si el billete seleccionado no está vendido, **no se adjudica ni se reemplaza automáticamente**: se aplicará lo dispuesto por las bases autorizadas. Una vez verificado, se almacena el extracto, enlace oficial, ganador y auditoría, sin exponer compradores.
+
+No se debe publicar ni vender la rifa sin permiso vigente de IPRA que admita expresamente esta modalidad y reglas.

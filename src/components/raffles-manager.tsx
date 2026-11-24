@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, ClipboardCheck, ExternalLink, Plus, Ticket } from "lucide-react";
+import { ArrowUpRight, ClipboardCheck, ExternalLink, Plus, Ticket, Trophy } from "lucide-react";
 import type { Raffle, Ticket as TicketType } from "@/lib/types";
 import { money } from "@/lib/format";
 export function RafflesManager({raffles,tickets,isDemo}:{raffles:Raffle[];tickets:Array<TicketType&{raffle_id:string}>;isDemo:boolean}){
@@ -20,7 +20,7 @@ export function RafflesManager({raffles,tickets,isDemo}:{raffles:Raffle[];ticket
       <div className="managed-raffle-numbers"><div><strong>{sold}</strong><span>Vendidos</span></div><div><strong>{reserved}</strong><span>Reservados</span></div><div><strong>{r.ticket_count-sold-reserved}</strong><span>Disponibles</span></div></div>
       <div className="progress"><i style={{width:`${sold/r.ticket_count*100}%`}}/></div>
       <div className="managed-row"><span>Precio por número</span><strong>{money(r.price_cents)}</strong></div><div className="managed-row"><span>Emisión</span><strong>{r.ticket_count} números</strong></div>
-      <div className="managed-raffle-actions"><Link href={`/admin/rifas/${r.id}`} className="outline-button">Editar / detalles</Link><Link href={`/r/${r.slug}`} className="outline-button" target="_blank" title="Abrir rifa"><ExternalLink size={16}/></Link></div>
+      <div className="managed-raffle-actions"><Link href={`/admin/rifas/${r.id}`} className="outline-button">Editar / detalles</Link><Link href={`/admin/sorteos/${r.id}`} className="outline-button">Sorteo <Trophy size={14}/></Link><Link href={`/r/${r.slug}`} className="outline-button" target="_blank" title="Abrir rifa"><ExternalLink size={16}/></Link></div>
       {r.status==="draft"&&<button disabled={busy===r.id||isDemo} className="wide action-publish" onClick={()=>update(r.id,"publish")}>Publicar rifa <ArrowUpRight size={16}/></button>}
       {r.status==="published"&&<button disabled={busy===r.id||isDemo} className="wide action-close" onClick={()=>update(r.id,"close")}>Cerrar rifa</button>}
       {r.status==="closed"&&<button disabled={busy===r.id||isDemo} className="wide action-close" onClick={()=>update(r.id,"draft")}>Pasar a borrador</button>}

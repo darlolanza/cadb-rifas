@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import Link from "next/link";
+import { PublicDrawSection } from "@/components/public-draw";
 import { ArrowLeft, ArrowRight, Check, Clock3, Copy, Info, LockKeyhole, RefreshCcw, ShieldCheck, Ticket, Trophy, X } from "lucide-react";
 import type { PublicRaffle, Ticket as TicketType } from "@/lib/types";
 import { dateAR, demoMode, money, padded } from "@/lib/format";
@@ -74,6 +75,7 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
             <div><small>NÚMEROS TOTALES</small><strong>{raffle.ticket_count}</strong></div>
           </div>
           <section className="story-section"><div className="section-kicker"><span/> UNA CAUSA PARA COMPARTIR</div><h2>Tu participación<br/><em>hace la diferencia.</em></h2><p>{raffle.description}</p></section>
+          <PublicDrawSection raffle={raffle} draw={initial.draw} tickets={tickets}/>
           <section className="number-section" id="numeros">
             <div className="section-kicker"><span/> SELECCIONÁ TUS NÚMEROS</div>
             <div className="num-header"><div><h2>Elegí tu suerte.</h2><p>Los números en amarillo están disponibles para seleccionar.</p></div><button type="button" className="refresh-btn" onClick={refresh}><RefreshCcw size={16}/> Actualizar</button></div>
