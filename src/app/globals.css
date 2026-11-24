@@ -420,3 +420,29 @@
   outline:3px solid #d6a622;outline-offset:3px;
 }
 @media(max-width:420px){.wa-reminder-dialog{padding:28px 18px 20px}.wa-reminder-dialog h2{font-size:22px}}
+
+
+/* Confirmación parcial: selección individual y resumen antes de acreditar. */
+.payment-number-fieldset{border:1px solid #e4dac5;border-radius:8px;padding:16px;margin:19px 0;background:#fffdf8;min-width:0}
+.payment-number-fieldset legend{padding:0 7px;font-size:13px;font-weight:800;color:#202020}
+.payment-number-fieldset>p{font-size:12px;line-height:1.55;color:#656158;margin:0 0 13px}
+.payment-number-selection{display:flex;gap:9px;flex-wrap:wrap}
+.payment-number-choice{display:flex;align-items:center;gap:8px;border:1px solid #d9d5cb;background:#fff;border-radius:6px;padding:10px 12px;cursor:pointer;min-width:85px}
+.payment-number-choice.selected{border-color:#238956;background:#eaf6ee;color:#145d37}
+.payment-number-choice input{width:17px;height:17px;accent-color:#238956;margin:0}
+.payment-number-choice span{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800;font-size:15px}
+.payment-select-all{background:transparent;border:0;color:#176c43;font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer;padding:12px 0 2px}
+.payment-partial-summary{display:grid;gap:8px;border-top:1px solid #e9e1d2;margin-top:13px;padding-top:13px}
+.payment-partial-summary span{display:flex;justify-content:space-between;gap:12px;color:#58534a;font-size:12px}
+.payment-partial-summary strong{color:#202020;font-size:13px;text-align:right}
+.partial-confirmed-notice{display:flex;align-items:flex-start;gap:11px;background:#eaf6ee;border:1px solid #b9e0c4;padding:15px;margin:15px 0;border-radius:7px;color:#135e38}
+.partial-confirmed-notice>svg{flex-shrink:0}
+.partial-confirmed-notice strong{font-size:14px}
+.partial-confirmed-notice p{font-size:12px;margin:7px 0;line-height:1.5}
+.partial-confirmed-notice a{display:inline-flex;align-items:center;gap:7px;color:#135e38;font-size:12px;font-weight:800;text-decoration:underline}
+.partial-paid-buyer{padding:15px;margin:15px 0;background:#ecf8ef;border:1px solid #bedfc6;border-radius:6px}
+.partial-paid-buyer-heading{display:flex;align-items:center;gap:8px;color:#14643c;font-size:13px}
+.partial-paid-buyer-numbers{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.partial-paid-buyer-numbers span{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#155e38;background:white;border:1px solid #b7d7c1;padding:7px 10px;border-radius:5px;font-size:14px;font-weight:800}
+.partial-paid-buyer p{font-size:12px;line-height:1.5;color:#315942;margin:0}
+@media(max-width:520px){.payment-number-choice{flex:1;justify-content:center;min-width:76px}.payment-number-fieldset{padding:13px}}
