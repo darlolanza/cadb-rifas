@@ -91,7 +91,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
       if(!response.ok||typeof data.url!=="string")throw new Error(data.error||"No se pudo obtener el enlace de la reserva");
       const url=new URL(link);
       const body=url.searchParams.get("text")||"";
-      const fullMessage=body+"\\n\\n*Consultá tu reserva:*\\n"+data.url;
+      const fullMessage=body+"\n\n*Consultá tu reserva:*\n"+data.url;
       url.searchParams.set("text",fullMessage);
       if(tab)tab.location.href=url.toString();
       else window.location.href=url.toString();
