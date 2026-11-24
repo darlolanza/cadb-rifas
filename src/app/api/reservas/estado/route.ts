@@ -7,8 +7,20 @@ export async function POST(request: Request) {
   const { id, token } = await request.json().catch(() => ({})) as { id?: string; token?: string };
   if (!id || !/^[a-f\d-]{36}$/i.test(id) || !token || !/^[a-f\d]{64}$/.test(token)) return fail("Enlace inválido", 400);
   const hash = createHash("sha256").update(token).digest("hex");
-  const { data } = await adminDb().from("reservations").select("id,raffle_id,numbers,amount_cents,status,receipt_path,bank_snapshot,created_at").eq("id", id).eq("token_hash", hash).maybeSingle();
-  if (!data) return fail("Reserva no encontrada", 404);
+  const db=adminDb();
+  const fields="id,raffle_id,numbers,amount_cents,status,receipt_path,bank_snapshot,created_at";
+  let {data}=await db.from("reservations").select(fields).eq("id",id).eq("token_hash",hash).maybeSingle();
+  if(!data){
+    // El administrador puede emitir credenciales adicionales para el mismo enlace
+    // sin recuperar la clave original ni invalidarla.
+    const {data:access}=await db.from("reservation_access_links")
+      .select("reservation_id").eq("reservation_id",id).eq("token_hash",hash).maybeSingle();
+    if(access){
+      const result=await db.from("reservations").select(fields).eq("id",id).maybeSingle();
+      data=result.data;
+    }
+  }
+  if(!data)return fail("Reserva no encontrada",404);
   const { data: raffle } = await adminDb().from("raffles").select("title,slug,draw_at").eq("id", data.raffle_id).single();
   // Con el mismo enlace privado, el comprador puede consultar los números
   // ya pagados aunque se hayan separado de los que siguen pendientes.
