@@ -26,7 +26,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
   // el estado de ningún número: esta agrupación es solo de presentación.
   const partialGroups=useMemo(()=>{
     const groups=new Map<string,{confirmed:number[];pending:number[];cancelled:number[]}>();
-    const parents=new Map(reservations.map(r=>[r.id,r]));
+    const parents=new Map<string,Reservation>(reservations.map(r=>[r.id,r] as const));
     for(const item of reservations){
       if(!item.parent_reservation_id)continue;
       const parent=parents.get(item.parent_reservation_id);
@@ -146,7 +146,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
           <td className="sale-ticket-cell">
             <strong>{raffles.find(x=>x.id===r.raffle_id)?.title||"Bono"}</strong>
             {group?<div className="sale-split-details">
-              <span className="sale-split-tag"><CheckCircle2 size={13}/> Compra parcialmente confirmada</span>
+              <span className="sale-split-tag"><CheckCircle2 size={13}/> {groupPending.length?"Compra parcialmente confirmada":"Compra dividida · resuelta"}</span>
               {!!groupConfirmed.length&&<span className="sale-split-line confirmed"><CheckCircle2 size={15}/> <strong>Confirmados:</strong> {ticketText(groupConfirmed)}</span>}
               {!!groupPending.length&&<span className="sale-split-line pending"><Clock3 size={15}/> <strong>{groupPending.length===1?"Pendiente:":"Pendientes:"}</strong> {ticketText(groupPending)}</span>}
               {!!group.cancelled.length&&<span className="sale-split-line cancelled"><XCircle size={15}/> <strong>Liberados:</strong> {ticketText(group.cancelled)}</span>}
