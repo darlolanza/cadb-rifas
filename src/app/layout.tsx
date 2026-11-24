@@ -3,8 +3,8 @@ import { DemoBanner } from "@/components/demo-banner";
 import { SiteChrome } from "@/components/site-chrome";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: { default: "Rifas | Club de Amigos del Basket", template: "%s | Club de Amigos del Basket" },
-  description: "Participá de las rifas solidarias del Club de Amigos del Basket. Elegí números, reservalos y colaborá con el deporte.",
+  title: { default: "Bonos | Club de Amigos del Basket", template: "%s | Club de Amigos del Basket" },
+  description: "Participá de los bonos contribución del Club de Amigos del Basket. Elegí números, reservalos y colaborá con el deporte.",
   robots: { index: true, follow: true }
 };
 export default function RootLayout({children}:{children:React.ReactNode}) {
