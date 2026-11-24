@@ -98,7 +98,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
                 else setSlide(0);
               }}
               onTouchEnd={event=>{
-                if(Number(event.currentTarget.value)>=95 && !busy)void review("confirm");
+                if(Number(event.currentTarget.value)>=95 && !busy && !reviewInFlight.current)void review("confirm");
                 else setSlide(0);
               }}
               onKeyUp={event=>{
