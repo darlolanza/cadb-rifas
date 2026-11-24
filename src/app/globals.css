@@ -479,3 +479,15 @@
 .payment-remaining-action small{font-size:12px;color:#58655d;line-height:1.5}
 .payment-remaining-confirm:focus-visible,.sale-split-modal-summary button:focus-visible{outline:3px solid #dcab37;outline-offset:3px}
 @media(max-width:560px){.sale-split-modal-numbers{grid-template-columns:1fr}.sale-split-modal-summary{padding:13px}.sale-split-modal-numbers strong{font-size:17px}}
+
+
+/* Una operación original = una fila, aunque se haya pagado en varios movimientos. */
+.split-money-breakdown{display:flex;flex-direction:column;gap:4px;margin-top:6px;white-space:normal}
+.split-money-breakdown span{font-size:11px;font-weight:600;color:#387b52}
+.split-money-breakdown span:last-child{color:#966817}
+.split-payment-result{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.split-payment-result small{font-size:11px;color:#956818;line-height:1.35}
+.sale-split-modal-numbers>.released{border-color:#e6d1d0;background:#fff4f3;color:#954944}
+.split-resend-confirmation{margin:15px 0;padding:14px;border:1px solid #c3dccb;background:#f5fbf6;border-radius:7px}
+.split-resend-confirmation p{font-size:12px;color:#4c6153;line-height:1.55;margin:0 0 10px}
+.split-resend-confirmation button{display:flex;align-items:center;justify-content:center;gap:8px;color:#14643c;border-color:#a7d2b6;min-height:42px}
