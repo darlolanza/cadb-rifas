@@ -45,8 +45,8 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
   }
   async function reserve(event:React.FormEvent) {
     event.preventDefault(); setError("");
-    if (isDemo) return setError("Estás viendo una demostración. Conectá Neon y publicá una rifa real para recibir reservas.");
-    if(isClosed)return setError("Las reservas de esta rifa están cerradas.");
+    if (isDemo) return setError("Estás viendo una demostración. Conectá Neon y publicá un bono real para recibir reservas.");
+    if(isClosed)return setError("Las reservas de este bono están cerradas.");
     if (!bank?.cbu) return setError("El organizador todavía no configuró el CBU de cobro.");
     if (!selected.length) return setError("Elegí al menos un número.");
     setBusy(true);
@@ -62,9 +62,9 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
   }
   return <>
     <div className="public-surface">
-      <div className="container breadcrumb"><Link href="/"><ArrowLeft size={15}/> Todas las rifas</Link><span>/</span><span>{raffle.title}</span></div>
+      <div className="container breadcrumb"><Link href="/"><ArrowLeft size={15}/> Todos los bonos</Link><span>/</span><span>{raffle.title}</span></div>
       <div className="container public-title-row">
-        <div><div className="eyebrow gold-text">CLUB DE AMIGOS DEL BASKET <span className="eyebrow-dash"/> RIFA SOLIDARIA</div><h1>{raffle.title}</h1><p>{raffle.summary}</p></div>
+        <div><div className="eyebrow gold-text">CLUB DE AMIGOS DEL BASKET <span className="eyebrow-dash"/> BONO CONTRIBUCIÓN</div><h1>{raffle.title}</h1><p>{raffle.summary}</p></div>
         <span className="small-outline-chip"><ShieldCheck size={15}/> Organiza el Club</span>
       </div>
       <div className="container raffle-layout">
