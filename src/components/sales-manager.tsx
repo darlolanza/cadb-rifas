@@ -34,7 +34,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
   const choose=(r:Reservation)=>{setView(r);setBankRef("");setChecked(false);setSlide(0);setError("");setRecentConfirmation(null);setSelectedNumbers(r.status==="pending"&&r.numbers.length===1?[...r.numbers]:[]);};
   async function review(action:"confirm"|"reject"){
     if(!view||reviewInFlight.current)return;
-    if(action==="reject" && !window.confirm("¿Rechazar los números que siguen pendientes y liberarlos?"))return;
+    if(action==="reject" && !window.confirm(`¿Cancelar y liberar los números pendientes ${view.numbers.map(n=>padded(n,999)).join(" · ")}?\nLos números ya confirmados no se modifican.`))return;
     if(action==="confirm"&&selectedNumbers.length===0){setError("Elegí al menos un número para confirmar.");return;}
     reviewInFlight.current=true;
     setBusy(true);setSlide(0);setError("");
@@ -64,7 +64,8 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
           setSelectedNumbers([]);
         }
       }else{
-        setNotification("Reserva rechazada y números liberados.");
+        setNotification("Los números pendientes se cancelaron y quedaron disponibles. Los ya confirmados no se modificaron.");
+        setRecentConfirmation(null);
         setView(null);
       }
       router.refresh();
@@ -136,7 +137,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
         <label className="verify-check"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/> <span>Verifiqué el dinero acreditado en la cuenta del Club.</span></label>
         {error&&<p className="form-error">{error}</p>}
         <div className="modal-actions">
-          <button disabled={busy||isDemo} className="danger-outline" onClick={()=>review("reject")}><XCircle size={17}/> Rechazar y liberar</button>
+          <button disabled={busy||isDemo} className="danger-outline" onClick={()=>review("reject")}><XCircle size={17}/> Cancelar pendientes y liberar</button>
         </div>
         <div className={`payment-verify-slider ${busy?"is-busy":""}`}>
           <div className="payment-verify-slider-head"><CheckCircle2 size={19}/> <strong>Validar pago y marcar como recibido</strong></div>
