@@ -105,7 +105,7 @@ export default async function HomePage() {
     </section>
     <div className="hero-visual-art" aria-hidden="true">
       <div className="court-line court-one"/><div className="court-line court-two"/><div className="court-line court-three"/>
-      <div className="hero-ball"><div className="hero-ball-lines"/></div>
+      <img className="hero-bee" src="/cadb-bee.png" alt="" />
       <div className="hero-visual-over"><span>UN CLUB.</span><strong>MIL<br/>HISTORIAS.</strong><div className="visual-underline"/></div>
       <span className="visual-side-label">CLUB AMIGOS DEL BASKET / 001</span>
     </div>
