@@ -341,3 +341,19 @@
   .payment-whatsapp-reminder{padding:15px}
   .payment-whatsapp-numbers button{margin-left:0}
 }
+
+
+/* Acción principal de WhatsApp en la reserva pendiente. */
+.payment-whatsapp-send{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;margin-top:14px;padding:15px 18px;
+  border-radius:7px;background:#16864a;color:#fff!important;
+  text-decoration:none;font-size:15px;font-weight:850;
+  line-height:1.3;text-align:center;
+  box-shadow:0 4px 13px #135f3326;
+  transition:background .16s,transform .16s;
+}
+.payment-whatsapp-send:hover,.payment-whatsapp-send:focus-visible{background:#0c6c38;transform:translateY(-1px)}
+.payment-whatsapp-send:focus-visible{outline:3px solid #202020;outline-offset:3px}
+.payment-whatsapp-unavailable{font-size:12px;line-height:1.5;color:#8b2e20;margin:13px 0}
+@media(max-width:550px){.payment-whatsapp-send{font-size:14px;padding:16px 12px}}
