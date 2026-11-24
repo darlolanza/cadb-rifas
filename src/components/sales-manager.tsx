@@ -92,7 +92,10 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
           phone:view.buyer_phone,buyer:view.buyer_name,
           raffle:raffles.find(r=>r.id===view.raffle_id)?.title||"Bono del Club",
           numbers:confirmedNumbers,ticketCount:raffles.find(r=>r.id===view.raffle_id)?.ticket_count||999,
-          amount:money(confirmedAmount)
+          amount:money(confirmedAmount),
+          mode:raffles.find(r=>r.id===view.raffle_id)?.mode||"draw",
+          product:raffles.find(r=>r.id===view.raffle_id)?.prize,
+          pickupDetails:raffles.find(r=>r.id===view.raffle_id)?.pickup_details
         });
         if(pendingNumbers.length){
           setRecentConfirmation({numbers:confirmedNumbers,amount:confirmedAmount,reservationId:result.confirmed_reservation_id,url:link});
@@ -120,7 +123,10 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
     raffle:raffles.find(r=>r.id===view.raffle_id)?.title || "Bono del Club",
     numbers:viewedGroup?.confirmed||view.numbers,
     ticketCount:raffles.find(r=>r.id===view.raffle_id)?.ticket_count || 999,
-    amount:money(viewedGroup?.confirmedAmount??view.amount_cents)
+    amount:money(viewedGroup?.confirmedAmount??view.amount_cents),
+          mode:raffles.find(r=>r.id===view.raffle_id)?.mode||"draw",
+          product:raffles.find(r=>r.id===view.raffle_id)?.prize,
+          pickupDetails:raffles.find(r=>r.id===view.raffle_id)?.pickup_details
   }) : null;
   async function openWhatsappConfirmation(reservationId:string, link:string){
     // Abrir una pestaña desde el clic evita el bloqueo de ventanas emergentes
@@ -295,7 +301,10 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
             raffle:raffles.find(r=>r.id===view.raffle_id)?.title||"Bono del Club",
             numbers:viewedGroup.confirmed,
             ticketCount:raffles.find(r=>r.id===view.raffle_id)?.ticket_count||999,
-            amount:money(viewedGroup.confirmedAmount)
+            amount:money(viewedGroup.confirmedAmount),
+          mode:raffles.find(r=>r.id===view.raffle_id)?.mode||"draw",
+          product:raffles.find(r=>r.id===view.raffle_id)?.prize,
+          pickupDetails:raffles.find(r=>r.id===view.raffle_id)?.pickup_details
           });
           if(link)void openWhatsappConfirmation(paid.id,link);
           else setError("El comprador no tiene un WhatsApp válido.");
