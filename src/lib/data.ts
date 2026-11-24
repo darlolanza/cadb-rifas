@@ -57,7 +57,7 @@ export async function getAdminData() {
 export function aggregate(raffles: Raffle[], reservations: Reservation[], tickets: Array<Ticket & { raffle_id: string }>) {
   const confirmed = reservations.filter(r => r.status === "confirmed");
   const pending = reservations.filter(r => r.status === "pending");
-  const revenue = confirmed.reduce((s, r) => s + r.amount_cents, 0);
+  const revenue = confirmed.reduce((s, r) => s + Number(r.amount_cents), 0);
   const sold = tickets.filter(t => t.status === "sold").length;
   const reserved = tickets.filter(t => t.status === "reserved").length;
   const total = tickets.length;
@@ -66,7 +66,7 @@ export function aggregate(raffles: Raffle[], reservations: Reservation[], ticket
   const days = Array.from({ length: 14 }, (_, i) => {
     const d = new Date(); d.setUTCHours(12,0,0,0); d.setUTCDate(d.getUTCDate()-13+i);
     const key = d.toISOString().slice(0,10);
-    return { key, label: `${d.getUTCDate()}/${d.getUTCMonth()+1}`, value: confirmed.filter(r => r.confirmed_at?.startsWith(key)).reduce((s, r) => s+r.amount_cents, 0) };
+    return { key, label: `${d.getUTCDate()}/${d.getUTCMonth()+1}`, value: confirmed.filter(r => r.confirmed_at?.startsWith(key)).reduce((s, r) => s + Number(r.amount_cents), 0) };
   });
   return { revenue, sold, reserved, total, pending: pending.length, uniqueBuyers, average, active: raffles.filter(r => r.status === "published").length, days };
 }
