@@ -14,7 +14,7 @@ const cols:Record<string,string[]>={
  raffle_live_draws:["raffle_id","status","eligible_numbers","winner_number","entropy_hex","algorithm","started_by","started_at","confirmed_by","confirmed_at"],
  raffle_prizes:["id","raffle_id","ordinal","title","description","winner_number","status","revealed_at","confirmed_by","confirmed_at","created_at"],
  tickets:["id","raffle_id","number","status","reservation_id"],
- reservations:["id","raffle_id","buyer_name","buyer_email","buyer_phone","numbers","amount_cents","token_hash","status","receipt_path","bank_snapshot","payment_reference","created_at","confirmed_at","reviewed_at","reviewed_by"],
+ reservations:["id","raffle_id","buyer_name","buyer_email","buyer_phone","numbers","amount_cents","token_hash","status","receipt_path","bank_snapshot","payment_reference","parent_reservation_id","created_at","confirmed_at","reviewed_at","reviewed_by"],
  club_settings:["id","holder","bank_name","cbu","alias","whatsapp","instructions","updated_at"],
  audit_log:["id","actor_id","action","entity_id","metadata","created_at"]
 };
@@ -105,6 +105,15 @@ export function adminDb(){
      const a=args;
      const r=await sql()`select public.reserve_tickets(${a.p_raffle_id}::uuid, ARRAY(SELECT value::integer FROM jsonb_array_elements_text(${JSON.stringify(a.p_numbers)}::jsonb)), ${a.p_buyer_name}, ${a.p_buyer_email}, ${a.p_buyer_phone}, ${a.p_token_hash}) as id`;
      return{data:r[0].id,error:null};
+    }
+    if(name==="confirm_reservation_numbers"){
+      const a=args;
+      const r=await sql()`select public.confirm_cadb_reservation_numbers(
+        ${a.p_reservation_id}::uuid,
+        ARRAY(SELECT value::integer FROM jsonb_array_elements_text(${JSON.stringify(a.p_numbers)}::jsonb)),
+        ${a.p_payment_reference}, ${a.p_actor}
+      ) as result`;
+      return{data:r[0].result,error:null};
     }
     if(name==="review_reservation"){
      const a=args;
