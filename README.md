@@ -84,3 +84,11 @@ En **Cloudflare Worker → Settings → Variables and secrets → Runtime** conf
 Antes de enviar a compradores reales, verificar un dominio propio en [Resend](https://resend.com/domains), configurar los registros DNS solicitados y hacer una prueba de envío a una casilla controlada. La URL `*.workers.dev` es la dirección de la aplicación, **no** un dominio de correo propio verificable por el Club. Sin dominio validado, el modo de prueba puede restringir los destinatarios. No enviar claves por chat ni publicarlas.
 
 El panel de ventas ahora informa si el servicio **aceptó** el mensaje o si quedó pendiente. Un fallo de correo **no revierte ni duplica el pago** y se puede utilizar el botón **Reenviar correo de confirmación** sobre una reserva confirmada. El botón de reenvío es una acción explícita del administrador y puede generar un segundo correo: usarlo solo cuando sea necesario. La respuesta exitosa de Resend confirma aceptación del envío, no entrega final en la bandeja de entrada. Para comprobar entrega, revisar los logs del proveedor.
+
+## Correos de confirmación por Gmail
+
+Después de confirmar un pago, el sistema intenta enviar el comprobante con los números mediante Gmail SMTP. El pago queda confirmado aunque Gmail no entregue el mensaje; el panel muestra el error y permite el reenvío manual.
+
+En Cloudflare Workers → `cadb-rifas` → Settings → Variables and Secrets, guardar `GMAIL_APP_PASSWORD` como **Secret** (contraseña de aplicación de Google, nunca la contraseña normal). El remitente predeterminado es `clubamigosdelbasketush@gmail.com`; `GMAIL_USER` es opcional. No publicar la contraseña en GitHub. La compatibilidad con Node.js ya está habilitada en `wrangler.jsonc`.
+
+El envío real requiere desplegar la versión actualizada y probar con una reserva de prueba confirmada, verificando la recepción y la opción de reenvío.
