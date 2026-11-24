@@ -14,6 +14,7 @@ const cols:Record<string,string[]>={
  raffle_live_draws:["raffle_id","status","eligible_numbers","winner_number","entropy_hex","algorithm","started_by","started_at","confirmed_by","confirmed_at"],
  raffle_prizes:["id","raffle_id","ordinal","title","description","winner_number","status","revealed_at","confirmed_by","confirmed_at","created_at"],
  tickets:["id","raffle_id","number","status","reservation_id"],
+ reservation_access_links:["id","reservation_id","token_hash","created_by","created_at"],
  reservations:["id","raffle_id","buyer_name","buyer_email","buyer_phone","numbers","amount_cents","token_hash","status","receipt_path","bank_snapshot","payment_reference","parent_reservation_id","created_at","confirmed_at","reviewed_at","reviewed_by"],
  club_settings:["id","holder","bank_name","cbu","alias","whatsapp","instructions","updated_at"],
  audit_log:["id","actor_id","action","entity_id","metadata","created_at"]
