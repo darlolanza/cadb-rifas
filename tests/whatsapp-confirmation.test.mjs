@@ -5,7 +5,8 @@ import {runInNewContext} from "node:vm";
 
 const helper=readFileSync(new URL("../src/lib/whatsapp.ts",import.meta.url),"utf8")
   .replace("export function whatsappPhone(raw: string): string | null {","function whatsappPhone(raw) {")
-  .replace(/export function whatsappConfirmationUrl\(input: \{[\s\S]*?\}\):string\|null \{/,"function whatsappConfirmationUrl(input) {");
+  .replace(/export function whatsappConfirmationUrl\(input: \{[\s\S]*?\}\):string\|null \{/,"function whatsappConfirmationUrl(input) {")
+  .replace(/export function whatsappPaymentReceiptUrl\(input:\{[\s\S]*?\}\):string\|null \{/,"function whatsappPaymentReceiptUrl(input) {");
 const {whatsappPhone,whatsappConfirmationUrl}=runInNewContext(
   helper+";({whatsappPhone,whatsappConfirmationUrl})"
 );
