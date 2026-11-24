@@ -164,7 +164,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
         const groupConfirmed=group?.confirmed||[];
         const totalAmount=group?group.confirmedAmount+group.pendingAmount:Number(r.amount_cents);
         const groupState=group?(group.pending.length?"pending":group.confirmed.length?"confirmed":"rejected"):r.status;
-        const statusText=group?.pending.length&&group.confirmed.length?"Parcial · pendiente":statusLabel(groupState);
+        const statusText=group?.pending.length&&group.confirmed.length?"Parcial · pendiente":group?.cancelled.length&&group.confirmed.length?"Parcial · liberado":statusLabel(groupState);
         return <tr key={r.id} className={group?`split-sale-row ${groupPending.length?"split-sale-pending":"split-sale-processed"}`:""}>
           <td><strong>{r.buyer_name}</strong><small>{r.buyer_email}</small></td>
           <td className="sale-ticket-cell">
@@ -186,7 +186,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
           </td>
           <td>{group?.confirmedAmount&&group?.pendingAmount?
             <div className="split-payment-result"><span className="receipt-tag"><CheckCircle2 size={14}/> Parcial recibido</span><small>Resta verificar {money(group.pendingAmount)}</small></div>
-            :groupState==="confirmed"?<span className="receipt-tag" title="Pago acreditado y validado por el administrador"><CheckCircle2 size={14}/> Recibido</span>
+            :groupState==="confirmed"?<span className="receipt-tag" title="Pago acreditado y validado por el administrador"><CheckCircle2 size={14}/> {group?.cancelled.length?"Parcial recibido":"Recibido"}</span>
             :groupState==="rejected"?<span className="receipt-empty">{group?.confirmed.length?"Parcial recibido · resto liberado":"Rechazado"}</span>
             :<span className="receipt-empty">{r.receipt_path?"Adjuntado · por validar":"Pendiente de validar"}</span>}</td>
           <td><span className={`status-badge ${groupState}`}>{statusText}</span></td>
@@ -218,7 +218,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
       </div>}
       <div className="modal-section"><span>COMPROBANTE / PAGO</span>
         {view.status==="confirmed"?<p><CheckCircle2 size={16} style={{verticalAlign:"middle",color:"#387e4c"}}/> {viewedGroup?"Números confirmados · pagos validados por el administrador.":"Recibido · pago validado por el administrador."}</p>
-         :view.status==="rejected"?<p>Pago rechazado.</p>
+         :view.status==="rejected"?<p>{viewedGroup?.confirmed.length?"El saldo restante fue liberado. Los números confirmados siguen vendidos.":"Pago rechazado."}</p>
          :<p>Pendiente de validación. Revisá la transferencia acreditada y el comprobante recibido por WhatsApp.</p>}
         {view.receipt_path&&<button className="outline-button" onClick={()=>isDemo?setError("Comprobante de ejemplo") : viewReceipt(view.id)}><Eye size={16}/> Ver comprobante adjunto en la web</button>}
       </div>
