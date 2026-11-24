@@ -4,7 +4,7 @@ import {useRouter} from "next/navigation";
 import {ArrowDown,ArrowUp,Plus,Save,Trash2,Trophy,LockKeyhole} from "lucide-react";
 import type {Raffle,RafflePrize} from "@/lib/types";
 type PrizeDraft={title:string;description:string};
-export function PrizeEditor({raffle,initial,isDemo}:{raffle:Raffle;initial:RafflePrize[];isDemo:boolean}){
+export function PrizeEditor({raffle,initial,isDemo}:{raffle:Raffle;initial:Array<Pick<RafflePrize,"ordinal"|"title"|"description">>;isDemo:boolean}){
  const router=useRouter();
  const [prizes,setPrizes]=useState<PrizeDraft[]>(initial.length?initial.map(p=>({title:p.title,description:p.description})):
    [{title:raffle.prize||"",description:""}]);
