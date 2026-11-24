@@ -5,7 +5,7 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("el listado no marca recibido por solo adjuntar un archivo",()=>{
   const ui=read("src/components/sales-manager.tsx");
-  assert.match(ui,/r\.status==="confirmed"\?<span className="receipt-tag"/);
+  assert.match(ui,/groupState==="confirmed"\?<span className="receipt-tag"/);
   assert.match(ui,/Recibido/);
   assert.match(ui,/Pendiente de validar/);
   assert.doesNotMatch(ui,/r\.receipt_path\?<span className="receipt-tag"/);
