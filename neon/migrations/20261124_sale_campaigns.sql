@@ -31,7 +31,7 @@ BEGIN
      RAISE EXCEPTION 'Completá la dirección, horario e instrucciones para retirar los productos';
    END IF;
    SELECT cbu INTO v_cbu FROM public.club_settings WHERE id=1;
-   IF v_cbu IS NULL OR v_cbu !~ '^[0-9]{22} THEN
+   IF v_cbu IS NULL OR v_cbu !~ '^[0-9]{22}$' THEN
      RAISE EXCEPTION 'Falta configurar el CBU del Club';
    END IF;
  END IF;
