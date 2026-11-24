@@ -55,3 +55,10 @@ test("WhatsApp de confirmación incluye unidades vendidas e instrucciones para r
   const api=read("src/app/api/reservas/estado/route.ts");
   assert.match(api,/pickup_details/);
 });
+
+test("el CBU existente de 22 dígitos no se rechaza al publicar una venta",()=>{
+  const sql=read("neon/migrations/20261124_sale_campaigns.sql");
+  assert.match(sql,/v_cbu !~ '\^\[0-9\]\{22\}\$'/);
+  assert.doesNotMatch(sql,/v_cbu !~ '\^\\\\d\{22\}\$'/);
+  assert.match(sql,/IF NEW.mode='sale' AND length/);
+});
