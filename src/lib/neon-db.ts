@@ -96,6 +96,11 @@ export function adminDb(){
   from:(table:string)=>new Query(table),
   rpc:async(name:string,args:Record<string,any>):Promise<Response>=>{
    try{
+    if(name==="delete_cadb_raffle"){
+      const a=args;
+      const r=await sql()`select public.delete_cadb_raffle(${a.p_raffle_id}::uuid,${a.p_actor}) as result`;
+      return{data:r[0].result,error:null};
+    }
     if(name==="reserve_tickets"){
      const a=args;
      const r=await sql()`select public.reserve_tickets(${a.p_raffle_id}::uuid, ARRAY(SELECT value::integer FROM jsonb_array_elements_text(${JSON.stringify(a.p_numbers)}::jsonb)), ${a.p_buyer_name}, ${a.p_buyer_email}, ${a.p_buyer_phone}, ${a.p_token_hash}) as id`;
