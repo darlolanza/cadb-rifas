@@ -39,32 +39,35 @@ export function whatsappPhone(raw: string): string | null {
 
 export function whatsappConfirmationUrl(input: {
   phone:string; buyer:string; raffle:string; numbers:number[]; ticketCount:number; amount:string;
-  reservationUrl?:string;
+  reservationUrl?:string; mode?:"draw"|"sale"; product?:string; pickupDetails?:string;
 }):string|null {
   const phone=whatsappPhone(input.phone);
   if (!phone || !input.numbers.length) return null;
   const width=Math.max(3,String(input.ticketCount).length);
   const numbers=input.numbers.map(n=>String(n).padStart(width,"0")).join(" · ");
+  const isSale=input.mode==="sale";
   const message=[
     "🏀 *Club de Amigos del Basket*",
     "",
     `¡Hola, ${input.buyer}!`,
     "",
-    "Te confirmamos que tu pago fue acreditado correctamente.",
-    `*Bono:* ${input.raffle}`,
-    `*Números confirmados:* ${numbers}`,
+    isSale?"Te confirmamos que tu compra fue acreditada y ya podés consultar los datos de retiro.":"Te confirmamos que tu pago fue acreditado correctamente.",
+    `*${isSale?"Venta":"Bono"}:* ${input.raffle}`,
+    ...(isSale?[`*Producto:* ${input.product||input.raffle}`]:[]),
+    `*${isSale?"Números de pedido":"Números confirmados"}:* ${numbers}`,
     `*Importe recibido:* ${input.amount}`,
+    ...(isSale?["", "*Dónde y cuándo retirar:*",input.pickupDetails||"Consultá al Club antes de retirar."]:[]),
     ...(input.reservationUrl?["", "*Consultá tu reserva:*",input.reservationUrl]:[]),
     "",
     "¡Muchas gracias por colaborar con nuestro Club!",
-    "Conservá este mensaje como constancia de tu participación."
+    isSale?"Conservá este mensaje y tus números de pedido para retirar lo comprado.":"Conservá este mensaje como constancia de tu participación."
   ].join("\n");
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
 /** Mensaje que prepara el comprador para enviar comprobante y números al Club. */
 export function whatsappPaymentReceiptUrl(input:{
-  clubPhone:string; raffle:string; numbers:number[]; amount:string; reservationId:string;
+  clubPhone:string; raffle:string; numbers:number[]; amount:string; reservationId:string;mode?:"draw"|"sale";product?:string;
 }):string|null {
   const phone=whatsappPhone(input.clubPhone);
   if(!phone||!input.numbers.length)return null;
@@ -73,8 +76,9 @@ export function whatsappPaymentReceiptUrl(input:{
     "Hola, Club de Amigos del Basket.",
     "Realicé la transferencia correspondiente a mi reserva.",
     "",
-    `*Bono:* ${input.raffle}`,
-    `*Números seleccionados:* ${numbers}`,
+    `*${input.mode==="sale"?"Venta":"Bono"}:* ${input.raffle}`,
+    ...(input.mode==="sale"?[`*Producto:* ${input.product||input.raffle}`]:[]),
+    `*${input.mode==="sale"?"Números de pedido":"Números seleccionados"}:* ${numbers}`,
     `*Importe:* ${input.amount}`,
     `*Reserva:* ${input.reservationId}`,
     "",
