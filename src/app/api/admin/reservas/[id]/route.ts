@@ -18,8 +18,8 @@ export async function PATCH(request:Request,context:{params:Promise<{id:string}>
   const parsed=schema.safeParse(await request.json().catch(()=>null));
   if(!parsed.success)return fail("Datos inválidos",400);
 
-  const {action,payment_reference,verified,numbers}=parsed.data;
-  if(action==="confirm"&&(!verified||payment_reference.trim().length<4))
+  const {action,payment_reference,numbers}=parsed.data;
+  if(action==="confirm"&&(!parsed.data.verified||payment_reference.trim().length<4))
     return fail("Tenés que comprobar la acreditación bancaria e ingresar una referencia",400);
 
   const user=await currentAdmin();
