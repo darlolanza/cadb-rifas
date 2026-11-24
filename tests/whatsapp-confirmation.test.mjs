@@ -19,15 +19,15 @@ test("normaliza números móviles argentinos y conserva números internacionales
   assert.equal(whatsappPhone("5492901654888"),null);
 });
 
-test("el enlace precarga números, rifa, importe y no envía automáticamente",()=>{
+test("el enlace precarga números, bono, importe y no envía automáticamente",()=>{
   const url=whatsappConfirmationUrl({
     phone:"+54 9 2901 654888",buyer:"Comprador de prueba",
-    raffle:"Rifa de prueba",numbers:[1,27,300],ticketCount:300,amount:"$ 30.000"
+    raffle:"Bono de prueba",numbers:[1,27,300],ticketCount:300,amount:"$ 30.000"
   });
   assert.ok(url?.startsWith("https://wa.me/5492901654888?text="));
   const message=decodeURIComponent(url.split("?text=")[1]);
   assert.match(message,/001 · 027 · 300/);
-  assert.match(message,/Rifa de prueba/);
+  assert.match(message,/Bono de prueba/);
   assert.match(message,/\$ 30\.000/);
   assert.match(message,/pago fue acreditado/);
 });
