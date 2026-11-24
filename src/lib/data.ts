@@ -47,7 +47,7 @@ export async function getAdminData() {
   const db = adminDb();
   const [raffles, reservations, tickets, { data: settings },draws] = await Promise.all([
     fetchAll("raffles", "*", q => q.order("created_at", { ascending: false })),
-    fetchAll("reservations", "id,raffle_id,buyer_name,buyer_email,buyer_phone,numbers,amount_cents,status,receipt_path,payment_reference,created_at,confirmed_at", q => q.order("created_at", { ascending: false })),
+    fetchAll("reservations", "id,raffle_id,buyer_name,buyer_email,buyer_phone,numbers,amount_cents,status,receipt_path,payment_reference,parent_reservation_id,created_at,confirmed_at", q => q.order("created_at", { ascending: false })),
     fetchAll("tickets", "raffle_id,number,status", q => q.order("id", { ascending: true })),
     db.from("club_settings").select("holder,bank_name,cbu,alias,whatsapp,instructions").eq("id",1).maybeSingle(),
     fetchAll("raffle_live_draws","raffle_id,status")
