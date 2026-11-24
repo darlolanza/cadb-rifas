@@ -54,21 +54,8 @@ En producción es recomendable usar un proveedor SMTP propio para los correos de
 IMPORTANTE: Los secretos DATABASE_URL, NEON_AUTH_COOKIE_SECRET, NEON_STORAGE_ACCESS_KEY_ID, NEON_STORAGE_SECRET_ACCESS_KEY y TURNSTILE_SECRET_KEY deben estar presentes como Runtime Secrets del Worker, no solamente en Builds > Variables and Secrets. No subir sus valores al repositorio.
 
 
-## Sorteos y resultados · primera rifa de 300 números
-
-Las nuevas rifas se precargan con 300 números (001–300). El panel incluye **Sorteos y resultados** en `/admin/sorteos`. La información se conserva en `public.raffle_draws`, agregada con la migración `neon/migrations/20261123_raffle_draws.sql`.
-
-Modalidad propuesta sujeta a autorización expresa en las bases por IPRA: Quiniela de la Ciudad (LOTBA), Nocturna. Se leen en orden las posiciones 1 a 20 del extracto oficial (cuatro dígitos cada una); se descartan las que terminen en 900–999. La primera terminación de tres cifras 000–899 se asigna a un billete con (últimas tres cifras % 300) + 1. Así cada billete tiene tres resultados equiprobables en el conjunto de 900 terminaciones aceptadas. Los resultados se cargan manualmente y el administrador los coteja con el extracto oficial, sin scraping ni selección aleatoria propia.
-
-Se bloquea modificar la fuente una vez publicada la rifa, y solo se puede publicar resultado una vez cerrada, pasado el horario previsto y resueltas las reservas pendientes. Si el billete seleccionado no está vendido, **no se adjudica ni se reemplaza automáticamente**: se aplicará lo dispuesto por las bases autorizadas. Una vez verificado, se almacena el extracto, enlace oficial, ganador y auditoría, sin exponer compradores.
-
-No se debe publicar ni vender la rifa sin permiso vigente de IPRA que admita expresamente esta modalidad y reglas.
-
-**Control de cierre:** la API no permite reservar números después de la fecha y hora programadas del sorteo; tampoco permite reabrir rifas cuyo resultado ya fue verificado. La base aplica un bloqueo adicional a nuevas reservas posteriores al horario de sorteo.
-
-
-## Sorteo digital exclusivo por rifa (reemplaza la integración LOTBA)
-La opción «Sorteos y resultados» ahora abre una pantalla propia de sorteo con ruleta visual. Un toque/espacio inicia una **única** selección criptográfica en Neon de entre los tickets en estado `sold`. Otro toque/espacio detiene gradualmente los números animados y revela el ganador ya grabado. El botón de confirmar solo publica el registro; no selecciona un segundo ganador. Si el navegador se cierra, se puede retomar la animación del mismo resultado. El estado `confirmed` no se puede revertir. La clave primaria `raffle_id`, la rutina SQL serializada, los triggers y los registros de auditoría impiden repetir sorteos o alterar la lista de elegibles.
+## Sorteo digital exclusivo por rifa · 300 números predeterminados
+Las nuevas rifas se precargan con 300 números (001–300). La opción «Sorteos y resultados» abre una pantalla propia de sorteo con ruleta visual. Un toque/espacio inicia una **única** selección criptográfica en Neon de entre los tickets en estado `sold`. Otro toque/espacio detiene gradualmente los números animados y revela el ganador ya grabado. El botón de confirmar solo publica el registro; no selecciona un segundo ganador. Si el navegador se cierra, se puede retomar la animación del mismo resultado. El estado `confirmed` no se puede revertir. La clave primaria `raffle_id`, la rutina SQL serializada, los triggers y los registros de auditoría impiden repetir sorteos o alterar la lista de elegibles.
 
 La página de la rifa permanece accesible al cerrarse, sin aceptar más reservas, y muestra el resultado solo después de la confirmación. Los participantes y la página pública no reciben nombres ni correos de compradores. El número ganador también está registrado de forma inmutable en Neon.
 

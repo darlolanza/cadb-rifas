@@ -35,15 +35,16 @@ export async function getRaffle(slug: string): Promise<PublicRaffle | null> {
   return { raffle: raffle as Raffle, tickets: ticketData as Ticket[], bank: settings as Bank | null, draw: draw as PublicDraw | null };
 }
 export async function getAdminData() {
-  if (demoMode()) return { raffles: demoRaffles, reservations: demoReservations, tickets: demoRaffles.flatMap(r => demoTickets(r).map(t => ({ ...t, raffle_id: r.id }))), settings: null as Bank | null };
+  if (demoMode()) return { raffles: demoRaffles, reservations: demoReservations, tickets: demoRaffles.flatMap(r => demoTickets(r).map(t => ({ ...t, raffle_id: r.id }))), settings: null as Bank | null,draws:[] as Array<{raffle_id:string;status:"started"|"confirmed"}> };
   const db = adminDb();
-  const [raffles, reservations, tickets, { data: settings }] = await Promise.all([
+  const [raffles, reservations, tickets, { data: settings },draws] = await Promise.all([
     fetchAll("raffles", "*", q => q.order("created_at", { ascending: false })),
     fetchAll("reservations", "id,raffle_id,buyer_name,buyer_email,buyer_phone,numbers,amount_cents,status,receipt_path,payment_reference,created_at,confirmed_at", q => q.order("created_at", { ascending: false })),
     fetchAll("tickets", "raffle_id,number,status", q => q.order("id", { ascending: true })),
-    db.from("club_settings").select("holder,bank_name,cbu,alias,whatsapp,instructions").eq("id",1).maybeSingle()
+    db.from("club_settings").select("holder,bank_name,cbu,alias,whatsapp,instructions").eq("id",1).maybeSingle(),
+    fetchAll("raffle_live_draws","raffle_id,status")
   ]);
-  return { raffles: raffles as Raffle[], reservations: reservations as Reservation[], tickets: tickets as (Ticket & { raffle_id: string })[], settings: settings as Bank | null };
+  return { raffles: raffles as Raffle[], reservations: reservations as Reservation[], tickets: tickets as (Ticket & { raffle_id: string })[], settings: settings as Bank | null,draws:draws as Array<{raffle_id:string;status:"started"|"confirmed"}> };
 }
 export function aggregate(raffles: Raffle[], reservations: Reservation[], tickets: Array<Ticket & { raffle_id: string }>) {
   const confirmed = reservations.filter(r => r.status === "confirmed");
