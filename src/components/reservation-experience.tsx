@@ -1,14 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Clock3, Copy, FileText, Info, MessageCircle, Upload, XCircle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock3, Copy, Info, MessageCircle, XCircle, ShieldCheck } from "lucide-react";
+// Para restaurar el formulario de comprobantes: importar FileText y Upload de lucide-react.
 import { money, padded } from "@/lib/format";
 import { whatsappPaymentReceiptUrl } from "@/lib/whatsapp";
 type State = { id:string;numbers:number[];amount_cents:number;status:"pending"|"confirmed"|"rejected";receipt_uploaded:boolean;
 raffle:{title:string;slug:string}; bank:{holder:string;bank_name:string;cbu:string;alias:string;instructions:string;whatsapp?:string}|null };
 export function ReservationExperience({id,token}:{id:string;token:string}) {
   const [data,setData] = useState<State|null>(null); const [error,setError] = useState("");
-  const [busy,setBusy] = useState(false); const [uploaded,setUploaded] = useState(false);
+  // Estado reservado para restaurar la carga de comprobantes:
+  // const [busy,setBusy] = useState(false); const [uploaded,setUploaded] = useState(false);
   async function fetchState(){
     const res=await fetch("/api/reservas/estado",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,token})});
     const json=await res.json(); if(!res.ok) throw new Error(json.error || "No se encontró la reserva");
@@ -16,6 +18,7 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
   }
   useEffect(()=>{fetchState().catch(e=>setError(e.message)); const timer=setInterval(()=>fetchState().catch(()=>{}),25000);return()=>clearInterval(timer);},[id,token]);
   const copy=(value:string)=>navigator.clipboard.writeText(value);
+  /* Handler original de carga de comprobantes, conservado para restauración.
   async function upload(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setError("");setBusy(true);
     const file=(e.currentTarget.elements.namedItem("receipt") as HTMLInputElement).files?.[0];
     if(!file){setBusy(false);return;}
@@ -24,6 +27,7 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
       setUploaded(true);await fetchState();}
     catch(e){setError(e instanceof Error?e.message:"Error al subir comprobante");}finally{setBusy(false);}
   }
+  */
   const whatsappReceiptLink=data?.status==="pending" ? whatsappPaymentReceiptUrl({
     clubPhone:data.bank?.whatsapp || "",
     raffle:data.raffle.title,
