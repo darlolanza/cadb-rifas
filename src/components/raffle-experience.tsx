@@ -10,6 +10,7 @@ import { dateAR, demoMode, money, padded } from "@/lib/format";
 declare global { interface Window { turnstile?: { render: (element: HTMLElement, options: {sitekey:string, callback:(token:string)=>void,"expired-callback":()=>void}) => string } } }
 export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDemo:boolean}) {
   const {raffle,bank} = initial;
+  const isSale=raffle.mode==="sale";
   const isClosed=raffle.status!=="published";
   const [tickets, setTickets] = useState<TicketType[]>(initial.tickets);
   const [prizes,setPrizes] = useState<PublicPrize[]>(initial.prizes||[]);
@@ -64,40 +65,44 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
     <div className="public-surface">
       <div className="container breadcrumb"><Link href="/"><ArrowLeft size={15}/> Todos los bonos</Link><span>/</span><span>{raffle.title}</span></div>
       <div className="container public-title-row">
-        <div><div className="eyebrow gold-text">CLUB DE AMIGOS DEL BASKET <span className="eyebrow-dash"/> BONO CONTRIBUCIÓN</div><h1>{raffle.title}</h1><p>{raffle.summary}</p></div>
+        <div><div className="eyebrow gold-text">CLUB DE AMIGOS DEL BASKET <span className="eyebrow-dash"/> {isSale?"VENTA SOLIDARIA":"BONO CONTRIBUCIÓN"}</div><h1>{raffle.title}</h1><p>{raffle.summary}</p></div>
         <span className="small-outline-chip"><ShieldCheck size={15}/> Organiza el Club</span>
       </div>
       <div className="container raffle-layout">
         <div className="raffle-main">
           <div className="detail-hero">
             {raffle.image_url ? <img src={raffle.image_url} alt={raffle.prize}/> : <div className="detail-ball"><span className="detail-ball-label">JUGAMOS<br/>TODOS</span><div className="detail-ball-shape"/></div>}
-            <span className="overlay-label"><Trophy size={15}/> {raffle.prize}</span>
+            <span className="overlay-label">{isSale?<Ticket size={15}/>:<Trophy size={15}/>} {raffle.prize}</span>
           </div>
           <div className="detail-stats">
-            <div><small>VALOR POR NÚMERO</small><strong>{money(raffle.price_cents)}</strong></div>
-            <div><small>FECHA DEL SORTEO</small><strong>{dateAR(raffle.draw_at)}</strong></div>
-            <div><small>NÚMEROS TOTALES</small><strong>{raffle.ticket_count}</strong></div>
+            <div><small>{isSale?"PRECIO POR UNIDAD":"VALOR POR NÚMERO"}</small><strong>{money(raffle.price_cents)}</strong></div>
+            {!isSale&&<div><small>FECHA DEL SORTEO</small><strong>{dateAR(raffle.draw_at)}</strong></div>}
+            <div><small>{isSale?"UNIDADES DISPONIBLES INICIALES":"NÚMEROS TOTALES"}</small><strong>{raffle.ticket_count}</strong></div>
           </div>
-          <section className="story-section"><div className="section-kicker"><span/> UNA CAUSA PARA COMPARTIR</div><h2>Tu participación<br/><em>hace la diferencia.</em></h2><p>{raffle.description}</p></section>
+          <section className="story-section"><div className="section-kicker"><span/> {isSale?"PRODUCTOS QUE SUMAN":"UNA CAUSA PARA COMPARTIR"}</div><h2>{isSale?<>Tu compra<br/><em>ayuda al Club.</em></>:<>Tu participación<br/><em>hace la diferencia.</em></>}</h2><p>{raffle.description}</p></section>
           <section className="number-section" id="numeros">
-            <div className="section-kicker"><span/> SELECCIONÁ TUS NÚMEROS</div>
-            <div className="num-header"><div><h2>Elegí tu suerte.</h2><p>Los números en amarillo están disponibles para seleccionar.</p></div><button type="button" className="refresh-btn" onClick={refresh}><RefreshCcw size={16}/> Actualizar</button></div>
-            <div className="number-summary"><div><strong>{sold}</strong><small>Vendidos</small></div><div><strong>{reserved}</strong><small>Reservados</small></div><div><strong>{available}</strong><small>Disponibles</small></div></div>
+            <div className="section-kicker"><span/> {isSale?"SELECCIONÁ TUS UNIDADES":"SELECCIONÁ TUS NÚMEROS"}</div>
+            <div className="num-header"><div><h2>{isSale?"Elegí tus promociones.":"Elegí tu suerte."}</h2><p>{isSale?"Cada número identifica una unidad de la promoción. Seleccioná tantas como quieras.":"Los números en amarillo están disponibles para seleccionar."}</p></div><button type="button" className="refresh-btn" onClick={refresh}><RefreshCcw size={16}/> Actualizar</button></div>
+            <div className="number-summary"><div><strong>{sold}</strong><small>{isSale?"Unidades vendidas":"Vendidos"}</small></div><div><strong>{reserved}</strong><small>Reservados</small></div><div><strong>{available}</strong><small>Disponibles</small></div></div>
             <div className="progress big-progress"><i style={{width:`${(sold / Math.max(1,max))*100}%`}}/></div>
             <div className="number-toolbar"><div className="legend"><span><i className="legend-dot available"/> Disponible</span><span><i className="legend-dot picked"/> Seleccionado</span><span><i className="legend-dot busy-dot"/> Reservado</span><span><i className="legend-dot sold-dot"/> Vendido</span></div><div className="filter-pills"><button type="button" className={filter==="all"?"active":""} onClick={()=>setFilter("all")}>Todos</button><button type="button" className={filter==="available"?"active":""} onClick={()=>setFilter("available")}>Disponibles</button></div></div>
             <div className="number-grid">
               {tickets.filter(t=>filter==="all" || t.status==="available").map(t=><button key={t.number} type="button" aria-pressed={selected.includes(t.number)} disabled={t.status!=="available"||isClosed} title={t.status==="reserved" ? "Reservado" : t.status==="sold" ? "Vendido" : `Número ${t.number}`} className={`number-item ${t.status} ${selected.includes(t.number)?"selected":""}`} onClick={()=>toggle(t.number)}>{padded(t.number,max)}</button>)}
             </div>
-            <div className="grid-footnote"><Info size={14}/> Las reservas quedan pendientes hasta comprobar la transferencia bancaria.</div>
+            <div className="grid-footnote"><Info size={14}/> {isSale?"Cada número identifica una compra. La entrega se habilita cuando el Club confirma el pago.":"Las reservas quedan pendientes hasta comprobar la transferencia bancaria."}</div>
           </section>
-          <section className="legal-section"><h3>Información del sorteo</h3><p><strong>Autorización:</strong> {raffle.permit_ref || "Pendiente"}</p><p><strong>Premio:</strong> {raffle.prize}</p><p><strong>Condiciones:</strong> {raffle.terms || "Consultar las bases con el organizador."}</p></section>
+          <section className="legal-section"><h3>{isSale?"Información del producto y retiro":"Información del sorteo"}</h3>
+            {!isSale&&<p><strong>Autorización:</strong> {raffle.permit_ref || "Pendiente"}</p>}
+            <p><strong>{isSale?"Producto":"Premio"}:</strong> {raffle.prize}</p>
+            {isSale&&<p className="pickup-information"><strong>¿Dónde y cuándo retirar?</strong><span>{raffle.pickup_details}</span></p>}
+            <p><strong>Condiciones:</strong> {raffle.terms || "Consultá las condiciones con el organizador."}</p></section>
         </div>
         <aside className="buy-aside" id="reservar">
-          {isClosed && <PublicDrawSection raffle={raffle} prizes={prizes}/>}
+          {isClosed && !isSale && <PublicDrawSection raffle={raffle} prizes={prizes}/>}
           {!isClosed && <>
-          <div className="buy-card"><div className="buy-card-top"><div className="eyebrow gold-text">RESERVA ONLINE</div><h2>Tu selección.</h2><p>Reservá tus números y transferí al CBU del Club.</p></div>
-            <div className="selection-display">{selected.length ? <div className="selected-list">{selected.map(n=><button key={n} onClick={()=>toggle(n)} type="button">{padded(n,max)} <X size={13}/></button>)}</div> : <div className="no-selection"><Ticket size={30}/><span>Todavía no elegiste números</span><a href="#numeros">Ver números disponibles <ArrowRight size={14}/></a></div>}</div>
-            <div className="order-total"><span>{selected.length} {selected.length===1?"número":"números"}</span><strong>{money(selected.length * raffle.price_cents)}</strong></div>
+          <div className="buy-card"><div className="buy-card-top"><div className="eyebrow gold-text">{isSale?"PEDIDO ONLINE":"RESERVA ONLINE"}</div><h2>Tu selección.</h2><p>{isSale?"Seleccioná tus promociones, reservá las unidades y transferí al CBU del Club.":"Reservá tus números y transferí al CBU del Club."}</p></div>
+            <div className="selection-display">{selected.length ? <div className="selected-list">{selected.map(n=><button key={n} onClick={()=>toggle(n)} type="button">{padded(n,max)} <X size={13}/></button>)}</div> : <div className="no-selection"><Ticket size={30}/><span>{isSale?"Todavía no elegiste productos":"Todavía no elegiste números"}</span><a href="#numeros">{isSale?"Ver promociones disponibles":"Ver números disponibles"} <ArrowRight size={14}/></a></div>}</div>
+            <div className="order-total"><span>{selected.length} {isSale?(selected.length===1?"unidad":"unidades"):(selected.length===1?"número":"números")}</span><strong>{money(selected.length * raffle.price_cents)}</strong></div>
             <form onSubmit={reserve} className="buy-form"><div className="form-head">TUS DATOS</div>
               <label>Nombre y apellido<input required autoComplete="name" minLength={3} maxLength={120} placeholder="Tu nombre completo" value={name} onChange={e=>setName(e.target.value)}/></label>
               <label>Correo electrónico<input required autoComplete="email" type="email" placeholder="nombre@correo.com" value={email} onChange={e=>setEmail(e.target.value)}/></label>
@@ -107,10 +112,10 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
                 if (captchaRoot.current && window.turnstile) window.turnstile.render(captchaRoot.current,{sitekey:captchaSite,callback:setCaptcha,"expired-callback":()=>setCaptcha("")});
               }}/><div ref={captchaRoot} className="captcha-root"/></>}
               {error && <p className="form-error" role="alert">{error}</p>}
-              <button type="submit" className="primary-button wide" disabled={busy || selected.length===0 || isDemo || isClosed}>{busy?"Reservando...":isClosed?"Reservas cerradas":isDemo?"Reserva desactivada · Demo":"Reservar números"}<ArrowRight size={17}/></button>
+              <button type="submit" className="primary-button wide" disabled={busy || selected.length===0 || isDemo || isClosed}>{busy?"Reservando...":isClosed?"Reservas cerradas":isDemo?"Reserva desactivada · Demo":isSale?"Reservar productos":"Reservar números"}<ArrowRight size={17}/></button>
             </form><div className="card-foot"><LockKeyhole size={15}/> No se cobra aquí. Pagás por transferencia luego de reservar.</div>
           </div>
-          <PublicDrawSection raffle={raffle} prizes={prizes}/>
+          {!isSale&&<PublicDrawSection raffle={raffle} prizes={prizes}/>}
           <div className="info-mini"><Clock3 size={18}/><p><strong>Tenés 24 horas para completar tu reserva.</strong><br/>La transferencia debe acreditarse y tenés que enviar el comprobante junto con los números seleccionados al WhatsApp del Club dentro de ese plazo. Si no se cumplen ambas condiciones, la administración cancelará la reserva y liberará los números.</p></div>
           </>}
         </aside>
