@@ -6,6 +6,7 @@ export type Raffle = {
   id: string; slug: string; title: string; summary: string; description: string;
   prize: string; image_url: string | null; price_cents: number;
   ticket_count: number; draw_at: string | null; status: RaffleStatus;
+  mode?: "draw" | "sale"; pickup_details?:string;
   permit_ref: string | null; digital_draw_approval_ref?: string | null; prizes_locked?:boolean; terms: string; created_at: string;
 };
 export type RaffleDraw = {
