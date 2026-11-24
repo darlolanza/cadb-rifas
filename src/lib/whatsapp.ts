@@ -21,6 +21,14 @@ export function whatsappPhone(raw: string): string | null {
   }
   if (!source.startsWith("+") && !source.startsWith("00")) {
     if (digits.startsWith("0")) digits=digits.slice(1);
+    if (digits.length===12) {
+      for (const areaLength of [2,3,4]) {
+        if (digits.slice(areaLength,areaLength+2)==="15") {
+          digits=digits.slice(0,areaLength)+digits.slice(areaLength+2);
+          break;
+        }
+      }
+    }
     if (digits.length===10 && /^[1-9]\d{9}$/.test(digits)) return "549"+digits;
     // Los números sin indicativo de país no se interpretan como internacionales.
     return null;
