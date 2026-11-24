@@ -8,5 +8,5 @@ export const dynamic="force-dynamic";
 export default async function RafflesPage(){
   if(!demoMode() && !(await currentAdmin()))redirect("/admin/login");
   const data=await getAdminData();
-  return <AdminShell isDemo={demoMode()} title="Mis rifas" description="Creá, publicá y controlá todas las campañas del Club."><RafflesManager {...data} isDemo={demoMode()}/></AdminShell>;
+  return <AdminShell isDemo={demoMode()} title="Mis bonos" description="Creá, publicá y controlá todas las campañas del Club."><RafflesManager {...data} isDemo={demoMode()}/></AdminShell>;
 }
