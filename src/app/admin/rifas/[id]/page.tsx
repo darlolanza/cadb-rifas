@@ -15,9 +15,9 @@ export default async function EditRaffle({params}:{params:Promise<{id:string}>})
   if(!raffle)notFound();
   const prizes=demoMode()?[]:(await adminDb().from("raffle_prizes").select("ordinal,title,description").eq("raffle_id",id)
     .order("ordinal",{ascending:true})).data as Array<Pick<RafflePrize,"ordinal"|"title"|"description">>;
-  return <AdminShell isDemo={demoMode()} title="Editar bono" description="Modificá el bono y ordená todos sus premios antes de publicarla.">
+  return <AdminShell isDemo={demoMode()} title="Editar bono" description={raffle.mode==="sale"?"Editá el producto, su disponibilidad y las instrucciones de retiro.":"Modificá el bono y ordená sus premios antes de publicarlo."}>
     <RaffleForm raffle={raffle} isDemo={demoMode()}/>
-    <PrizeEditor raffle={raffle} initial={prizes||[]} isDemo={demoMode()}/>
+    {raffle.mode!=="sale"&&<PrizeEditor raffle={raffle} initial={prizes||[]} isDemo={demoMode()}/>}
     <DeleteRaffle raffleId={raffle.id} raffleTitle={raffle.title} isDemo={demoMode()}/>
   </AdminShell>;
 }
