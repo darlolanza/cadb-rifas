@@ -20,7 +20,7 @@ export default async function SorteosPage(){
   ]);
  return <AdminShell title="Sorteos y resultados" description="Un único sorteo por bono, con varios premios consecutivos y ganadores diferentes." isDemo={isDemo}>
   <div className="admin-raffle-grid">
-   {raffles.map(raffle=>{
+   {raffles.filter(raffle=>raffle.mode!=="sale").map(raffle=>{
     const draw=draws.find(x=>x.raffle_id===raffle.id);
     const items=prizes.filter(x=>x.raffle_id===raffle.id);
     const prizeCount=items.length||1;
