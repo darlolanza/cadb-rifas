@@ -13,6 +13,9 @@ export async function PUT(request:Request,context:{params:Promise<{id:string}>})
   if(!z.string().uuid().safeParse(id).success)return fail("Rifa inválida",400);
   const parsed=schema.safeParse(await request.json().catch(()=>null));
   if(!parsed.success)return fail("Acción inválida",400);
+  const {data:campaign,error:campaignError}=await adminDb().from("raffles").select("mode").eq("id",id).maybeSingle();
+  if(campaignError||!campaign)return fail("Campaña inexistente",404);
+  if(campaign.mode==="sale")return fail("Las ventas de productos no se sortean",409);
   const operation={
     start:"start_multi_draw",
     reveal:"reveal_multi_prize",
