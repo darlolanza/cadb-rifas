@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, CheckCircle2, Clock3, Download, Eye, FileText, MessageCircle, Search, X, XCircle } from "lucide-react";
+import { CheckCircle2, Clock3, Download, Eye, FileText, MessageCircle, Search, X, XCircle } from "lucide-react";
 import type { Raffle, Reservation } from "@/lib/types";
 import { money, padded } from "@/lib/format";
 import { whatsappConfirmationUrl } from "@/lib/whatsapp";
@@ -16,8 +16,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
   const [checked,setChecked]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
-  const [notification,setNotification]=useState<{sent:boolean;message:string}|null>(null);
-  const [resendBusy,setResendBusy]=useState(false);
+  const [notification,setNotification]=useState<string|null>(null);
   const matches=useMemo(()=>reservations.filter(r => (status==="all" || r.status===status) && (raffleId==="all" || r.raffle_id===raffleId) && (r.buyer_name.toLowerCase().includes(query.toLowerCase()) || r.buyer_email.toLowerCase().includes(query.toLowerCase()) || r.numbers.join(" ").includes(query))),[query,status,raffleId,reservations]);
   const statusLabel=(s:string)=>s==="pending"?"Pendiente":s==="confirmed"?"Confirmado":"Rechazado";
   const choose=(r:Reservation)=>{setView(r);setBankRef("");setChecked(false);setError("");};
@@ -29,34 +28,15 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
       const response=await fetch(`/api/admin/reservas/${view.id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,payment_reference:bankRef,verified:checked})});
       const result=await response.json();if(!response.ok)throw new Error(result.error || "Error de revisión");
       if(action==="confirm"){
-        const sent=result.email_sent===true;
-        setNotification({sent,message:sent
-          ?"Pago confirmado. Correo de confirmación enviado al comprador."
-          :"Pago confirmado y números vendidos. El correo no se envió: "+(result.email_note||"servicio de correo no disponible")+". Podés reintentar desde la reserva confirmada."
-        });
+        setNotification("Pago confirmado y números vendidos. Podés enviar la confirmación por WhatsApp desde esta reserva.");
         // Mantener abierto el detalle para ofrecer WhatsApp inmediatamente después de confirmar.
         setView(prev=>prev?{...prev,status:"confirmed",payment_reference:bankRef}:prev);
       }else{
-        setNotification({sent:true,message:"Reserva rechazada y números liberados."});
+        setNotification("Reserva rechazada y números liberados.");
         setView(null);
       }
       router.refresh();
     }catch(e){setError(e instanceof Error?e.message:"Error");}finally{setBusy(false);}
-  }
-  async function resendConfirmation(){
-    if(!view||view.status!=="confirmed"||resendBusy)return;
-    setResendBusy(true);setError("");
-    try{
-      const response=await fetch(`/api/admin/reservas/${view.id}/reenviar`,{method:"POST"});
-      const result=await response.json();
-      if(!response.ok)throw new Error(result.error||"No se pudo enviar el correo");
-      setNotification({sent:true,message:"Correo de confirmación reenviado al comprador."});
-      setView(null);
-    }catch(e){
-      const reason=e instanceof Error?e.message:"No se pudo reenviar el correo";
-      setNotification({sent:false,message:"No se pudo enviar el correo: "+reason});
-      setError(reason);
-    }finally{setResendBusy(false);}
   }
   const whatsappLink=view?.status==="confirmed" ? whatsappConfirmationUrl({
     phone:view.buyer_phone,
@@ -71,8 +51,8 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
     if(response.ok)window.open(data.url,"_blank","noopener,noreferrer");else setError(data.error||"No se pudo abrir");
   }
   return <>
-    {notification&&<div role="status" className={`email-delivery-alert ${notification.sent?"success":"warning"}`}>
-      <div><strong>{notification.sent?"Notificación de pago":"Pago confirmado · Correo pendiente"}</strong><p>{notification.message}</p></div>
+    {notification&&<div role="status" className="alert success" style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,marginBottom:18}}>
+      <span>{notification}</span>
       <button type="button" aria-label="Cerrar notificación" onClick={()=>setNotification(null)}><X size={17}/></button>
     </div>}
     <div className="table-toolbar"><div className="searchbox"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar comprador, mail o número..." aria-label="Buscar reservas"/></div>
@@ -109,11 +89,7 @@ export function SalesManager({reservations,raffles,isDemo}:{reservations:Reserva
           No hay un número de WhatsApp válido con código de país. Revisá el teléfono del comprador antes de enviarle la confirmación.
         </p>}
       </div>}
-      {view.status==="confirmed"&&!isDemo&&<>
-        <p className="resend-email-hint">El envío automático se intenta al confirmar el pago. Si no llegó, podés reenviar el comprobante de participación sin volver a confirmar la transferencia.</p>
-        {error&&<p role="alert" className="form-error">{error}</p>}
-        <button type="button" disabled={resendBusy} className="outline-button wide" onClick={()=>void resendConfirmation()}>{resendBusy?"Enviando...":"Reenviar correo de confirmación"}</button>
-      </>}
+      {view.status==="confirmed"&&error&&<p role="alert" className="form-error">{error}</p>}
       {isDemo&&<p className="hint">Vista demostrativa: acciones de pago desactivadas.</p>}
     </div></div>}
   </>;
