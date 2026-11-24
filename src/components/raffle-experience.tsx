@@ -111,7 +111,7 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
             </form><div className="card-foot"><LockKeyhole size={15}/> No se cobra aquí. Pagás por transferencia luego de reservar.</div>
           </div>
           <PublicDrawSection raffle={raffle} prizes={prizes}/>
-          <div className="info-mini"><Clock3 size={18}/><p><strong>Reservas sin vencimiento automático.</strong><br/>Los números quedan apartados hasta que el administrador confirma o rechaza el pago.</p></div>
+          <div className="info-mini"><Clock3 size={18}/><p><strong>Tenés 24 horas para completar tu reserva.</strong><br/>La transferencia debe acreditarse y tenés que enviar el comprobante junto con los números seleccionados al WhatsApp del Club dentro de ese plazo. Si no se cumplen ambas condiciones, la administración cancelará la reserva y liberará los números.</p></div>
           </>}
         </aside>
       </div>
