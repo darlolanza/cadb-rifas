@@ -47,19 +47,19 @@ function LandingAnalytics(){
     setChoice(value);
   }
   if(!eligible || path!=="/" || choice===null)return null;
-  return <section aria-label="Preferencias de analítica" className="container" style={{paddingBlock:16}}>
+  return <section aria-label="Preferencias de analítica" style={{background:"#f7f6f2",borderBottom:"1px solid #e7e7e4"}}><div className="container" style={{paddingBlock:12}}>
     {choice==="unset"?<div style={{display:"flex",gap:12,flexWrap:"wrap",alignItems:"center",fontSize:13}}>
       <p style={{flex:"1 1 260px",margin:0}}>Si sos mayor de 18 años, podés permitir el uso de Microsoft Clarity para analizar cómo se utiliza esta página y mejorarla. Es opcional. <a href="https://privacy.microsoft.com/es-es/privacystatement" target="_blank" rel="noopener noreferrer" style={{textDecoration:"underline"}}>Privacidad de Microsoft</a>.</p>
       <button className="outline-button" onClick={()=>choose("no")}>No aceptar</button>
       <button className="primary-button" onClick={()=>choose("yes")}>Aceptar analítica</button>
     </div>:<button className="outline-button" onClick={()=>choose("unset")}>Preferencias de analítica</button>}
-  </section>;
+  </div></section>;
 }
 
 export function SiteChrome({children}:{children:React.ReactNode}){
   const path=usePathname(); const admin=path.startsWith("/admin");
   if(admin)return <>{children}</>;
-  return <><header className="main-header"><div className="container header-wrap"><Brand/><nav className="main-nav"><a href="/#rifas">Bonos activos</a><a href="/#club">El Club</a><Link href="/admin" className="header-admin">Administrar <span>↗</span></Link></nav></div></header>{children}<LandingAnalytics/>
+  return <><header className="main-header"><div className="container header-wrap"><Brand/><nav className="main-nav"><a href="/#rifas">Bonos activos</a><a href="/#club">El Club</a><Link href="/admin" className="header-admin">Administrar <span>↗</span></Link></nav></div></header><LandingAnalytics/>{children}
     <footer className="site-footer"><div className="container footer-grid"><div><Brand inverse/><p>Jugamos en equipo. Crecemos juntos.<br/>Ushuaia, Tierra del Fuego.</p></div><div><span>ACCESOS</span><a href="/#rifas">Bonos</a><Link href="/admin">Panel privado</Link></div><div><span>INFORMACIÓN</span><p>La organización y las condiciones de cada sorteo son responsabilidad del Club y se informan en la página de cada bono.</p></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Club de Amigos del Basket</span><span>Hecho para sumar. <a href="https://dariolanza.ar" target="_blank" rel="noopener noreferrer" style={{fontWeight:800,marginLeft:8,color:"inherit",textDecoration:"underline",textUnderlineOffset:3}}>DGDL</a></span></div></footer>
   </>;
 }
