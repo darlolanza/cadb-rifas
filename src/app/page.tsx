@@ -55,7 +55,7 @@ export default async function HomePage() {
         winner_number:number|null;confirmed_at:string|null;
       }) => {
         const raffle = byId.get(prize.raffle_id);
-        if (!raffle || prize.winner_number===null || !prize.confirmed_at) return [];
+        if (!raffle || raffle.is_test || prize.winner_number===null || !prize.confirmed_at) return [];
         return [{
           id:prize.id,raffleSlug:raffle.slug,raffleTitle:raffle.title,
           drawDate:raffle.draw_at,confirmedAt:prize.confirmed_at,
