@@ -86,7 +86,7 @@ function HowToUse(){
 export function SiteChrome({children}:{children:React.ReactNode}){
   const path=usePathname(); const admin=path.startsWith("/admin");
   if(admin)return <>{children}</>;
-  return <><header className="main-header"><div className="container header-wrap"><div className="cadb-header-brand"><Brand/><HowToUse/></div><nav className="main-nav"><a href="/#rifas">Bonos activos</a><a href="/#club">El Club</a><Link href="/admin" className="header-admin">Administrar <span>↗</span></Link></nav></div></header><LandingAnalytics/>{children}<style>{`
+  return <><header className="main-header"><div className="container header-wrap"><div className="cadb-header-brand"><Brand/><HowToUse/></div><nav className="main-nav"><a href="/#rifas">Bonos activos</a><a href="/#club">El Club</a><Link href="/admin" className="header-admin">Administrar <span>↗</span></Link></nav></div></header>{children}<LandingAnalytics/><style>{`
 .cadb-header-brand{display:flex;align-items:center;gap:22px;min-width:0}
 .cadb-help-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 14px;border:1px solid var(--gold);border-radius:5px;background:var(--gold);color:var(--black);font-size:13px;font-weight:800;white-space:nowrap}
 .cadb-help-trigger:hover{background:var(--gold-bright)}
