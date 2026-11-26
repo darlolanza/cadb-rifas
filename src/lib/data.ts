@@ -20,7 +20,7 @@ export async function getPublished() : Promise<Raffle[]> {
   if (demoMode()) return demoRaffles;
   const { data, error } = await adminDb().from("raffles").select("*").order("created_at", { ascending: false });
   if (error) throw error;
-  return (data as Raffle[]).filter(r => r.status!=="draft"&&!r.is_test);
+  return (data as Raffle[]).filter(r => r.status!=="draft"&&(!r.is_test||r.status==="published"));
 }
 export async function getRaffle(slug: string): Promise<PublicRaffle | null> {
   if (demoMode()) return demoPublic(slug);
