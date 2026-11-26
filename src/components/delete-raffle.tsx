@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2, AlertTriangle } from "lucide-react";
 
-export function DeleteRaffle({raffleId, raffleTitle, isDemo}:{raffleId:string;raffleTitle:string;isDemo:boolean}) {
+export function DeleteRaffle({raffleId, raffleTitle, isDemo,isTest=false}:{raffleId:string;raffleTitle:string;isDemo:boolean;isTest?:boolean}) {
   const router=useRouter();
   const [open,setOpen]=useState(false);
   const [confirmation,setConfirmation]=useState("");
@@ -35,7 +35,7 @@ export function DeleteRaffle({raffleId, raffleTitle, isDemo}:{raffleId:string;ra
     <div className="panel-title"><div><span className="eyebrow muted">ZONA DE PELIGRO</span><h2>Eliminar bono</h2></div><Trash2 size={20} color="#b42318"/></div>
     <p style={{margin:"12px 0 18px",color:"#706c67",lineHeight:1.6}}>
       Elimina definitivamente este bono, sus números, compradores, reservas, pagos registrados, premios y datos de sorteo que todavía no se hayan ejecutado. También intenta borrar sus comprobantes y portada almacenados.
-      No afecta otros bonos. Si el sorteo ya se inició o tiene un resultado verificado, no se permite borrar sus registros.
+      {isTest?"Esta campaña de prueba se puede eliminar incluso después del sorteo.":"No afecta otros bonos. Si el sorteo ya se inició o tiene un resultado verificado, no se permite borrar sus registros."}
     </p>
     {!open?<button type="button" className="outline-button" disabled={isDemo} onClick={()=>{setOpen(true);setError("");setConfirmation("");}} style={{borderColor:"#cf655b",color:"#ae2d23"}}>
       <Trash2 size={16}/> Eliminar este bono
