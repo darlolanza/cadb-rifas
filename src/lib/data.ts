@@ -20,7 +20,7 @@ export async function getPublished() : Promise<Raffle[]> {
   if (demoMode()) return demoRaffles;
   const { data, error } = await adminDb().from("raffles").select("*").order("created_at", { ascending: false });
   if (error) throw error;
-  return (data as Raffle[]).filter(r => r.status!=="draft");
+  return (data as Raffle[]).filter(r => r.status!=="draft"&&!r.is_test);
 }
 export async function getRaffle(slug: string): Promise<PublicRaffle | null> {
   if (demoMode()) return demoPublic(slug);
@@ -55,6 +55,10 @@ export async function getAdminData() {
   return { raffles: raffles as Raffle[], reservations: reservations as Reservation[], tickets: tickets as (Ticket & { raffle_id: string })[], settings: settings as Bank | null,draws:draws as Array<{raffle_id:string;status:"started"|"confirmed"}> };
 }
 export function aggregate(raffles: Raffle[], reservations: Reservation[], tickets: Array<Ticket & { raffle_id: string }>) {
+  const realIds=new Set(raffles.filter(r=>!r.is_test).map(r=>r.id));
+  raffles=raffles.filter(r=>realIds.has(r.id));
+  reservations=reservations.filter(r=>realIds.has(r.raffle_id));
+  tickets=tickets.filter(t=>realIds.has(t.raffle_id));
   const confirmed = reservations.filter(r => r.status === "confirmed");
   const pending = reservations.filter(r => r.status === "pending");
   const revenue = confirmed.reduce((s, r) => s + Number(r.amount_cents), 0);
