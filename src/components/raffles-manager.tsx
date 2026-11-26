@@ -17,7 +17,7 @@ export function RafflesManager({raffles,tickets,draws=[],isDemo}:{raffles:Raffle
     const sold=tickets.filter(t=>t.raffle_id===r.id&&t.status==="sold").length;
     const reserved=tickets.filter(t=>t.raffle_id===r.id&&t.status==="reserved").length;
     return <article className="panel managed-raffle" key={r.id}><div className="managed-raffle-top"><div className="raffle-tile-icon"><Ticket size={26}/></div><span className={`status-badge ${r.status}`}>{r.status==="draft"?"Borrador":r.status==="published"?"Publicada":"Cerrada"}</span></div>
-      <h2>{r.title}</h2><p>{r.summary}</p>
+      <h2>{r.title}</h2>{r.is_test&&<p><strong>⚠ CAMPAÑA DE PRUEBA</strong></p>}<p>{r.summary}</p>
       <div className="managed-raffle-numbers"><div><strong>{sold}</strong><span>Vendidos</span></div><div><strong>{reserved}</strong><span>Reservados</span></div><div><strong>{r.ticket_count-sold-reserved}</strong><span>Disponibles</span></div></div>
       <div className="progress"><i style={{width:`${sold/r.ticket_count*100}%`}}/></div>
       <div className="managed-row"><span>{r.mode==="sale"?"Precio por unidad":"Precio por número"}</span><strong>{money(r.price_cents)}</strong></div><div className="managed-row"><span>{r.mode==="sale"?"Stock":"Emisión"}</span><strong>{r.ticket_count} {r.mode==="sale"?"unidades":"números"}</strong></div>
