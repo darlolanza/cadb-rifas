@@ -14,6 +14,7 @@ export const raffleSchema = z.object({
   summary: z.string().trim().min(10).max(250),
   description: z.string().trim().min(15).max(6000),
   prize: z.string().trim().min(3).max(300),
+  is_test: z.boolean().default(false),
   mode: z.enum(["draw","sale"]).default("draw"),
   pickup_details: z.string().trim().max(3000).default(""),
   price_pesos: z.coerce.number().int().min(1).max(100000000),
