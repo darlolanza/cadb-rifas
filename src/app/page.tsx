@@ -68,10 +68,10 @@ export default async function HomePage() {
   const active = raffles.filter(r=>r.status==="published");
   const closed = raffles.filter(r=>r.status==="closed");
   return <main className="campaign-home"><section className="home-hero compact-hero"><div className="container hero-inner"><div className="home-hero-text">
-    <div className="hero-eyebrow"><span className="round-pulse"/> CAMPAÑAS SOLIDARIAS DEL CLUB</div>
+    <div className="hero-eyebrow"><span className="round-pulse"/> COLABORÁ CON EL CLUB</div>
     <h1>La pasión nos une. <em>Tu ayuda nos impulsa.</em></h1>
     <p>Participá de nuestros bonos y ventas solidarias. Ayudanos a seguir creciendo.</p>
-    <div className="hero-actions"><Link href="/#rifas" className="primary-button">Ver campañas activas <ArrowUpRight size={18}/></Link><span><ShieldCheck size={16}/> Aporte directo al Club</span></div>
+    <div className="hero-actions"><Link href="/#rifas" className="primary-button">Ver bonos y ventas <ArrowUpRight size={18}/></Link><span><ShieldCheck size={16}/> Aporte directo al Club</span></div>
     <div className="hero-bottom-line"><span>54°48′ S / 68°18′ O</span><span>USHUAIA · ARGENTINA</span></div>
   </div><div className="hero-visual">
     <div className="hero-visual-art" aria-hidden="true">
@@ -81,8 +81,8 @@ export default async function HomePage() {
       <span className="visual-side-label">CLUB AMIGOS DEL BASKET / 001</span>
     </div>
   </div></div></section>
-  <section className="home-raffles container" id="rifas"><div className="section-top"><div><div className="section-kicker"><span/> SUMATE AL CLUB</div><h2>Campañas <em>activas.</em></h2><p>Elegí cómo querés colaborar.</p></div><div className="section-count">{String(active.length).padStart(2,"0")} <span>VIGENTES</span></div></div>
-    {active.length ? <div className="raffle-cards">{active.map(r=><RaffleCard key={r.id} raffle={r} sold={solds[r.id] || 0}/>)}</div> : <div className="empty-public"><Ticket size={38}/><h3>Pronto habrá nuevas campañas.</h3><p>Estamos preparando la próxima campaña solidaria del Club.</p></div>}
+  <section className="home-raffles container" id="rifas"><div className="section-top"><div><div className="section-kicker"><span/> ABIERTO A TODA LA COMUNIDAD</div><h2>Bonos y ventas <em>solidarias.</em></h2><p>Participá de nuestros sorteos o comprá nuestros productos. No necesitás ser socio del Club.</p></div><div className="section-count">{String(active.length).padStart(2,"0")} <span>VIGENTES</span></div></div>
+    {active.length ? <div className="raffle-cards">{active.map(r=><RaffleCard key={r.id} raffle={r} sold={solds[r.id] || 0}/>)}</div> : <div className="empty-public"><Ticket size={38}/><h3>Pronto habrá nuevos bonos y ventas.</h3><p>Estamos preparando nuevas propuestas para colaborar con el Club.</p></div>}
   </section>
   <section className="home-results container">
     <section className="hero-results-panel" aria-labelledby="hero-results-title">
@@ -117,9 +117,9 @@ export default async function HomePage() {
       </div>
     </section>
   </section>
-  {closed.length>0 && <section className="home-archive container"><div className="section-top"><div><div className="section-kicker"><span/> HISTORIAL DEL CLUB</div><h2>Campañas <em>finalizadas.</em></h2><p>Consultá los bonos y ventas anteriores.</p></div></div><div className="raffle-cards">{closed.map(r=><RaffleCard key={r.id} raffle={r} sold={solds[r.id] || 0}/>)}</div></section>}
+  {closed.length>0 && <section className="home-archive container"><div className="section-top"><div><div className="section-kicker"><span/> HISTORIAL DEL CLUB</div><h2>Bonos y ventas <em>anteriores.</em></h2><p>Consultá las iniciativas que ya finalizaron.</p></div></div><div className="raffle-cards">{closed.map(r=><RaffleCard key={r.id} raffle={r} sold={solds[r.id] || 0}/>)}</div></section>}
   <section className="how-section" id="club"><div className="container how-grid"><div><div className="section-kicker"><span/> ASÍ DE SIMPLE</div><h2>Tres pasos.<br/><em>Mucho por lograr.</em></h2><p>Participar es fácil y transparente: elegís, transferís a la cuenta del Club y esperás la confirmación.</p></div><div className="steps-list"><div><span>01</span><div><strong>Elegí tus números</strong><p>Consultá cuáles están disponibles y reservá los que quieras.</p></div><Ticket size={22}/></div><div><span>02</span><div><strong>Transferí al CBU del Club</strong><p>La app te muestra los datos de la cuenta y el monto exacto.</p></div><Heart size={22}/></div><div><span>03</span><div><strong>Confirmamos tu participación</strong><p>Verificamos el ingreso en el banco y tus números quedan vendidos.</p></div><ShieldCheck size={22}/></div></div></div></section>
-  <section className="closing-section"><div className="container closing-grid"><BallMark size={90}/><div><div className="eyebrow">EL CLUB LO HACEMOS ENTRE TODOS</div><h2>Cada número suma.<br/><em>Cada persona importa.</em></h2></div><Link href="/#rifas" className="circle-link" aria-label="Ver bonos"><ArrowUpRight size={28}/></Link></div></section>
+  <section className="closing-section"><div className="container closing-grid"><BallMark size={90}/><div><div className="eyebrow">EL CLUB LO HACEMOS ENTRE TODOS</div><h2>Cada número suma.<br/><em>Cada persona importa.</em></h2></div><Link href="/#rifas" className="circle-link" aria-label="Ver bonos y ventas"><ArrowUpRight size={28}/></Link></div></section>
   <style>{`
 .campaign-home .compact-hero .hero-inner{min-height:0;grid-template-columns:62% 38%}
 .campaign-home .compact-hero .home-hero-text{padding:30px 28px 27px 0;justify-content:center}
