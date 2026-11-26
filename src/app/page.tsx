@@ -37,15 +37,15 @@ export default async function HomePage() {
   else {
     // Neon usa un adaptador de consultas propio; no soporta joins ni los modificadores de PostgREST.
     // Leemos únicamente los tres últimos premios ya confirmados, nunca los resultados ocultos.
-    const [{data: soldRows}, {data: prizeRows, error: prizesError}] = await Promise.all([
-      adminDb().from("tickets").select("raffle_id").eq("status","sold"),
+    const [soldGroups, {data: prizeRows, error: prizesError}] = await Promise.all([
+      Promise.all(raffles.filter(r=>!r.archived_at).map(r=>adminDb().from("tickets").select("raffle_id").eq("raffle_id",r.id).eq("status","sold"))),
       adminDb().from("raffle_prizes")
         .select("id,raffle_id,ordinal,title,winner_number,confirmed_at")
         .eq("status","confirmed")
         .order("confirmed_at",{ascending:false})
         .range(0,2)
     ]);
-    (soldRows || []).forEach((t:{raffle_id:string})=>solds[t.raffle_id]=(solds[t.raffle_id] || 0) + 1);
+    soldGroups.flatMap(group=>group.data||[]).forEach((t:{raffle_id:string})=>solds[t.raffle_id]=(solds[t.raffle_id] || 0) + 1);
     if (prizesError) {
       console.error("No se pudieron cargar los resultados recientes:", prizesError.message);
     } else {
@@ -117,7 +117,7 @@ export default async function HomePage() {
       </div>
     </section>
   </section>
-  {closed.length>0 && <section className="home-archive container"><div className="section-top"><div><div className="section-kicker"><span/> HISTORIAL DEL CLUB</div><h2>Bonos y ventas <em>anteriores.</em></h2><p>Consultá las iniciativas que ya finalizaron.</p></div></div><div className="raffle-cards">{closed.map(r=><RaffleCard key={r.id} raffle={r} sold={solds[r.id] || 0}/>)}</div></section>}
+  {closed.length>0 && <section className="home-archive container"><div className="section-top"><div><div className="section-kicker"><span/> HISTORIAL DEL CLUB</div><h2>Bonos y ventas <em>anteriores.</em></h2><p>Consultá las iniciativas que ya finalizaron.</p></div></div><div className="raffle-cards">{closed.map(r=>r.archived_at?<Link key={r.id} href={`/r/${r.slug}#sorteo`} className="hero-result-card" style={{padding:18,background:"#f7f6f2"}}><div className="hero-result-info"><span className="eyebrow gold-text"><Trophy size={14}/> SORTEO ARCHIVADO</span><strong className="hero-result-title">{r.title}</strong><small className="hero-result-raffle">{resultDate(r.draw_at)} · Ver resultados</small></div><ArrowUpRight size={18}/></Link>:<RaffleCard key={r.id} raffle={r} sold={solds[r.id] || 0}/>)}</div></section>}
   <section className="how-section" id="club"><div className="container how-grid"><div><div className="section-kicker"><span/> ASÍ DE SIMPLE</div><h2>Tres pasos.<br/><em>Mucho por lograr.</em></h2><p>Participar es fácil y transparente: elegís, transferís a la cuenta del Club y esperás la confirmación.</p></div><div className="steps-list"><div><span>01</span><div><strong>Elegí tus números</strong><p>Consultá cuáles están disponibles y reservá los que quieras.</p></div><Ticket size={22}/></div><div><span>02</span><div><strong>Transferí al CBU del Club</strong><p>La app te muestra los datos de la cuenta y el monto exacto.</p></div><Heart size={22}/></div><div><span>03</span><div><strong>Confirmamos tu participación</strong><p>Verificamos el ingreso en el banco y tus números quedan vendidos.</p></div><ShieldCheck size={22}/></div></div></div></section>
   <section className="closing-section"><div className="container closing-grid"><BallMark size={90}/><div><div className="eyebrow">EL CLUB LO HACEMOS ENTRE TODOS</div><h2>Cada número suma.<br/><em>Cada persona importa.</em></h2></div><Link href="/#rifas" className="circle-link" aria-label="Ver bonos y ventas"><ArrowUpRight size={28}/></Link></div></section>
   <style>{`
