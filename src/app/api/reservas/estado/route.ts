@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     }
   }
   if(!data)return fail("Reserva no encontrada",404);
-  const { data: raffle } = await adminDb().from("raffles").select("title,slug,draw_at,mode,prize,pickup_details").eq("id", data.raffle_id).single();
+  const { data: raffle } = await adminDb().from("raffles").select("title,slug,draw_at,mode,prize,pickup_details,ticket_count").eq("id", data.raffle_id).single();
   // Con el mismo enlace privado, el comprador puede consultar los números
   // ya pagados aunque se hayan separado de los que siguen pendientes.
   const {data:partialConfirmations,error:relatedError}=await adminDb().from("reservations")
@@ -31,10 +31,29 @@ export async function POST(request: Request) {
   const confirmed=(partialConfirmations||[]).filter((item:{status:string})=>item.status==="confirmed");
   const confirmedNumbers:number[]=confirmed.flatMap((item:{numbers:number[]})=>item.numbers).sort((a:number,b:number)=>a-b);
   const confirmedAmountCents=confirmed.reduce((sum:number,item:{amount_cents:number|string})=>sum+Number(item.amount_cents),0);
+  // Solo se exponen premios confirmados al finalizar el sorteo, y pertenecientes a números pagados de este enlace.
+  const paidNumbers=new Set<number>([...confirmedNumbers,...(data.status==="confirmed"?data.numbers:[])]);
+  let winningPrizes:Array<{ordinal:number;title:string;winner_number:number}>=[];
+  let drawCompleted=false;
+  let winnerContact:string|null=null;
+  if(raffle?.mode!=="sale"){
+    const {data:draw,error:drawError}=await db.from("raffle_live_draws").select("status").eq("raffle_id",data.raffle_id).maybeSingle();
+    if(drawError)return fail("No se pudo verificar el resultado del sorteo",500);
+    drawCompleted=draw?.status==="confirmed";
+    if(drawCompleted&&paidNumbers.size){
+      const {data:prizes,error:prizeError}=await db.from("raffle_prizes").select("ordinal,title,winner_number").eq("raffle_id",data.raffle_id).eq("status","confirmed").order("ordinal",{ascending:true});
+      if(prizeError)return fail("No se pudo verificar el resultado del sorteo",500);
+      winningPrizes=(prizes||[]).filter((p:{winner_number:number})=>paidNumbers.has(p.winner_number));
+      if(winningPrizes.length){
+        const {data:settings}=await db.from("club_settings").select("whatsapp").eq("id",1).maybeSingle();
+        winnerContact=settings?.whatsapp||null;
+      }
+    }
+  }
   // Se congela el CBU de cada reserva: los cambios futuros del panel no
   // redirigen accidentalmente transferencias de operaciones ya iniciadas.
   const bank = data.bank_snapshot;
   return ok({ ...data, receipt_uploaded: !!data.receipt_path, receipt_path: undefined,
     bank_snapshot: undefined, raffle, bank, confirmed_numbers:confirmedNumbers,
-    confirmed_amount_cents:confirmedAmountCents });
+    confirmed_amount_cents:confirmedAmountCents, draw_completed:drawCompleted, winning_prizes:winningPrizes, winner_contact:winnerContact });
 }
