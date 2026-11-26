@@ -28,8 +28,8 @@ export async function getRaffle(slug: string): Promise<PublicRaffle | null> {
   const { data: raffle } = await db.from("raffles").select("*").eq("slug", slug).maybeSingle();
   if (!raffle || raffle.status==="draft") return null;
   const [ticketData, { data: settings }, { data: draw }, { data: prizeRows, error: prizeError }] = await Promise.all([
-    fetchAll("tickets", "number,status", q => q.eq("raffle_id", raffle.id).order("number", { ascending: true })),
-    db.from("club_settings").select("holder,bank_name,cbu,alias,whatsapp,instructions").eq("id", 1).maybeSingle(),
+    raffle.archived_at ? Promise.resolve([]) : fetchAll("tickets", "number,status", q => q.eq("raffle_id", raffle.id).order("number", { ascending: true })),
+    raffle.archived_at ? Promise.resolve({data:null}) : db.from("club_settings").select("holder,bank_name,cbu,alias,whatsapp,instructions").eq("id", 1).maybeSingle(),
     db.from("raffle_live_draws").select("status,winner_number,eligible_numbers,entropy_hex,algorithm,started_at,confirmed_at").eq("raffle_id",raffle.id).eq("status","confirmed").maybeSingle(),
     db.from("raffle_prizes").select("ordinal,title,description,status,winner_number,confirmed_at").eq("raffle_id",raffle.id).order("ordinal",{ascending:true})
   ]);
