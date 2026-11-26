@@ -75,7 +75,7 @@ function s3(){
 class Bucket{
  constructor(private name:string){if(!["comprobantes","portadas-rifas"].includes(name))throw new Error("Bucket inválido");}
  async upload(key:string,bytes:Uint8Array,opts:{contentType?:string,upsert?:boolean}={}){
-  try{await s3().send(new PutObjectCommand({Bucket:this.name,Key:key,Body:bytes,ContentType:opts.contentType}));return{error:null};}
+  try{await s3().send(new PutObjectCommand({Bucket:this.name,Key:key,Body:bytes,ContentType:opts.contentType,...(this.name==="portadas-rifas"?{CacheControl:"public, max-age=31536000, immutable"}:{})}));return{error:null};}
   catch(e){return{error:e instanceof Error?e:new Error(String(e))};}
  }
  async remove(keys:string[]){
