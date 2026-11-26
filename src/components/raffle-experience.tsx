@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import Link from "next/link";
 import { PublicDrawSection } from "@/components/public-draw";
-import { ArrowLeft, ArrowRight, Check, Clock3, Copy, Info, LockKeyhole, RefreshCcw, ShieldCheck, Ticket, Trophy, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Clock3, Copy, Info, LockKeyhole, RefreshCcw, ShieldCheck, Ticket, Trophy, X } from "lucide-react";
 import type { PublicRaffle, PublicPrize, Ticket as TicketType } from "@/lib/types";
 import { dateAR, demoMode, money, padded } from "@/lib/format";
 
-declare global { interface Window { turnstile?: { render: (element: HTMLElement, options: {sitekey:string, callback:(token:string)=>void,"expired-callback":()=>void}) => string } } }
+declare global { interface Window { turnstile?: { render: (element: HTMLElement, options: {sitekey:string, callback:(token:string)=>void,"expired-callback":()=>void}) => string; reset: (widgetId?:string)=>void } } }
 export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDemo:boolean}) {
   const {raffle,bank} = initial;
   const isSale=raffle.mode==="sale";
@@ -15,6 +15,11 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
   const [tickets, setTickets] = useState<TicketType[]>(initial.tickets);
   const [prizes,setPrizes] = useState<PublicPrize[]>(initial.prizes||[]);
   const [selected, setSelected] = useState<number[]>([]);
+  const [conflicts,setConflicts]=useState<number[]>([]);
+  const selectedRef=useRef<number[]>([]);
+  const busyRef=useRef(false);
+  const widgetRef=useRef<string|undefined>(undefined);
+  const refreshSequence=useRef(0);
   const [filter, setFilter] = useState<"all"|"available">("all");
   const [name,setName] = useState("");
   const [email,setEmail] = useState("");
@@ -28,38 +33,56 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
   const reserved = tickets.filter(t=>t.status==="reserved").length;
   const available = tickets.filter(t=>t.status==="available").length;
   const max = raffle.ticket_count;
-  async function refresh() {
+  async function refresh(force=false) {
+    if(busyRef.current&&!force)return [] as number[];
+    const sequence=++refreshSequence.current;
     try {
       const response = await fetch(`/api/rifas/${raffle.slug}`, { cache: "no-store" });
-      if (response.ok) {
+      if (response.ok && sequence===refreshSequence.current && (!busyRef.current||force)) {
         const data = await response.json() as PublicRaffle;
         setTickets(data.tickets);
         setPrizes(data.prizes||[]);
-        setSelected(before=>before.filter(n=>data.tickets.some(t=>t.number===n && t.status==="available")));
+        const before=selectedRef.current;
+        const lost=before.filter(n=>!data.tickets.some(t=>t.number===n&&t.status==="available"));
+        if(lost.length){
+          const remaining=before.filter(n=>!lost.includes(n));
+          selectedRef.current=remaining;setSelected(remaining);
+          setConflicts(previous=>Array.from(new Set([...previous,...lost])).sort((a,b)=>a-b));
+        }
+        return lost;
       }
     } catch { /* Keep visible last-known state if offline */ }
+    return [] as number[];
   }
-  useEffect(()=>{ const id=setInterval(refresh,15000); return ()=>clearInterval(id); }, [raffle.slug]);
+  useEffect(()=>{ const id=setInterval(()=>void refresh(),15000); return ()=>clearInterval(id); }, [raffle.slug]);
   function toggle(number:number) {
+    if(busyRef.current)return;
     setError("");
-    setSelected(s=>s.includes(number)?s.filter(n=>n!==number):s.length>=20?s:[...s,number].sort((a,b)=>a-b));
+    const before=selectedRef.current;
+    const next=before.includes(number)?before.filter(n=>n!==number):before.length>=20?before:[...before,number].sort((a,b)=>a-b);
+    selectedRef.current=next;setSelected(next);setConflicts(previous=>previous.filter(n=>n!==number));
   }
   async function reserve(event:React.FormEvent) {
-    event.preventDefault(); setError("");
+    event.preventDefault(); if(busyRef.current)return;setError("");
     if (isDemo) return setError("Estás viendo una demostración. Conectá Neon y publicá un bono real para recibir reservas.");
     if(isClosed)return setError("Las reservas de este bono están cerradas.");
     if (!bank?.cbu) return setError("El organizador todavía no configuró el CBU de cobro.");
     if (!selected.length) return setError("Elegí al menos un número.");
-    setBusy(true);
+    busyRef.current=true;setBusy(true);
     try {
       const response = await fetch("/api/reservas", { method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-        raffle_id:raffle.id,numbers:selected,buyer_name:name,buyer_email:email,buyer_phone:phone,captcha,company:""
+        raffle_id:raffle.id,numbers:selectedRef.current,buyer_name:name,buyer_email:email,buyer_phone:phone,captcha,company:""
       }) });
       const data = await response.json();
-      if (!response.ok) { setError(data.error || "No se pudo reservar"); await refresh(); return; }
+      if (!response.ok) {
+        const lost=await refresh(true);
+        if(!lost.length||response.status!==409)setError(data.error || "No se pudo reservar");
+        setCaptcha("");if(widgetRef.current!==undefined)window.turnstile?.reset(widgetRef.current);
+        return;
+      }
       window.location.href = data.redirect;
-    } catch { setError("No se pudo conectar. Volvé a intentarlo."); }
-    finally {setBusy(false);}
+    } catch { setError("No se pudo conectar. Volvé a intentarlo.");setCaptcha("");if(widgetRef.current!==undefined)window.turnstile?.reset(widgetRef.current); }
+    finally {busyRef.current=false;setBusy(false);}
   }
   return <>
     <div className="public-surface">
@@ -82,12 +105,12 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
           <section className="story-section"><div className="section-kicker"><span/> {isSale?"PRODUCTOS QUE SUMAN":"UNA CAUSA PARA COMPARTIR"}</div><h2>{isSale?<>Tu compra<br/><em>ayuda al Club.</em></>:<>Tu participación<br/><em>hace la diferencia.</em></>}</h2><p>{raffle.description}</p></section>
           <section className="number-section" id="numeros">
             <div className="section-kicker"><span/> {isSale?"SELECCIONÁ TUS UNIDADES":"SELECCIONÁ TUS NÚMEROS"}</div>
-            <div className="num-header"><div><h2>{isSale?"Elegí tus promociones.":"Elegí tu suerte."}</h2><p>{isSale?"Cada número identifica una unidad de la promoción. Seleccioná tantas como quieras.":"Los números en amarillo están disponibles para seleccionar."}</p></div><button type="button" className="refresh-btn" onClick={refresh}><RefreshCcw size={16}/> Actualizar</button></div>
+            <div className="num-header"><div><h2>{isSale?"Elegí tus promociones.":"Elegí tu suerte."}</h2><p>{isSale?"Cada número identifica una unidad de la promoción. Seleccioná tantas como quieras.":"Los números en amarillo están disponibles para seleccionar."}</p></div><button type="button" className="refresh-btn" onClick={()=>void refresh()}><RefreshCcw size={16}/> Actualizar</button></div>
             <div className="number-summary"><div><strong>{sold}</strong><small>{isSale?"Unidades vendidas":"Vendidos"}</small></div><div><strong>{reserved}</strong><small>Reservados</small></div><div><strong>{available}</strong><small>Disponibles</small></div></div>
             <div className="progress big-progress"><i style={{width:`${(sold / Math.max(1,max))*100}%`}}/></div>
             <div className="number-toolbar"><div className="legend"><span><i className="legend-dot available"/> Disponible</span><span><i className="legend-dot picked"/> Seleccionado</span><span><i className="legend-dot busy-dot"/> Reservado</span><span><i className="legend-dot sold-dot"/> Vendido</span></div><div className="filter-pills"><button type="button" className={filter==="all"?"active":""} onClick={()=>setFilter("all")}>Todos</button><button type="button" className={filter==="available"?"active":""} onClick={()=>setFilter("available")}>Disponibles</button></div></div>
             <div className="number-grid">
-              {tickets.filter(t=>filter==="all" || t.status==="available").map(t=><button key={t.number} type="button" aria-pressed={selected.includes(t.number)} disabled={t.status!=="available"||isClosed} title={t.status==="reserved" ? "Reservado" : t.status==="sold" ? "Vendido" : `Número ${t.number}`} className={`number-item ${t.status} ${selected.includes(t.number)?"selected":""}`} onClick={()=>toggle(t.number)}>{padded(t.number,max)}</button>)}
+              {tickets.filter(t=>filter==="all" || t.status==="available").map(t=><button key={t.number} type="button" aria-pressed={selected.includes(t.number)} disabled={t.status!=="available"||isClosed||busy} title={t.status==="reserved" ? "Reservado" : t.status==="sold" ? "Vendido" : `Número ${t.number}`} className={`number-item ${t.status} ${selected.includes(t.number)?"selected":""}`} onClick={()=>toggle(t.number)}>{padded(t.number,max)}</button>)}
             </div>
             <div className="grid-footnote"><Info size={14}/> {isSale?"Cada número identifica una compra. La entrega se habilita cuando el Club confirma el pago.":"Las reservas quedan pendientes hasta comprobar la transferencia bancaria."}</div>
           </section>
@@ -101,6 +124,7 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
           {isClosed && !isSale && <PublicDrawSection raffle={raffle} prizes={prizes}/>}
           {!isClosed && <>
           <div className="buy-card"><div className="buy-card-top"><div className="eyebrow gold-text">{isSale?"PEDIDO ONLINE":"RESERVA ONLINE"}</div><h2>Tu selección.</h2><p>{isSale?"Seleccioná tus promociones, reservá las unidades y transferí al CBU del Club.":"Reservá tus números y transferí al CBU del Club."}</p></div>
+            {conflicts.length>0&&<section role="alert" style={{margin:"0 20px 14px",border:"1px solid #e4c574",background:"#fffaf0",borderRadius:8,padding:14,color:"#29241b"}}><div style={{display:"flex",gap:9,alignItems:"flex-start"}}><AlertCircle size={20} style={{flexShrink:0,color:"#966a10"}}/><div><strong>{conflicts.length===1?"Un número dejó de estar disponible":"Algunos números dejaron de estar disponibles"}</strong><p style={{margin:"6px 0 10px",fontSize:12,lineHeight:1.5}}>{selected.length?"Conservamos el resto de tu selección y tus datos. Revisá el nuevo importe antes de reservar.":"Elegí otros números para continuar. Conservamos tus datos."}</p></div></div><div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:10}}>{conflicts.map(n=><span key={n} style={{background:"#fce8e8",color:"#a61c1c",padding:"5px 9px",borderRadius:4,textDecoration:"line-through",fontWeight:700}}>{padded(n,max)}</span>)}{selected.map(n=><span key={n} style={{background:"#fff0be",padding:"5px 9px",borderRadius:4,fontWeight:700}}>{padded(n,max)}</span>)}</div><button type="button" className="outline-button wide" onClick={()=>{setConflicts([]);if(!selected.length)document.getElementById("numeros")?.scrollIntoView({block:"start",behavior:"smooth"});}}>{selected.length?"Continuar con mi selección":"Elegir otros números"}</button></section>}
             <div className="selection-display">{selected.length ? <div className="selected-list">{selected.map(n=><button key={n} onClick={()=>toggle(n)} type="button">{padded(n,max)} <X size={13}/></button>)}</div> : <div className="no-selection"><Ticket size={30}/><span>{isSale?"Todavía no elegiste productos":"Todavía no elegiste números"}</span><a href="#numeros">{isSale?"Ver promociones disponibles":"Ver números disponibles"} <ArrowRight size={14}/></a></div>}</div>
             <div className="order-total"><span>{selected.length} {isSale?(selected.length===1?"unidad":"unidades"):(selected.length===1?"número":"números")}</span><strong>{money(selected.length * raffle.price_cents)}</strong></div>
             <form onSubmit={reserve} className="buy-form"><div className="form-head">TUS DATOS</div>
@@ -109,10 +133,10 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
               <label>WhatsApp<input required autoComplete="tel" type="tel" minLength={7} placeholder="+54 9 ..." value={phone} onChange={e=>setPhone(e.target.value)}/></label>
               <input type="text" autoComplete="off" tabIndex={-1} style={{position:"absolute",left:"-9999px"}} aria-hidden="true" name="company"/>
               {captchaSite && <><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onLoad={()=>{
-                if (captchaRoot.current && window.turnstile) window.turnstile.render(captchaRoot.current,{sitekey:captchaSite,callback:setCaptcha,"expired-callback":()=>setCaptcha("")});
+                if (captchaRoot.current && window.turnstile) widgetRef.current=window.turnstile.render(captchaRoot.current,{sitekey:captchaSite,callback:setCaptcha,"expired-callback":()=>setCaptcha("")});
               }}/><div ref={captchaRoot} className="captcha-root"/></>}
               {error && <p className="form-error" role="alert">{error}</p>}
-              <button type="submit" className="primary-button wide" disabled={busy || selected.length===0 || isDemo || isClosed}>{busy?"Reservando...":isClosed?"Reservas cerradas":isDemo?"Reserva desactivada · Demo":isSale?"Reservar productos":"Reservar números"}<ArrowRight size={17}/></button>
+              <button type="submit" className="primary-button wide" disabled={busy || conflicts.length>0 || selected.length===0 || isDemo || isClosed || (!!captchaSite&&!captcha)}>{busy?"Reservando...":isClosed?"Reservas cerradas":isDemo?"Reserva desactivada · Demo":isSale?"Reservar productos":"Reservar números"}<ArrowRight size={17}/></button>
             </form><div className="card-foot"><LockKeyhole size={15}/> No se cobra aquí. Pagás por transferencia luego de reservar.</div>
           </div>
           {!isSale&&<PublicDrawSection raffle={raffle} prizes={prizes}/>}
