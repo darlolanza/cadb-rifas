@@ -2,6 +2,7 @@ import { notFound,redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin-shell";
 import { RaffleForm } from "@/components/raffle-form";
 import { PrizeEditor } from "@/components/prize-editor";
+import { ArchiveRaffle } from "@/components/archive-raffle";
 import { DeleteRaffle } from "@/components/delete-raffle";
 import { currentAdmin } from "@/lib/auth";
 import { adminDb } from "@/lib/neon-db";
@@ -15,9 +16,12 @@ export default async function EditRaffle({params}:{params:Promise<{id:string}>})
   if(!raffle)notFound();
   const prizes=demoMode()?[]:(await adminDb().from("raffle_prizes").select("ordinal,title,description").eq("raffle_id",id)
     .order("ordinal",{ascending:true})).data as Array<Pick<RafflePrize,"ordinal"|"title"|"description">>;
+  const session=demoMode()?null:(await adminDb().from("raffle_live_draws").select("status").eq("raffle_id",id).maybeSingle()).data;
+  const canArchive=raffle.mode!=="sale"&&raffle.status==="closed"&&session?.status==="confirmed";
   return <AdminShell isDemo={demoMode()} title="Editar bono" description={raffle.mode==="sale"?"Editá el producto, su disponibilidad y las instrucciones de retiro.":"Modificá el bono y ordená sus premios antes de publicarlo."}>
-    <RaffleForm raffle={raffle} isDemo={demoMode()}/>
-    {raffle.mode!=="sale"&&<PrizeEditor raffle={raffle} initial={prizes||[]} isDemo={demoMode()}/>}
-    <DeleteRaffle raffleId={raffle.id} raffleTitle={raffle.title} isDemo={demoMode()}/>
+    {!raffle.archived_at&&<RaffleForm raffle={raffle} isDemo={demoMode()}/>}
+    {!raffle.archived_at&&raffle.mode!=="sale"&&<PrizeEditor raffle={raffle} initial={prizes||[]} isDemo={demoMode()}/>}
+    {(canArchive||raffle.archived_at)&&<ArchiveRaffle id={raffle.id} title={raffle.title} archived={!!raffle.archived_at} isDemo={demoMode()}/>}
+    {!session&&!raffle.archived_at&&<DeleteRaffle raffleId={raffle.id} raffleTitle={raffle.title} isDemo={demoMode()}/>}
   </AdminShell>;
 }
