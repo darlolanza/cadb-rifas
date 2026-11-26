@@ -7,7 +7,7 @@ export type Raffle = {
   prize: string; image_url: string | null; price_cents: number;
   ticket_count: number; draw_at: string | null; status: RaffleStatus;
   mode?: "draw" | "sale"; pickup_details?:string;
-  permit_ref: string | null; digital_draw_approval_ref?: string | null; prizes_locked?:boolean; terms: string; created_at: string;
+  permit_ref: string | null; digital_draw_approval_ref?: string | null; prizes_locked?:boolean; archived_at?:string|null; terms: string; created_at: string;
 };
 export type RaffleDraw = {
   raffle_id:string; provider:string; modality:string; rule_code:"lotba300_v1";
