@@ -9,7 +9,7 @@ function sql(){
 }
 const cols:Record<string,string[]>={
  admin_users:["user_id","created_at"],
- raffles:["id","slug","title","summary","description","prize","mode","pickup_details","image_url","price_cents","ticket_count","draw_at","status","permit_ref","digital_draw_approval_ref","prizes_locked","terms","created_at","updated_at"],
+ raffles:["id","slug","title","summary","description","prize","mode","pickup_details","image_url","price_cents","ticket_count","draw_at","status","permit_ref","digital_draw_approval_ref","prizes_locked","terms","archived_at","created_at","updated_at"],
  raffle_draws:["raffle_id","provider","modality","rule_code","official_draw_id","official_result_url","extract_numbers","picked_position","picked_lottery_number","winning_ticket","status","verified_by","verified_at","created_at","updated_at"],
  raffle_live_draws:["raffle_id","status","eligible_numbers","winner_number","entropy_hex","algorithm","started_by","started_at","confirmed_by","confirmed_at"],
  raffle_prizes:["id","raffle_id","ordinal","title","description","winner_number","status","revealed_at","confirmed_by","confirmed_at","created_at"],
@@ -97,6 +97,11 @@ export function adminDb(){
   from:(table:string)=>new Query(table),
   rpc:async(name:string,args:Record<string,any>):Promise<Response>=>{
    try{
+    if(name==="archive_cadb_raffle"){
+      const a=args;
+      const r=await sql()`select public.archive_cadb_raffle(${a.p_raffle_id}::uuid,${a.p_actor},${a.p_confirmation}) as result`;
+      return{data:r[0].result,error:null};
+    }
     if(name==="delete_cadb_raffle"){
       const a=args;
       const r=await sql()`select public.delete_cadb_raffle(${a.p_raffle_id}::uuid,${a.p_actor}) as result`;
