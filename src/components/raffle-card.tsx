@@ -11,7 +11,7 @@ export function RaffleCard({raffle, sold=0}: {raffle:Raffle; sold?:number}) {
     </div>
     <div className="raffle-card-body">
       <div className="eyebrow muted">{raffle.mode==="sale"?<Ticket size={13}/>:<Trophy size={13}/>} {raffle.prize}</div>
-      <h3>{raffle.title}</h3>
+      <h3>{raffle.title}</h3>{raffle.is_test&&<small style={{display:"block",color:"#b91c1c",fontWeight:700,marginBottom:6}}>PRUEBA · No realizar transferencias reales</small>}
       <p>{raffle.summary}</p>
       <div className="progress-meta"><span>{sold} vendidos</span><span>{raffle.ticket_count} {raffle.mode==="sale"?"unidades":"números"}</span></div>
       <div className="progress"><i style={{width: `${Math.min(100,sold / raffle.ticket_count*100)}%`}}/></div>
