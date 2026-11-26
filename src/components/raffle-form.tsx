@@ -34,6 +34,7 @@ async function optimizeCover(file:File):Promise<File>{
 
 export function RaffleForm({isDemo,raffle}:{isDemo:boolean;raffle?:Raffle}) {
   const router=useRouter();const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [image,setImage]=useState(raffle?.image_url || "");
+  const [isTest,setIsTest]=useState(!!raffle?.is_test);
   const [mode,setMode]=useState<"draw"|"sale">(raffle?.mode||"draw");const [pickupDetails,setPickupDetails]=useState(raffle?.pickup_details||"");
   const [title,setTitle]=useState(raffle?.title || "");const [slug,setSlug]=useState(raffle?.slug || "");const [summary,setSummary]=useState(raffle?.summary || "");const [description,setDescription]=useState(raffle?.description || "");const [prize,setPrize]=useState(raffle?.prize || "");const [price,setPrice]=useState(raffle?String(raffle.price_cents/100):"");const [count,setCount]=useState(raffle?String(raffle.ticket_count):"300");const [draw,setDraw]=useState(raffle?.draw_at ? (()=>{const d=new Date(raffle.draw_at);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);})() : "");const [permit,setPermit]=useState(raffle?.permit_ref || "");const [digitalApproval,setDigitalApproval]=useState(raffle?.digital_draw_approval_ref || "");const [terms,setTerms]=useState(raffle?.terms || "");
   useEffect(()=>{if(raffle)setPrize(raffle.prize);},[raffle?.prize]);
@@ -43,7 +44,7 @@ export function RaffleForm({isDemo,raffle}:{isDemo:boolean;raffle?:Raffle}) {
     try {const optimized=await optimizeCover(file);const data=new FormData();data.set("file",optimized);const response=await fetch("/api/admin/portadas",{method:"POST",body:data});const json=await response.json();if(!response.ok)throw new Error(json.error);setImage(json.url);}catch(e){setError(e instanceof Error?e.message:"Error");}finally{setBusy(false);}
   }
   async function submit(event:React.FormEvent){event.preventDefault();if(isDemo)return;setBusy(true);setError("");
-    const body={title,slug,summary,description,prize,mode,pickup_details:mode==="sale"?pickupDetails:"",price_pesos:Number(price),ticket_count:Number(count),draw_at:mode==="draw"&&draw?new Date(draw).toISOString():null,image_url:image,permit_ref:mode==="draw"?permit:"",digital_draw_approval_ref:mode==="draw"?digitalApproval:"",terms};
+    const body={title,slug,summary,description,prize,mode,is_test:isTest,pickup_details:mode==="sale"?pickupDetails:"",price_pesos:Number(price),ticket_count:Number(count),draw_at:mode==="draw"&&draw?new Date(draw).toISOString():null,image_url:image,permit_ref:mode==="draw"?permit:"",digital_draw_approval_ref:mode==="draw"?digitalApproval:"",terms};
     try {const response=await fetch(raffle?`/api/admin/rifas/${raffle.id}`:"/api/admin/rifas",{method:raffle?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const json=await response.json();if(!response.ok)throw new Error(json.error);router.push("/admin/rifas");router.refresh();}
     catch(e){setError(e instanceof Error?e.message:"Error");}finally{setBusy(false);}
   }
@@ -57,6 +58,7 @@ export function RaffleForm({isDemo,raffle}:{isDemo:boolean;raffle?:Raffle}) {
         </div>
         {!!raffle&&<small>La modalidad queda fija al crear la campaña.</small>}
       </fieldset>
+      <label className="span-full" style={{display:"flex",alignItems:"center",gap:10}}><input type="checkbox" checked={isTest} disabled={!!raffle} onChange={e=>setIsTest(e.target.checked)} style={{width:18,minHeight:18}}/> Modo de prueba (no integra el historial ni las estadísticas oficiales)</label>
       <label className="span-full">Nombre del bono<input required minLength={5} maxLength={130} value={title} onChange={e=>{setTitle(e.target.value);if(!raffle)setSlug(makeSlug(e.target.value));}} placeholder="Ej.: Gran bono del minibásquet"/></label>
       <label className="span-full">Enlace público <small>(slug)</small><div className="input-prefix"><span>/r/</span><input required value={slug} readOnly={!!raffle} pattern="[a-z0-9]+(-[a-z0-9]+)*" onChange={e=>setSlug(makeSlug(e.target.value))}/></div></label>
       <label className="span-full">Descripción corta<textarea required rows={2} minLength={10} maxLength={250} value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Una línea que explique la causa"/></label>
