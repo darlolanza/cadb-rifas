@@ -97,6 +97,10 @@ export function adminDb(){
   from:(table:string)=>new Query(table),
   rpc:async(name:string,args:Record<string,any>):Promise<Response>=>{
    try{
+    if(name==="request_limit"){
+      const a=args;const rows=await sql()`select public.cadb_request_limit(${a.scope},${a.key}) as retry_after`;
+      return{data:Number(rows[0].retry_after),error:null};
+    }
     if(name==="archive_cadb_raffle"){
       const a=args;
       const r=await sql()`select public.archive_cadb_raffle(${a.p_raffle_id}::uuid,${a.p_actor},${a.p_confirmation}) as result`;
