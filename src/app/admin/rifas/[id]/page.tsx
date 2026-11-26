@@ -21,7 +21,7 @@ export default async function EditRaffle({params}:{params:Promise<{id:string}>})
   return <AdminShell isDemo={demoMode()} title="Editar bono" description={raffle.mode==="sale"?"Editá el producto, su disponibilidad y las instrucciones de retiro.":"Modificá el bono y ordená sus premios antes de publicarlo."}>
     {!raffle.archived_at&&<RaffleForm raffle={raffle} isDemo={demoMode()}/>}
     {!raffle.archived_at&&raffle.mode!=="sale"&&<PrizeEditor raffle={raffle} initial={prizes||[]} isDemo={demoMode()}/>}
-    {(canArchive||raffle.archived_at)&&<ArchiveRaffle id={raffle.id} title={raffle.title} archived={!!raffle.archived_at} isDemo={demoMode()}/>}
-    {!session&&!raffle.archived_at&&<DeleteRaffle raffleId={raffle.id} raffleTitle={raffle.title} isDemo={demoMode()}/>}
+    {!raffle.is_test&&(canArchive||raffle.archived_at)&&<ArchiveRaffle id={raffle.id} title={raffle.title} archived={!!raffle.archived_at} isDemo={demoMode()}/>}
+    {(raffle.is_test||(!session&&!raffle.archived_at))&&<DeleteRaffle raffleId={raffle.id} raffleTitle={raffle.title} isTest={!!raffle.is_test} isDemo={demoMode()}/>}
   </AdminShell>;
 }
