@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Clock3, Copy, Info, MessageCircle, TriangleAlert, X, XCircle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock3, Copy, Info, MessageCircle, TriangleAlert, X, XCircle, ShieldCheck, Trophy, ArrowUpRight } from "lucide-react";
 // Para restaurar el formulario de comprobantes: importar FileText y Upload de lucide-react.
 import { money, padded } from "@/lib/format";
-import { whatsappPaymentReceiptUrl } from "@/lib/whatsapp";
-type State = { id:string;numbers:number[];amount_cents:number;status:"pending"|"confirmed"|"rejected";receipt_uploaded:boolean;confirmed_numbers?:number[];confirmed_amount_cents?:number;
-raffle:{title:string;slug:string;mode?:"draw"|"sale";prize?:string;pickup_details?:string}; bank:{holder:string;bank_name:string;cbu:string;alias:string;instructions:string;whatsapp?:string}|null };
+import { whatsappPaymentReceiptUrl, whatsappPhone } from "@/lib/whatsapp";
+type State = { id:string;numbers:number[];amount_cents:number;status:"pending"|"confirmed"|"rejected";receipt_uploaded:boolean;draw_completed?:boolean;winning_prizes?:Array<{ordinal:number;title:string;winner_number:number}>;winner_contact?:string|null;confirmed_numbers?:number[];confirmed_amount_cents?:number;
+raffle:{title:string;slug:string;mode?:"draw"|"sale";prize?:string;pickup_details?:string;ticket_count?:number}; bank:{holder:string;bank_name:string;cbu:string;alias:string;instructions:string;whatsapp?:string}|null };
 export function ReservationExperience({id,token}:{id:string;token:string}) {
   const [data,setData] = useState<State|null>(null); const [error,setError] = useState("");
   const [showWhatsappReminder,setShowWhatsappReminder]=useState(false);
@@ -48,10 +48,19 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
   }):null;
   const isSale=data?.raffle.mode==="sale";
   const hasConfirmedSale=!!data&&(data.status==="confirmed"||!!data.confirmed_numbers?.length);
+  const wins=data?.winning_prizes||[];
+  const winnerPhone=whatsappPhone(data?.winner_contact||"");
+  const winnerLink=data&&wins.length&&winnerPhone?`https://wa.me/${winnerPhone}?text=${encodeURIComponent(["Hola, Club de Amigos del Basket. ¡Gané en el sorteo!",`Bono: ${data.raffle.title}`,...wins.map(p=>`Premio ${p.ordinal}: ${p.title} · Número ${padded(p.winner_number,data.raffle.ticket_count||999)}`),`Reserva: ${data.id}`,"Quisiera coordinar el retiro. ¡Muchas gracias!"].join("\n"))}`:null;
   return <main className="reservation-page container"><Link href="/" className="back-link"><ArrowLeft size={16}/> Volver al Club</Link>
     <div className="reservation-intro"><div className="eyebrow gold-text">{isSale?"PEDIDO DE PRODUCTOS":"RESERVA DE BONO"}</div><h1>{isSale?"Tu pedido.":"Tu reserva."}</h1><p>Conservá este enlace privado para consultar el estado de tus números {isSale?"de pedido":"reservados"} y enviar el comprobante por WhatsApp.</p></div>
     {error && <div className="alert error">{error}</div>}
     {!data && !error && <div className="loading-card">Cargando tu reserva…</div>}
+    {data&&wins.length>0&&<section className="winner-celebration" aria-label="Resultado de tu participación" aria-live="polite">
+      <div className="winner-heading"><span className="winner-icon"><Trophy size={30} aria-hidden="true"/></span><div><div className="winner-kicker">RESULTADO CONFIRMADO</div><h2>¡Ganaste!</h2><p>{wins.length===1?"Tu número salió ganador.":"Tus números salieron ganadores."} ¡Felicitaciones!</p></div></div>
+      <div className="winner-prizes">{wins.map(p=><div className="winner-prize" key={p.ordinal}><div><small>PREMIO {p.ordinal}</small><strong>{p.title}</strong></div><div className="winner-number"><small>NÚMERO GANADOR</small><strong>{padded(p.winner_number,data.raffle.ticket_count||999)}</strong></div></div>)}</div>
+      <div className="winner-next"><h3>Coordiná el retiro de {wins.length===1?"tu premio":"tus premios"}</h3><p>Comunicate con el Club para acordar cuándo y dónde retirar. Conservá este enlace privado y presentalo al momento de la entrega.</p>{winnerLink?<a className="winner-cta" href={winnerLink} target="_blank" rel="noopener noreferrer"><MessageCircle size={20} aria-hidden="true"/> Coordinar retiro por WhatsApp <ArrowUpRight size={18} aria-hidden="true"/></a>:<p>Contactá al organizador por los canales oficiales del Club.</p>}<Link className="winner-results" href={`/r/${data.raffle.slug}`}>Ver resultados del sorteo <ArrowUpRight size={14}/></Link></div>
+    </section>}
+    {data&&data.draw_completed&&!isSale&&wins.length===0&&hasConfirmedSale&&<section className="winner-finished" role="status"><strong>El sorteo finalizó</strong><p>Esta vez tus números no resultaron ganadores. ¡Gracias por colaborar con el Club!</p><Link href={`/r/${data.raffle.slug}`}>Ver resultados del sorteo <ArrowUpRight size={14}/></Link></section>}
     {data && <div className="reservation-columns"><section className="reservation-box">
       <div className={`state-icon ${data.status}`}>
         {data.status==="pending"?<Clock3 size={28}/>:data.status==="confirmed"?<CheckCircle2 size={28}/>:<XCircle size={28}/>}
@@ -116,5 +125,9 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
           </div>
         </div>
       </div>}
+    <style>{`
+      .winner-celebration{margin:0 0 24px;padding:clamp(20px,4vw,36px);background:#fff8e3;border:1px solid #e4b83d;border-radius:12px;color:#202020;max-width:100%;overflow-wrap:anywhere}
+      .winner-heading{display:flex;align-items:flex-start;gap:16px;margin-bottom:24px}.winner-icon{display:grid;place-items:center;width:58px;height:58px;flex-shrink:0;background:#e8b52c;color:#202020;border-radius:50%}.winner-kicker{font-size:11px;font-weight:800;letter-spacing:.12em;color:#715407}.winner-heading h2{font-size:clamp(36px,6vw,58px);line-height:1.05;margin:6px 0 9px;font-weight:850;letter-spacing:-.04em}.winner-heading p,.winner-next p,.winner-finished p{font-size:14px;line-height:1.6;margin:0;color:#514b3b}.winner-prizes{display:grid;gap:10px}.winner-prize{background:#fff;border:1px solid #e7d9ae;border-radius:7px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:16px}.winner-prize>div{display:flex;flex-direction:column;gap:6px;min-width:0}.winner-prize small{font-size:10px;font-weight:750;letter-spacing:.05em;color:#62583e}.winner-prize strong{font-size:19px}.winner-number{text-align:right;flex-shrink:0}.winner-number strong{font:800 30px/1.1 monospace;color:#202020}.winner-next{margin-top:24px}.winner-next h3{font-size:19px;margin:0 0 8px}.winner-cta{margin-top:17px;display:flex;align-items:center;justify-content:center;gap:10px;background:#176b41;color:#fff;border-radius:6px;min-height:48px;padding:12px 16px;font-size:14px;font-weight:750;text-align:center}.winner-cta svg{flex-shrink:0}.winner-cta:hover{background:#115331}.winner-results,.winner-finished a{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:750;text-decoration:underline;margin-top:15px}.winner-finished{padding:20px;border:1px solid #ddd;border-radius:8px;margin-bottom:20px;background:#fff}.winner-finished strong{display:block;margin-bottom:5px}.winner-cta:focus-visible,.winner-results:focus-visible,.winner-finished a:focus-visible{outline:3px solid #202020;outline-offset:3px}@media(max-width:420px){.winner-prize{gap:10px;padding:12px}.winner-prize strong{font-size:16px}.winner-number strong{font-size:25px}.winner-heading{gap:12px}.winner-icon{width:44px;height:44px}}
+    `}</style>
   </main>;
 }
