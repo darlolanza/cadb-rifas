@@ -11,6 +11,19 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
   const [data,setData] = useState<State|null>(null); const [error,setError] = useState("");
   const [showWhatsappReminder,setShowWhatsappReminder]=useState(false);
   const reminderCloseRef=useRef<HTMLButtonElement>(null);
+  const paymentNoticeRef=useRef<HTMLDialogElement>(null);
+  const acknowledgedNotice=useRef<string|null>(null);
+  useEffect(()=>{
+    const dialog=paymentNoticeRef.current;
+    if(!dialog)return;
+    if(data?.status==="pending"&&data.id===id&&acknowledgedNotice.current!==id){
+      if(!dialog.open)dialog.showModal();
+    }else if(dialog.open)dialog.close();
+  },[data?.status,data?.id,id]);
+  function acknowledgePaymentNotice(){
+    acknowledgedNotice.current=id;
+    paymentNoticeRef.current?.close();
+  }
   // Estado reservado para restaurar la carga de comprobantes:
   // const [busy,setBusy] = useState(false); const [uploaded,setUploaded] = useState(false);
   async function fetchState(){
@@ -110,6 +123,17 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
       <div className="bank-footer"><ShieldCheck size={18}/> Nunca confirmamos una venta únicamente por una captura de pantalla.</div>
     </section>}
     </div>}
+    <dialog ref={paymentNoticeRef} className="reservation-payment-notice" aria-labelledby="payment-notice-title" aria-describedby="payment-notice-description" onCancel={event=>event.preventDefault()}>
+      <div className="payment-notice-content">
+        <span className="payment-notice-icon"><Info size={26} aria-hidden="true"/></span>
+        <div className="eyebrow gold-text">PASO IMPORTANTE</div>
+        <h2 id="payment-notice-title">{isSale?"Completá tu pedido":"Completá tu reserva"}</h2>
+        <p id="payment-notice-description">Tus números ya están apartados. Para que {isSale?"tu compra":"tu reserva"} quede confirmada, realizá la transferencia y enviá al <strong>WhatsApp del Club</strong> el <strong>comprobante de transferencia junto con {isSale?"los números de pedido":"los números que elegiste"}</strong>.</p>
+        <p>Después de transferir, usá el botón <strong>«Enviar números por WhatsApp»</strong> que encontrarás debajo de los datos bancarios. Los números ya estarán escritos en el mensaje: solo tenés que adjuntar el comprobante y enviarlo.</p>
+        <div className="payment-notice-note"><Clock3 size={18} aria-hidden="true"/><span>Tenés 24 horas para completar estos pasos. El Club confirmará el pago una vez verificado.</span></div>
+        <button autoFocus type="button" className="primary-button wide" onClick={acknowledgePaymentNotice}>Entendido, continuar <ArrowUpRight size={17} aria-hidden="true"/></button>
+      </div>
+    </dialog>
     {showWhatsappReminder&&whatsappReceiptLink&&
       <div className="wa-reminder-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)setShowWhatsappReminder(false);}}>
         <div className="wa-reminder-dialog" role="dialog" aria-modal="true" aria-labelledby="wa-reminder-title" aria-describedby="wa-reminder-description">
@@ -126,6 +150,7 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
         </div>
       </div>}
     <style>{`
+      .reservation-payment-notice{position:fixed;inset:0;margin:auto;width:min(460px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #e4b83d;border-radius:12px;background:#fff;color:#202020;overflow:auto;box-shadow:0 16px 64px #0004}.reservation-payment-notice::backdrop{background:rgba(20,20,20,.65)}.payment-notice-content{padding:clamp(20px,5vw,32px)}.payment-notice-icon{display:grid;place-items:center;width:52px;height:52px;background:#fff0be;color:#725407;border-radius:50%;margin-bottom:18px}.payment-notice-content h2{font-size:clamp(25px,5vw,32px);line-height:1.15;margin:8px 0 14px;letter-spacing:-.03em}.payment-notice-content p{font-size:15px;line-height:1.6;color:#414141;margin:0 0 14px}.payment-notice-note{display:flex;align-items:flex-start;gap:9px;background:#fff8e3;padding:12px;border-radius:6px;margin:18px 0;font-size:13px;line-height:1.5;color:#57451c}.payment-notice-note svg{flex-shrink:0}.payment-notice-content button:focus-visible{outline:3px solid #202020;outline-offset:3px}
       .winner-celebration{margin:0 0 24px;padding:clamp(20px,4vw,36px);background:#fff8e3;border:1px solid #e4b83d;border-radius:12px;color:#202020;max-width:100%;overflow-wrap:anywhere}
       .winner-heading{display:flex;align-items:flex-start;gap:16px;margin-bottom:24px}.winner-icon{display:grid;place-items:center;width:58px;height:58px;flex-shrink:0;background:#e8b52c;color:#202020;border-radius:50%}.winner-kicker{font-size:11px;font-weight:800;letter-spacing:.12em;color:#715407}.winner-heading h2{font-size:clamp(36px,6vw,58px);line-height:1.05;margin:6px 0 9px;font-weight:850;letter-spacing:-.04em}.winner-heading p,.winner-next p,.winner-finished p{font-size:14px;line-height:1.6;margin:0;color:#514b3b}.winner-prizes{display:grid;gap:10px}.winner-prize{background:#fff;border:1px solid #e7d9ae;border-radius:7px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:16px}.winner-prize>div{display:flex;flex-direction:column;gap:6px;min-width:0}.winner-prize small{font-size:10px;font-weight:750;letter-spacing:.05em;color:#62583e}.winner-prize strong{font-size:19px}.winner-number{text-align:right;flex-shrink:0}.winner-number strong{font:800 30px/1.1 monospace;color:#202020}.winner-next{margin-top:24px}.winner-next h3{font-size:19px;margin:0 0 8px}.winner-cta{margin-top:17px;display:flex;align-items:center;justify-content:center;gap:10px;background:#176b41;color:#fff;border-radius:6px;min-height:48px;padding:12px 16px;font-size:14px;font-weight:750;text-align:center}.winner-cta svg{flex-shrink:0}.winner-cta:hover{background:#115331}.winner-results,.winner-finished a{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:750;text-decoration:underline;margin-top:15px}.winner-finished{padding:20px;border:1px solid #ddd;border-radius:8px;margin-bottom:20px;background:#fff}.winner-finished strong{display:block;margin-bottom:5px}.winner-cta:focus-visible,.winner-results:focus-visible,.winner-finished a:focus-visible{outline:3px solid #202020;outline-offset:3px}@media(max-width:420px){.winner-prize{gap:10px;padding:12px}.winner-prize strong{font-size:16px}.winner-number strong{font-size:25px}.winner-heading{gap:12px}.winner-icon{width:44px;height:44px}}
     `}</style>
