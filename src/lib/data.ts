@@ -31,11 +31,11 @@ export async function getRaffle(slug: string): Promise<PublicRaffle | null> {
     raffle.archived_at ? Promise.resolve([]) : fetchAll("tickets", "number,status", q => q.eq("raffle_id", raffle.id).order("number", { ascending: true })),
     raffle.archived_at ? Promise.resolve({data:null}) : db.from("club_settings").select("holder,bank_name,cbu,alias,whatsapp,instructions").eq("id", 1).maybeSingle(),
     db.from("raffle_live_draws").select("status,winner_number,eligible_numbers,entropy_hex,algorithm,started_at,confirmed_at").eq("raffle_id",raffle.id).eq("status","confirmed").maybeSingle(),
-    db.from("raffle_prizes").select("ordinal,title,description,status,winner_number,confirmed_at").eq("raffle_id",raffle.id).order("ordinal",{ascending:true})
+    db.from("raffle_prizes").select("ordinal,title,description,image_url,status,winner_number,confirmed_at").eq("raffle_id",raffle.id).order("ordinal",{ascending:true})
   ]);
   if(prizeError)throw prizeError;
   const prizes:PublicPrize[]=(prizeRows||[]).map((prize:any)=>({
-    ordinal:prize.ordinal,title:prize.title,description:prize.description,
+    ordinal:prize.ordinal,title:prize.title,description:prize.description,image_url:prize.image_url??null,
     status:prize.status==="confirmed"?"confirmed":"pending",
     winner_number:prize.status==="confirmed"?prize.winner_number:null,
     confirmed_at:prize.status==="confirmed"?prize.confirmed_at:null
