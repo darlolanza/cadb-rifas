@@ -19,6 +19,8 @@ function animatedNumber(pool:number[]):number{
 function orderLabel(n:number):string{return n+"º PREMIO"}
 export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,reservedCount,isDemo}:Props){
  const router=useRouter();
+ const isSimulation=raffle.is_test===true;
+ const [authorizationConfirmed,setAuthorizationConfirmed]=useState(false);
  const [prizes,setPrizes]=useState<DrawStagePrize[]>(initialPrizes);
  const [session,setSession]=useState<DrawStageSession|null>(initialSession);
  const [pool,setPool]=useState<number[]>(initialSession?.eligible_numbers||[]);
@@ -43,8 +45,7 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
  const confirmed=prizes.filter(prize=>prize.status==="confirmed");
  const animationPool=pool.filter(n=>!confirmed.some(p=>p.winner_number===n));
  const complete=phase==="complete";
- const readyToStart=raffle.status==="closed"&&!!raffle.draw_at&&new Date(raffle.draw_at).getTime()<=Date.now()
-  &&!!raffle.permit_ref?.trim()&&!!raffle.digital_draw_approval_ref?.trim()
+ const readyToStart=raffle.status==="closed"&&(isSimulation||(!!raffle.draw_at&&new Date(raffle.draw_at).getTime()<=Date.now()&&authorizationConfirmed))
   &&reservedCount===0&&soldCount>=prizes.length&&prizes.length>0;
  useEffect(()=>{
   if(phase!=="spinning"||animationPool.length===0)return;
@@ -55,14 +56,14 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
  const call=useCallback(async(action:"start"|"reveal"|"confirm")=>{
   const response=await fetch("/api/admin/sorteos/"+raffle.id,{
    method:"PUT",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({action}),cache:"no-store"});
+   body:JSON.stringify({action,authorization_confirmed:!isSimulation&&authorizationConfirmed}),cache:"no-store"});
   const payload=await response.json() as ActionResult;
   if(!response.ok)throw new Error(payload.error||"Error de operación");
   return payload;
- },[raffle.id]);
+ },[raffle.id,isSimulation,authorizationConfirmed]);
  const start=useCallback(async()=>{
   if(busy||isDemo||phase!=="ready"||!readyToStart)return;
-  if(!window.confirm("Se guardarán ahora los ganadores de los "+prizes.length+" premios, sin repetir números. Esta selección es irreversible y no se podrá volver a sortear. ¿Iniciar el sorteo?"))return;
+  if(!window.confirm((isSimulation?"SIMULACIÓN SIN VALIDEZ OFICIAL. ":"SORTEO REAL. ")+"Se guardarán los resultados de los "+prizes.length+" premios sin repetir números. Esta selección es irreversible y no se podrá repetir en este bono. ¿Continuar?"))return;
   setBusy(true);setError("");
   try{
    const d=await call("start");if(!mounted.current)return;
@@ -70,7 +71,7 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
    setPool(d.eligible_numbers||[]);setDisplay(null);setPhase("spinning");
   }catch(e){setError(e instanceof Error?e.message:"No se pudo iniciar");router.refresh()}
   finally{if(mounted.current)setBusy(false)}
- },[busy,isDemo,phase,readyToStart,prizes.length,call,router]);
+ },[busy,isDemo,phase,readyToStart,prizes.length,call,router,isSimulation]);
  const spinNext=useCallback(()=>{
   if(phase!=="idle"||busy||!active)return;
   setDisplay(null);setError("");setPhase("spinning");
@@ -129,13 +130,13 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
   window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey);
  },[phase,action]);
  const enabled=(!busy&&!isDemo&&phase==="ready"&&readyToStart)||(!busy&&["idle","spinning"].includes(phase));
- const machineLabel=phase==="ready"?"INICIAR SORTEO":phase==="idle"?"INICIAR SIGUIENTE PREMIO":phase==="spinning"?"DETENER NÚMEROS":
+ const machineLabel=phase==="ready"?(isSimulation?"SIMULAR SORTEO":"INICIAR SORTEO"):phase==="idle"?"INICIAR SIGUIENTE PREMIO":phase==="spinning"?"DETENER NÚMEROS":
   phase==="braking"?"DETENIENDO…":phase==="revealed"?"GANADOR REVELADO":"SORTEO FINALIZADO";
  const currentNumber=display===null?"---":padded(display,raffle.ticket_count);
  return <main className="live-draw-shell">
   <header className="live-draw-top">
    <Link href="/admin/sorteos" className="live-draw-exit"><ArrowLeft size={17}/> Volver a sorteos</Link>
-   <div className="live-draw-brand">CLUB DE AMIGOS DEL BASKET <span>·</span> SORTEO EN VIVO</div>
+   <div className="live-draw-brand">CLUB DE AMIGOS DEL BASKET <span>·</span> {isSimulation?"SIMULACIÓN":"SORTEO EN VIVO"}</div>
    <div className="live-draw-status"><span className={"live-dot "+(phase==="spinning"||phase==="braking"?"active":"")}/>
     {complete?"Finalizado":session?"Sesión única en curso":"Sin iniciar"}
    </div>
@@ -145,6 +146,7 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
     <div className="live-draw-heading">
      <span className="live-kicker">{prizes.length} {prizes.length===1?"PREMIO":"PREMIOS"} · {raffle.ticket_count} NÚMEROS EMITIDOS</span>
      <h1>{raffle.title}</h1>
+     {isSimulation&&<div className="draw-simulation-banner" role="note">SIMULACIÓN · SIN VALIDEZ OFICIAL · NO HAY ENTREGA DE PREMIOS</div>}
      <p>{session?pool.length:soldCount} números vendidos participan · {confirmed.length} de {prizes.length} premios confirmados.</p>
     </div>
     <div className="live-prize-identity" aria-live="polite">
@@ -169,7 +171,7 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
     </button>
     <div className="live-draw-controls">
      <div><Fingerprint size={18}/><span>Los ganadores quedan fijados una sola vez en Neon. Ningún número puede ganar dos premios.</span></div>
-     {phase==="ready"&&<button type="button" className="primary-button" disabled={!enabled} onClick={action}>Iniciar sorteo <Play size={16}/></button>}
+     {phase==="ready"&&<button type="button" className="primary-button" disabled={!enabled} onClick={action}>{isSimulation?"Simular sorteo":"Iniciar sorteo"} <Play size={16}/></button>}
      {phase==="idle"&&<button type="button" className="primary-button" disabled={!enabled} onClick={action}>Sortear {orderLabel(current?.ordinal||1)} <Play size={16}/></button>}
      {phase==="spinning"&&<button type="button" className="primary-button" disabled={!enabled} onClick={action}>Detener <Pause size={16}/></button>}
     </div>
@@ -178,7 +180,7 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
    <aside className="live-draw-aside">
     <div className="live-draw-sidehead">
      <span className="live-kicker">CONTROL DEL SORTEO</span><h2>Premios y resultados</h2>
-     <p>Los premios se revelan en orden y se publican individualmente después de confirmarlos.</p>
+     <p>{isSimulation?"Los resultados se publican como simulados en esta campaña de prueba.":"Los premios se revelan en orden y se publican individualmente después de confirmarlos."}</p>
     </div>
     <div className="live-draw-numbers">
      <div><small>Vendidos</small><strong>{session?pool.length:soldCount}</strong></div>
@@ -210,15 +212,16 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
      <p>{session?"Los resultados siguientes permanecen ocultos hasta detener cada animación.":"Solo los números vendidos participan de la selección."}</p></div>}
     {phase==="revealed"&&<button type="button" className="primary-button wide live-confirm-prize"
      onClick={()=>void confirm()} disabled={busy}>Confirmar {orderLabel(current?.ordinal||1)} <CheckCircle2 size={17}/></button>}
+    {phase==="ready"&&!isSimulation&&<label className="draw-authorization-check"><input type="checkbox" checked={authorizationConfirmed} onChange={e=>setAuthorizationConfirmed(e.target.checked)}/><span>Confirmo que el Club cuenta con autorización vigente del IPRA y autorización expresa para esta modalidad de sorteo digital. Esta declaración se registrará en la auditoría.</span></label>}
     {phase==="ready"&&!readyToStart&&<div className="live-draw-warning"><CircleAlert size={18}/><div>
-     <strong>Aún no puede iniciarse</strong><p>Necesitás cerrar el bono, llegar a la fecha, contar con autorización expresa del IPRA, resolver reservas y tener al menos un número vendido por premio.</p>
+     <strong>Aún no puede iniciarse</strong><p>{isSimulation?"Cerrá el bono, resolvé las reservas pendientes y asegurate de tener al menos un número vendido por premio.":"Cerrá el bono, esperá la fecha prevista, confirmá la autorización vigente, resolvé las reservas y asegurate de tener al menos un número vendido por premio."}</p>
      <Link href={"/admin/rifas/"+raffle.id}>Revisar bono y premios</Link>
     </div></div>}
     <div className="live-draw-divider"/>
     <dl className="live-draw-fields">
      <div><dt>Fecha prevista</dt><dd>{dateAR(raffle.draw_at)}</dd></div>
      <div><dt>Bono</dt><dd>{raffle.status==="closed"?"Cerrada":raffle.status==="draft"?"Borrador":"Publicada"}</dd></div>
-     <div><dt>Permiso digital</dt><dd>{raffle.digital_draw_approval_ref||"Pendiente de IPRA"}</dd></div>
+     <div><dt>Modalidad</dt><dd>{isSimulation?"Simulación sin validez oficial":"Sorteo real"}</dd></div>
      {session&&<div><dt>Inicio de sesión</dt><dd>{new Date(session.started_at).toLocaleString("es-AR")}</dd></div>}
     </dl>
     <div className="live-draw-divider"/>
