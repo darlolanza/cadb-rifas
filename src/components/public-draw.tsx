@@ -15,7 +15,7 @@ export function PublicDrawSection({raffle,prizes=[]}:{raffle:Raffle;prizes?:Publ
   <div className="public-prize-list">
    {prizes.map(prize=><div className={"public-prize-item "+(prize.status==="confirmed"?"won":"waiting")} key={prize.ordinal}>
     <span className="public-prize-rank">{prize.ordinal}º</span>
-    <div className="public-prize-info"><strong>{prize.title}</strong>{prize.description&&<small>{prize.description}</small>}
+    <div className="public-prize-info">{prize.image_url&&<img className="public-result-prize-photo" src={prize.image_url} alt="" loading="lazy" width={56} height={56}/>}<strong>{prize.title}</strong>{prize.description&&<small>{prize.description}</small>}
       <span>{prize.status==="confirmed"?"Resultado confirmado":"Pendiente de resultado"}</span></div>
     <div className="public-prize-winner">{prize.status==="confirmed"&&prize.winner_number!==null?
       <><CheckCircle2 size={13}/>{padded(prize.winner_number,raffle.ticket_count)}</>:
