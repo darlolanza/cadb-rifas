@@ -124,9 +124,12 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
                 <h1>{raffle.title}</h1>
               </div>
               <div className="campaign-hero-bottom">
-                <a className="overlay-label prize-shortcut" href="#informacion-campania" aria-label={`Ver información y condiciones: ${raffle.prize}`}>
+                <a className="overlay-label prize-shortcut" href="#informacion-campania" aria-label={isSale?"Ver producto, retiro y condiciones":`Ver los ${prizes.length||1} premios y condiciones`}>
                   {isSale?<Ticket size={15} aria-hidden="true"/>:<Trophy size={15} aria-hidden="true"/>}
-                  <span>{raffle.prize}</span><ArrowDown size={13} aria-hidden="true"/>
+                  {!isSale&&prizes.length>0?<span className="hero-prize-preview">
+                    {prizes.slice(0,3).map(p=><span key={p.ordinal} className="hero-prize-line"><b>{p.ordinal}º</b> <span>{p.title}</span></span>)}
+                    {prizes.length>3&&<span className="hero-prize-more">+ {prizes.length-3} {prizes.length-3===1?"premio más":"premios más"} · Ver todos</span>}
+                  </span>:<span>{raffle.prize}</span>}<ArrowDown size={13} aria-hidden="true"/>
                 </a>
                 {!isClosed&&available>0&&<a className="primary-button campaign-choose" href="#numeros">{isSale?"Elegir productos":"Elegir números"}<ArrowDown size={19} aria-hidden="true"/></a>}
               </div>
@@ -155,7 +158,10 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
           </section>
           <section className="legal-section" id="informacion-campania" tabIndex={-1}><h3>{isSale?"Producto, retiro y condiciones":"Premios y condiciones del sorteo"}</h3>
             {!isSale&&<p><strong>Autorización:</strong> {raffle.permit_ref || "Pendiente"}</p>}
-            {isSale||!prizes.length?<p><strong>{isSale?"Producto":"Premio"}:</strong> {raffle.prize}</p>:<ol className="campaign-prize-details">{prizes.map(prize=><li key={prize.ordinal}><strong>{prize.title}</strong>{prize.description&&<p>{prize.description}</p>}</li>)}</ol>}
+            {isSale||!prizes.length?<p><strong>{isSale?"Producto":"Premio"}:</strong> {raffle.prize}</p>:<ol className="campaign-prize-details">{prizes.map(prize=><li key={prize.ordinal}>
+              {prize.image_url&&<img src={prize.image_url} alt="" loading="lazy" width={80} height={80}/>}
+              <div className="campaign-prize-copy"><small>PREMIO {prize.ordinal}</small><strong>{prize.title}</strong>{prize.description&&<p>{prize.description}</p>}</div>
+            </li>)}</ol>}
             {isSale&&<p className="pickup-information"><strong>¿Dónde y cuándo retirar?</strong><span>{raffle.pickup_details}</span></p>}
             <p><strong>Condiciones:</strong> {raffle.terms || "Consultá las condiciones con el organizador."}</p></section>
         </div>
