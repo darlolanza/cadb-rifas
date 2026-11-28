@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import Link from "next/link";
 import { PublicDrawSection } from "@/components/public-draw";
-import { AlertCircle, ArrowLeft, ArrowRight, Check, Clock3, Copy, Info, LockKeyhole, RefreshCcw, ShieldCheck, Ticket, Trophy, X } from "lucide-react";
+import { AlertCircle, ArrowDown, ArrowLeft, ArrowRight, Check, Clock3, Copy, Info, LockKeyhole, RefreshCcw, ShieldCheck, Ticket, Trophy, X } from "lucide-react";
 import type { PublicRaffle, PublicPrize, Ticket as TicketType } from "@/lib/types";
 import { dateAR, demoMode, money, padded } from "@/lib/format";
 
@@ -85,25 +85,34 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
     finally {busyRef.current=false;setBusy(false);}
   }
   return <>
-    <div className="public-surface">
+    <div className="public-surface campaign-detail">
       <div className="container breadcrumb"><Link href="/"><ArrowLeft size={15}/> Todos los bonos</Link><span>/</span><span>{raffle.title}</span></div>
-      <div className="container public-title-row">
-        <div><div className="eyebrow gold-text">CLUB DE AMIGOS DEL BASKET <span className="eyebrow-dash"/> {isSale?"VENTA SOLIDARIA":"BONO CONTRIBUCIÓN"}</div><h1>{raffle.title}</h1><p>{raffle.summary}</p></div>
-        <span className="small-outline-chip"><ShieldCheck size={15}/> Organiza el Club</span>
-      </div>
       <div className="container raffle-layout">
         <div className="raffle-main">
-          <div className="detail-hero">
-            {raffle.image_url ? <img src={raffle.image_url} alt={raffle.prize}/> : <div className="detail-ball"><span className="detail-ball-label">JUGAMOS<br/>TODOS</span><div className="detail-ball-shape"/></div>}
-            <span className="overlay-label">{isSale?<Ticket size={15}/>:<Trophy size={15}/>} {raffle.prize}</span>
-          </div>
-          <div className="detail-stats">
-            <div><small>{isSale?"PRECIO POR UNIDAD":"VALOR POR NÚMERO"}</small><strong>{money(raffle.price_cents)}</strong></div>
-            {!isSale&&<div><small>FECHA DEL SORTEO</small><strong>{dateAR(raffle.draw_at)}</strong></div>}
-            <div><small>{isSale?"UNIDADES DISPONIBLES INICIALES":"NÚMEROS TOTALES"}</small><strong>{raffle.ticket_count}</strong></div>
+          <div className="campaign-overview">
+            <header className="detail-hero">
+              {raffle.image_url ? <img src={raffle.image_url} alt={raffle.prize}/> : <div className="detail-ball" aria-hidden="true"><span className="detail-ball-label">JUGAMOS<br/>TODOS</span><div className="detail-ball-shape"/></div>}
+              <div className="campaign-title-block">
+                <div className="eyebrow">{isSale?"VENTA SOLIDARIA":"BONO CONTRIBUCIÓN"}</div>
+                <h1>{raffle.title}</h1>
+              </div>
+              <div className="campaign-hero-bottom">
+                <span className="overlay-label">{isSale?<Ticket size={15}/>:<Trophy size={15}/>} {raffle.prize}</span>
+                {!isClosed&&available>0&&<a className="primary-button campaign-choose" href="#numeros">{isSale?"Elegir productos":"Elegir números"}<ArrowDown size={19} aria-hidden="true"/></a>}
+              </div>
+            </header>
+            <div className={`detail-stats${isSale?" detail-stats--sale":""}`}>
+              <div><small>{isSale?"PRECIO POR UNIDAD":"VALOR POR NÚMERO"}</small><strong>{money(raffle.price_cents)}</strong></div>
+              {!isSale&&<div><small>FECHA DEL SORTEO</small><strong>{dateAR(raffle.draw_at)}</strong></div>}
+              <div className="detail-stat-secondary"><small>{isSale?"UNIDADES TOTALES":"NÚMEROS TOTALES"}</small><strong>{raffle.ticket_count.toLocaleString("es-AR")}</strong></div>
+            </div>
+            <div className="campaign-intro">
+              <p>{raffle.summary}</p>
+              <span className="small-outline-chip"><ShieldCheck size={15}/> Organiza el Club</span>
+            </div>
           </div>
           <section className="story-section"><div className="section-kicker"><span/> {isSale?"PRODUCTOS QUE SUMAN":"UNA CAUSA PARA COMPARTIR"}</div><h2>{isSale?<>Tu compra<br/><em>ayuda al Club.</em></>:<>Tu participación<br/><em>hace la diferencia.</em></>}</h2><p>{raffle.description}</p></section>
-          <section className="number-section" id="numeros">
+          <section className="number-section" id="numeros" tabIndex={-1}>
             <div className="section-kicker"><span/> {isSale?"SELECCIONÁ TUS UNIDADES":"SELECCIONÁ TUS NÚMEROS"}</div>
             <div className="num-header"><div><h2>{isSale?"Elegí tus promociones.":"Elegí tu suerte."}</h2><p>{isSale?"Cada número identifica una unidad de la promoción. Seleccioná tantas como quieras.":"Los números en amarillo están disponibles para seleccionar."}</p></div><button type="button" className="refresh-btn" onClick={()=>void refresh()}><RefreshCcw size={16}/> Actualizar</button></div>
             <div className="number-summary"><div><strong>{sold}</strong><small>{isSale?"Unidades vendidas":"Vendidos"}</small></div><div><strong>{reserved}</strong><small>Reservados</small></div><div><strong>{available}</strong><small>Disponibles</small></div></div>
