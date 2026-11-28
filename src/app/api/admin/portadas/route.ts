@@ -9,10 +9,12 @@ export async function POST(request: Request) {
   if (demoMode() || !(await guard())) return fail("No autorizado", 401);
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
-  if (!(file instanceof File) || !types[file.type] || file.size < 1 || file.size > 250*1024) return fail("La portada debe estar optimizada a WebP y pesar hasta 250 KB");
+  const isPrize=form?.get("purpose")==="prize";
+  const maxBytes=(isPrize?100:250)*1024;
+  if (!(file instanceof File) || !types[file.type] || file.size < 1 || file.size > maxBytes) return fail(isPrize?"La foto del premio debe estar optimizada a WebP y pesar hasta 100 KB":"La portada debe estar optimizada a WebP y pesar hasta 250 KB");
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!matchesFileSignature(bytes, file.type)) return fail("La imagen no coincide con el formato seleccionado");
-  const key = `${form?.get("purpose")==="prize"?"prize-":""}${randomUUID()}.${types[file.type]}`;
+  const key = `${isPrize?"prize-":""}${randomUUID()}.${types[file.type]}`;
   const db = adminDb();
   const { error } = await db.storage.from("portadas-rifas").upload(key,bytes,{contentType:file.type});
   if (error) return fail("No se pudo subir la foto",500);
