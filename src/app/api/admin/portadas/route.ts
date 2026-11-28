@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   if (!(file instanceof File) || !types[file.type] || file.size < 1 || file.size > 250*1024) return fail("La portada debe estar optimizada a WebP y pesar hasta 250 KB");
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!matchesFileSignature(bytes, file.type)) return fail("La imagen no coincide con el formato seleccionado");
-  const key = `${randomUUID()}.${types[file.type]}`;
+  const key = `${form?.get("purpose")==="prize"?"prize-":""}${randomUUID()}.${types[file.type]}`;
   const db = adminDb();
   const { error } = await db.storage.from("portadas-rifas").upload(key,bytes,{contentType:file.type});
   if (error) return fail("No se pudo subir la foto",500);
