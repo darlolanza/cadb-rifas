@@ -16,6 +16,8 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
   const [prizes,setPrizes] = useState<PublicPrize[]>(initial.prizes||[]);
   const [selected, setSelected] = useState<number[]>([]);
   const [conflicts,setConflicts]=useState<number[]>([]);
+  const [gridVisible,setGridVisible]=useState(false);
+  const [checkoutReached,setCheckoutReached]=useState(false);
   const selectedRef=useRef<number[]>([]);
   const busyRef=useRef(false);
   const widgetRef=useRef<string|undefined>(undefined);
@@ -33,6 +35,31 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
   const reserved = tickets.filter(t=>t.status==="reserved").length;
   const available = tickets.filter(t=>t.status==="available").length;
   const max = raffle.ticket_count;
+  const selectionLabel = `${selected.length} ${isSale?(selected.length===1?"unidad seleccionada":"unidades seleccionadas"):(selected.length===1?"número seleccionado":"números seleccionados")}`;
+  const selectionTotal=money(selected.length * raffle.price_cents);
+  const mobileSelectionVisible=!isClosed&&!checkoutReached&&(gridVisible||selected.length>0||conflicts.length>0);
+  useEffect(()=>{
+    if(isClosed)return;
+    let frame=0;
+    const update=()=>{
+      frame=0;
+      if(!window.matchMedia("(max-width:700px)").matches){setGridVisible(false);setCheckoutReached(false);return;}
+      const grid=document.getElementById("numeros")?.getBoundingClientRect();
+      const checkout=document.getElementById("datos-reserva")?.getBoundingClientRect();
+      const limit=Math.max(0,window.innerHeight-125);
+      setGridVisible(!!grid&&grid.top<limit&&grid.bottom>0);
+      setCheckoutReached(!!checkout&&checkout.top<limit);
+    };
+    const schedule=()=>{if(!frame)frame=window.requestAnimationFrame(update);};
+    update();
+    window.addEventListener("scroll",schedule,{passive:true});
+    window.addEventListener("resize",schedule);
+    return ()=>{window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);if(frame)window.cancelAnimationFrame(frame);};
+  },[isClosed]);
+  function continueToCheckout(){
+    const target=document.getElementById("datos-reserva");
+    if(target){target.focus({preventScroll:true});target.scrollIntoView({block:"start"});}
+  }
   async function refresh(force=false) {
     if(busyRef.current&&!force)return [] as number[];
     const sequence=++refreshSequence.current;
@@ -85,7 +112,7 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
     finally {busyRef.current=false;setBusy(false);}
   }
   return <>
-    <div className="public-surface campaign-detail">
+    <div className={`public-surface campaign-detail${mobileSelectionVisible?" has-mobile-selection":""}`}>
       <div className="container breadcrumb"><Link href="/"><ArrowLeft size={15}/> Todos los bonos</Link><span>/</span><span>{raffle.title}</span></div>
       <div className="container raffle-layout">
         <div className="raffle-main">
@@ -135,11 +162,17 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
         <aside className="buy-aside" id="reservar">
           {isClosed && !isSale && <PublicDrawSection raffle={raffle} prizes={prizes}/>}
           {!isClosed && <>
-          <div className="buy-card"><div className="buy-card-top"><div className="eyebrow gold-text">{isSale?"PEDIDO ONLINE":"RESERVA ONLINE"}</div><h2>Tu selección.</h2><p>{isSale?"Seleccioná tus promociones, reservá las unidades y transferí al CBU del Club.":"Reservá tus números y transferí al CBU del Club."}</p></div>
+          <div className="buy-card" id="datos-reserva" tabIndex={-1}><div className="buy-card-top"><div className="eyebrow gold-text">{isSale?"PEDIDO ONLINE":"RESERVA ONLINE"}</div><h2>Tu selección.</h2><p>{isSale?"Seleccioná tus promociones, reservá las unidades y transferí al CBU del Club.":"Reservá tus números y transferí al CBU del Club."}</p></div>
             {conflicts.length>0&&<section role="alert" style={{margin:"0 20px 14px",border:"1px solid #e4c574",background:"#fffaf0",borderRadius:8,padding:14,color:"#29241b"}}><div style={{display:"flex",gap:9,alignItems:"flex-start"}}><AlertCircle size={20} style={{flexShrink:0,color:"#966a10"}}/><div><strong>{conflicts.length===1?"Un número dejó de estar disponible":"Algunos números dejaron de estar disponibles"}</strong><p style={{margin:"6px 0 10px",fontSize:12,lineHeight:1.5}}>{selected.length?"Conservamos el resto de tu selección y tus datos. Revisá el nuevo importe antes de reservar.":"Elegí otros números para continuar. Conservamos tus datos."}</p></div></div><div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:10}}>{conflicts.map(n=><span key={n} style={{background:"#fce8e8",color:"#a61c1c",padding:"5px 9px",borderRadius:4,textDecoration:"line-through",fontWeight:700}}>{padded(n,max)}</span>)}{selected.map(n=><span key={n} style={{background:"#fff0be",padding:"5px 9px",borderRadius:4,fontWeight:700}}>{padded(n,max)}</span>)}</div><button type="button" className="outline-button wide" onClick={()=>{setConflicts([]);if(!selected.length)document.getElementById("numeros")?.scrollIntoView({block:"start",behavior:"smooth"});}}>{selected.length?"Continuar con mi selección":"Elegir otros números"}</button></section>}
             <div className="selection-display">{selected.length ? <div className="selected-list">{selected.map(n=><button key={n} onClick={()=>toggle(n)} type="button">{padded(n,max)} <X size={13}/></button>)}</div> : <div className="no-selection"><Ticket size={30}/><span>{isSale?"Todavía no elegiste productos":"Todavía no elegiste números"}</span><a href="#numeros">{isSale?"Ver promociones disponibles":"Ver números disponibles"} <ArrowRight size={14}/></a></div>}</div>
             <div className="order-total"><span>{selected.length} {isSale?(selected.length===1?"unidad":"unidades"):(selected.length===1?"número":"números")}</span><strong>{money(selected.length * raffle.price_cents)}</strong></div>
             <form onSubmit={reserve} className="buy-form"><div className="form-head">TUS DATOS</div>
+              <h2 className="mobile-checkout-heading">Tus datos.</h2>
+              <div className="mobile-checkout-summary">
+                <div className="mobile-checkout-summary-top"><span>{selected.length?selectionLabel:isSale?"Todavía no elegiste productos":"Todavía no elegiste números"}</span><strong>{selectionTotal}</strong></div>
+                {selected.length>0&&<div className="mobile-checkout-numbers">{selected.map(n=><span key={n}>{padded(n,max)}</span>)}</div>}
+                <a href="#numeros">{selected.length?"Editar selección":isSale?"Elegir productos":"Elegir números"} <ArrowRight size={14} aria-hidden="true"/></a>
+              </div>
               <label>Nombre y apellido<input required autoComplete="name" minLength={3} maxLength={120} placeholder="Tu nombre completo" value={name} onChange={e=>setName(e.target.value)}/></label>
               <label>Correo electrónico<input required autoComplete="email" type="email" placeholder="nombre@correo.com" value={email} onChange={e=>setEmail(e.target.value)}/></label>
               <label>WhatsApp<input required autoComplete="tel" type="tel" minLength={7} placeholder="+54 9 ..." value={phone} onChange={e=>setPhone(e.target.value)}/></label>
@@ -156,6 +189,16 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
           </>}
         </aside>
       </div>
+      {mobileSelectionVisible&&<section className="mobile-selection-bar" aria-label="Tu selección">
+        {selected.length>0&&<div className="mobile-selection-chips" aria-label={isSale?"Unidades seleccionadas":"Números seleccionados"}>
+          {selected.map(n=><button key={n} type="button" disabled={busy} aria-label={`Quitar ${isSale?"unidad":"número"} ${padded(n,max)}`} onClick={()=>toggle(n)}>{padded(n,max)}<X size={13} aria-hidden="true"/></button>)}
+        </div>}
+        {conflicts.length>0&&<p className="mobile-selection-notice" role="status">Revisá tu selección: hay números que dejaron de estar disponibles.</p>}
+        <div className="mobile-selection-main">
+          <div className="mobile-selection-total" aria-live="polite" aria-atomic="true"><span>{selected.length?selectionLabel:isSale?"Todavía no elegiste productos":"Todavía no elegiste números"}</span><strong>{selectionTotal}</strong></div>
+          <button type="button" className="primary-button" disabled={busy||(!selected.length&&!conflicts.length)} onClick={continueToCheckout}>{conflicts.length?"Revisar":"Continuar"}<ArrowRight size={17} aria-hidden="true"/></button>
+        </div>
+      </section>}
     </div>
   </>;
 }
