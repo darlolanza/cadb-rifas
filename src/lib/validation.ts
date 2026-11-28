@@ -36,3 +36,18 @@ export const bankSchema = z.object({
   whatsapp: z.string().trim().max(35),
   instructions: z.string().trim().max(1200)
 });
+
+export const prizeDraftSchema=z.object({
+  title:z.string().trim().min(2).max(160),
+  description:z.string().trim().max(1200),
+  image_url:z.string().url().max(1200).nullable().optional()
+});
+export const prizeListSchema=z.array(prizeDraftSchema).min(1).max(50);
+export function isOwnedPrizeImage(value:string|null|undefined,endpoint:string|undefined){
+  if(!value)return true;
+  try{
+    if(!endpoint)return false;
+    const url=new URL(value), base=new URL(endpoint);
+    return url.protocol==="https:"&&url.origin===base.origin&&!url.username&&!url.password&&!url.search&&!url.hash&&/^\/portadas-rifas\/prize-[0-9a-f-]{36}\.webp$/.test(url.pathname);
+  }catch{return false;}
+}
