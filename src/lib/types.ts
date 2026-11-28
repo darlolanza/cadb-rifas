@@ -25,16 +25,16 @@ export type PublicDraw = {
   algorithm:string;started_at:string;confirmed_at:string;
 };
 export type RafflePrize = {
-  id:string;raffle_id:string;ordinal:number;title:string;description:string;
+  id:string;raffle_id:string;ordinal:number;title:string;description:string;image_url?:string|null;
   status:"pending"|"revealed"|"confirmed";winner_number:number|null;
   revealed_at:string|null;confirmed_at:string|null;
 };
 export type PublicPrize = {
-  ordinal:number;title:string;description:string;
+  ordinal:number;title:string;description:string;image_url?:string|null;
   status:"pending"|"confirmed";winner_number:number|null;confirmed_at:string|null;
 };
 export type DrawStagePrize = {
-  ordinal:number;title:string;description:string;
+  ordinal:number;title:string;description:string;image_url?:string|null;
   status:"pending"|"revealed"|"confirmed";winner_number:number|null;confirmed_at:string|null;
 };
 export type DrawStageSession = {
