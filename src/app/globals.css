@@ -537,6 +537,14 @@
 .campaign-hero-bottom{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:flex-end;flex-wrap:wrap;gap:10px;width:100%;padding:16px}
 .campaign-hero-bottom .overlay-label{position:static;max-width:100%;min-width:0;flex:0 1 auto;margin-right:auto;overflow-wrap:anywhere;line-height:1.4}
 .campaign-hero-bottom .overlay-label svg,.campaign-choose svg{flex-shrink:0}
+.campaign-hero-bottom .prize-shortcut{min-height:44px;cursor:pointer;border:1px solid transparent;transition:background .15s}
+.prize-shortcut:hover{background:#fff5d8}
+.prize-shortcut:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.prize-shortcut span{min-width:0;overflow-wrap:anywhere}
+.campaign-detail .legal-section{scroll-margin-top:20px}
+.campaign-prize-details{padding-left:20px;margin:12px 0 18px;color:#333;font-size:13px;line-height:1.5}
+.campaign-prize-details li+li{margin-top:10px}
+.campaign-prize-details p{margin:3px 0 0;overflow-wrap:anywhere}
 .campaign-choose.primary-button{margin-left:auto;min-height:48px;max-width:100%;gap:12px;line-height:1.25;border:1px solid var(--black);box-shadow:0 2px 12px #0003;text-align:center}
 .campaign-choose:focus-visible{outline:3px solid white;outline-offset:3px;box-shadow:0 0 0 6px var(--black)}
 .campaign-overview .detail-stats{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.65fr);margin-top:12px;overflow:hidden}
@@ -553,18 +561,22 @@
 .campaign-detail .story-section{padding-top:40px}
 .campaign-detail .number-section{scroll-margin-top:20px}
 @media(max-width:700px){
-  .campaign-detail .raffle-layout{margin-top:16px}
+  .campaign-detail .breadcrumb{padding-top:16px;gap:8px}
+  .campaign-detail .raffle-layout{margin-top:12px}
   .campaign-overview{width:100%;order:1}
-  .campaign-overview .detail-hero{min-height:320px;gap:86px}
-  .campaign-title-block{padding:14px 17px 16px;max-width:calc(100% - 16px)}
+  .campaign-overview .detail-hero{min-height:300px;gap:112px}
+  .campaign-title-block{padding:10px 14px 12px;max-width:calc(100% - 16px)}
   .campaign-title-block .eyebrow{font-size:9px}
-  .campaign-title-block h1{font-size:clamp(27px,8vw,40px)}
-  .campaign-hero-bottom{padding:12px;gap:8px}
-  .campaign-hero-bottom .overlay-label{font-size:11px;padding:9px 11px}
-  .campaign-choose.primary-button{font-size:13px;padding:12px 15px}
+  .campaign-title-block h1{font-size:clamp(23px,6.8vw,36px);line-height:1.05;margin-top:5px}
+  .campaign-hero-bottom{padding:10px;gap:8px;flex-wrap:nowrap;align-items:stretch;justify-content:space-between}
+  .campaign-hero-bottom .overlay-label{flex:0 1 auto;font-size:11px;padding:8px 9px;gap:6px;min-width:0;margin-right:auto;line-height:1.3}
+  .campaign-hero-bottom .overlay-label:not(:only-child){flex:1 1 0}
+  .campaign-choose.primary-button{flex:0 1 auto;min-width:0;max-width:49%;min-height:44px;font-size:12px;padding:9px 11px;gap:7px;margin-left:0}
+  .campaign-choose.primary-button svg{width:16px;height:16px}
   .campaign-overview .detail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .campaign-overview .detail-stats>div{padding:14px 12px}
-  .campaign-overview .detail-stats strong{font-size:clamp(19px,5.5vw,25px)}
+  .campaign-overview .detail-stats{margin-top:9px}
+  .campaign-overview .detail-stats>div{padding:10px 11px;justify-content:flex-start;gap:4px}
+  .campaign-overview .detail-stats strong{font-size:clamp(19px,5vw,24px)}
   .campaign-overview .detail-stats>div:nth-child(2){border-right:0}
   .campaign-overview .detail-stats:not(.detail-stats--sale) .detail-stat-secondary{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;border-top:1px solid #ecece8}
   .campaign-overview .detail-stats .detail-stat-secondary strong{font-size:16px}
@@ -572,4 +584,9 @@
   .campaign-intro{margin-top:14px}
   .campaign-detail .story-section{padding-top:30px}
 }
-@media(prefers-reduced-motion:reduce){html:has(.campaign-detail){scroll-behavior:auto}.campaign-choose.primary-button{transition:none}}
+@media(max-width:360px){
+  .campaign-overview .detail-hero{min-height:290px;gap:100px}
+  .campaign-hero-bottom{padding:8px;gap:6px}
+  .campaign-hero-bottom .overlay-label,.campaign-choose.primary-button{padding:8px;font-size:11px;gap:5px}
+}
+@media(prefers-reduced-motion:reduce){html:has(.campaign-detail){scroll-behavior:auto}.campaign-choose.primary-button,.prize-shortcut{transition:none}}
