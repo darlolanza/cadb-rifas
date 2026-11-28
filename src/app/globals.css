@@ -523,3 +523,53 @@
 .pickup-confirmed-details span{white-space:pre-line;overflow-wrap:anywhere}
 .pickup-confirmed-box small{font-size:12px;line-height:1.6;color:#43674d}
 @media(max-width:650px){.campaign-mode-options{grid-template-columns:1fr}}
+
+/* Cabecera de campañas públicas: jerarquía editorial y acceso a la selección. */
+.campaign-detail .breadcrumb{flex-wrap:wrap;overflow-wrap:anywhere}
+.campaign-detail .raffle-layout{margin-top:24px}
+.campaign-overview{min-width:0}
+.campaign-overview .detail-hero{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:110px;height:auto;min-height:400px;isolation:isolate}
+.campaign-overview .detail-hero>img{position:absolute;inset:0;z-index:-1}
+.campaign-overview .detail-ball{z-index:-1}
+.campaign-title-block{position:relative;z-index:1;background:var(--gold);color:var(--black);padding:18px 24px 20px;max-width:calc(100% - 22px);border-radius:0 0 8px 0}
+.campaign-title-block .eyebrow{color:var(--black);font-size:10px;letter-spacing:.12em}
+.campaign-title-block h1{font-size:clamp(30px,3.5vw,54px);line-height:1.04;letter-spacing:-.055em;margin:8px 0 0;font-weight:800;overflow-wrap:anywhere}
+.campaign-hero-bottom{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:flex-end;flex-wrap:wrap;gap:10px;width:100%;padding:16px}
+.campaign-hero-bottom .overlay-label{position:static;max-width:100%;min-width:0;flex:0 1 auto;margin-right:auto;overflow-wrap:anywhere;line-height:1.4}
+.campaign-hero-bottom .overlay-label svg,.campaign-choose svg{flex-shrink:0}
+.campaign-choose.primary-button{margin-left:auto;min-height:48px;max-width:100%;gap:12px;line-height:1.25;border:1px solid var(--black);box-shadow:0 2px 12px #0003;text-align:center}
+.campaign-choose:focus-visible{outline:3px solid white;outline-offset:3px;box-shadow:0 0 0 6px var(--black)}
+.campaign-overview .detail-stats{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.65fr);margin-top:12px;overflow:hidden}
+.campaign-overview .detail-stats--sale{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.campaign-overview .detail-stats>div{min-width:0;justify-content:center;padding:18px 16px;gap:6px}
+.campaign-overview .detail-stats small{font-size:10px;color:#555;letter-spacing:.07em;line-height:1.4}
+.campaign-overview .detail-stats strong{font-size:clamp(20px,2.1vw,29px);line-height:1.15;letter-spacing:-.045em;overflow-wrap:anywhere}
+.campaign-overview .detail-stats .detail-stat-secondary{background:#f8f7f3}
+.campaign-overview .detail-stats .detail-stat-secondary strong{font-size:17px;font-weight:700;letter-spacing:-.015em}
+.campaign-overview .detail-stats .detail-stat-secondary small{font-size:9px;letter-spacing:.05em}
+.campaign-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:18px}
+.campaign-intro p{font-size:14px;line-height:1.65;color:#666;margin:0;overflow-wrap:anywhere}
+.campaign-intro .small-outline-chip{flex-shrink:0}
+.campaign-detail .story-section{padding-top:40px}
+.campaign-detail .number-section{scroll-margin-top:20px}
+@media(max-width:700px){
+  .campaign-detail .raffle-layout{margin-top:16px}
+  .campaign-overview{width:100%;order:1}
+  .campaign-overview .detail-hero{min-height:320px;gap:86px}
+  .campaign-title-block{padding:14px 17px 16px;max-width:calc(100% - 16px)}
+  .campaign-title-block .eyebrow{font-size:9px}
+  .campaign-title-block h1{font-size:clamp(27px,8vw,40px)}
+  .campaign-hero-bottom{padding:12px;gap:8px}
+  .campaign-hero-bottom .overlay-label{font-size:11px;padding:9px 11px}
+  .campaign-choose.primary-button{font-size:13px;padding:12px 15px}
+  .campaign-overview .detail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .campaign-overview .detail-stats>div{padding:14px 12px}
+  .campaign-overview .detail-stats strong{font-size:clamp(19px,5.5vw,25px)}
+  .campaign-overview .detail-stats>div:nth-child(2){border-right:0}
+  .campaign-overview .detail-stats:not(.detail-stats--sale) .detail-stat-secondary{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;border-top:1px solid #ecece8}
+  .campaign-overview .detail-stats .detail-stat-secondary strong{font-size:16px}
+  .campaign-overview .detail-stats--sale{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  .campaign-intro{margin-top:14px}
+  .campaign-detail .story-section{padding-top:30px}
+}
+@media(prefers-reduced-motion:reduce){html:has(.campaign-detail){scroll-behavior:auto}.campaign-choose.primary-button{transition:none}}
