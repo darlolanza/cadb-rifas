@@ -30,13 +30,13 @@ export default async function SorteosPage(){
       <span className={"status-badge "+(draw?.status==="confirmed"?"published":"draft")}>
        {draw?.status==="confirmed"?"Finalizado":draw?"En curso":"Sin sortear"}
       </span></div>
-     <h2>{raffle.title}</h2><p>{raffle.ticket_count} números emitidos · {prizeCount} {prizeCount===1?"premio":"premios"}</p>
+     <h2>{raffle.title}</h2>{raffle.is_test&&<p className="draw-simulation-label">PRUEBA · SIMULACIÓN</p>}<p>{raffle.ticket_count} números emitidos · {prizeCount} {prizeCount===1?"premio":"premios"}</p>
      <div className="managed-row"><span>Premios confirmados</span><strong>{confirmed} / {prizeCount}</strong></div>
      <div className="managed-row"><span>Estado del bono</span>
       <strong>{raffle.status==="draft"?"Borrador":raffle.status==="published"?"Publicada":"Cerrada"}</strong></div>
      <div className="managed-raffle-actions">
       <Link className="outline-button" href={"/admin/sorteos/"+raffle.id}>{draw?.status==="confirmed"?"Ver resultados":
-       draw?"Continuar sorteo":"Abrir sorteo"} <ArrowRight size={15}/></Link>
+       draw?(raffle.is_test?"Continuar simulación":"Continuar sorteo"):(raffle.is_test?"Simular sorteo":"Abrir sorteo")} <ArrowRight size={15}/></Link>
       {raffle.status==="draft"&&<Link className="outline-button" href={"/admin/rifas/"+raffle.id+"#premios"}>Configurar premios</Link>}
      </div>
     </article>;
