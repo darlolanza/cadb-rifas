@@ -12,7 +12,7 @@ const cols:Record<string,string[]>={
  raffles:["id","slug","title","summary","description","prize","mode","pickup_details","image_url","price_cents","ticket_count","draw_at","status","permit_ref","digital_draw_approval_ref","prizes_locked","terms","archived_at","is_test","created_at","updated_at"],
  raffle_draws:["raffle_id","provider","modality","rule_code","official_draw_id","official_result_url","extract_numbers","picked_position","picked_lottery_number","winning_ticket","status","verified_by","verified_at","created_at","updated_at"],
  raffle_live_draws:["raffle_id","status","eligible_numbers","winner_number","entropy_hex","algorithm","started_by","started_at","confirmed_by","confirmed_at"],
- raffle_prizes:["id","raffle_id","ordinal","title","description","winner_number","status","revealed_at","confirmed_by","confirmed_at","created_at"],
+ raffle_prizes:["id","raffle_id","ordinal","title","description","image_url","winner_number","status","revealed_at","confirmed_by","confirmed_at","created_at"],
  tickets:["id","raffle_id","number","status","reservation_id"],
  reservation_access_links:["id","reservation_id","token_hash","created_by","created_at"],
  reservations:["id","raffle_id","buyer_name","buyer_email","buyer_phone","numbers","amount_cents","token_hash","status","receipt_path","bank_snapshot","payment_reference","parent_reservation_id","created_at","confirmed_at","reviewed_at","reviewed_by"],
@@ -129,6 +129,11 @@ export function adminDb(){
      const a=args;
      await sql()`select public.review_reservation(${a.p_reservation_id}::uuid,${a.p_action},${a.p_payment_reference},${a.p_actor})`;
      return{data:null,error:null};
+    }
+    if(name==="create_draw_with_prizes"){
+      const a=args;
+      const r=await sql()`select public.create_cadb_draw_with_prizes(${a.p_actor},${JSON.stringify(a.p_raffle)}::jsonb,${JSON.stringify(a.p_prizes)}::jsonb) as result`;
+      return{data:r[0].result,error:null};
     }
     if(name==="save_raffle_prizes"){
       const a=args;
