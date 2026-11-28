@@ -622,3 +622,43 @@
   .campaign-detail .number-item{scroll-margin-bottom:145px}
   @media(max-width:360px){.mobile-selection-main .primary-button{padding-inline:12px}.mobile-selection-total>strong{font-size:20px}}
 }
+/* Catálogo de premios: previsualización y fotos opcionales. */
+.hero-prize-preview{display:flex;flex-direction:column;gap:4px;min-width:0}
+.hero-prize-line{display:flex;gap:5px;align-items:baseline;min-width:0}
+.hero-prize-line>b{flex:0 0 auto;color:#77570b}
+.hero-prize-line>span{overflow-wrap:anywhere}
+.hero-prize-more{font-size:10px;font-weight:750;text-decoration:underline;text-underline-offset:2px;color:#545454}
+.campaign-hero-bottom .prize-shortcut{max-width:min(100%,420px);align-self:flex-end}
+.campaign-prize-details{list-style:none;padding:0;margin:14px 0 20px;display:grid;gap:8px}
+.campaign-prize-details li{display:flex;align-items:flex-start;gap:12px;padding:12px;background:#fff;border:1px solid #e8e5dd;border-radius:6px;min-width:0}
+.campaign-prize-details li+li{margin:0}
+.campaign-prize-details li>img{flex:0 0 auto;width:80px;height:80px;object-fit:contain;background:#f7f6f2;border-radius:4px}
+.campaign-prize-copy{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+.campaign-prize-copy>small{font-size:10px;color:#80600d;font-weight:800;letter-spacing:.08em}
+.campaign-prize-copy>strong{font-size:15px}
+.public-result-prize-photo{width:56px;height:56px;object-fit:contain;background:#f7f6f2;border-radius:4px;margin-bottom:6px}
+.create-prizes{border-top:1px solid #e9e7e1;border-bottom:1px solid #e9e7e1;padding:18px 0;margin:4px 0 8px;min-width:0}
+.create-prizes h3{font-size:20px;margin:0 0 6px}
+.create-prizes>p{font-size:13px;line-height:1.5;color:#555;margin:0 0 14px}
+.prize-fields{min-width:0}
+.prize-fields-count{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#555;margin-bottom:12px}
+.prize-photo-item .prize-editor-fields{grid-template-columns:minmax(0,1fr);min-width:0}
+.prize-photo-field{display:flex;align-items:center;gap:12px;min-width:0}
+.prize-photo-preview{width:72px;height:72px;flex:0 0 72px;display:grid;place-items:center;background:#f7f6f2;color:#888;border:1px dashed #d8d4ca;border-radius:5px;overflow:hidden}
+.prize-photo-preview img{width:100%;height:100%;object-fit:contain}
+.prize-photo-controls{display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px;min-width:0}
+.prize-photo-controls small{width:100%;font-size:10px;color:#666}
+.prize-photo-controls .prize-photo-upload{position:relative;overflow:hidden;margin:0;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-direction:row}
+.prize-photo-upload input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;padding:0;margin:0}
+.prize-photo-upload:focus-within{outline:2px solid #202020;outline-offset:2px}
+.prize-add{margin-top:12px;min-height:42px}
+@media(max-width:700px){
+ .campaign-hero-bottom .prize-shortcut{max-width:none;align-self:stretch}
+ .hero-prize-preview{gap:3px}
+ .hero-prize-line>span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+ .hero-prize-more{font-size:10px}
+ .campaign-prize-details li>img{width:64px;height:64px}
+ .create-prizes .prize-editor-item{grid-template-columns:1fr}
+ .create-prizes .prize-editor-rank{flex-direction:row;align-items:baseline;gap:8px}
+ .create-prizes .prize-editor-actions{flex-direction:row;justify-content:flex-end}
+}
