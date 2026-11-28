@@ -590,3 +590,35 @@
   .campaign-hero-bottom .overlay-label,.campaign-choose.primary-button{padding:8px;font-size:11px;gap:5px}
 }
 @media(prefers-reduced-motion:reduce){html:has(.campaign-detail){scroll-behavior:auto}.campaign-choose.primary-button,.prize-shortcut{transition:none}}
+
+/* Reserva móvil: resumen persistente mientras se eligen números. */
+.mobile-selection-bar,.mobile-checkout-summary,.mobile-checkout-heading{display:none}
+@media(max-width:700px){
+  .campaign-detail.has-mobile-selection{padding-bottom:calc(154px + env(safe-area-inset-bottom,0px))}
+  .campaign-detail.has-mobile-selection .number-section{scroll-margin-bottom:150px}
+  .mobile-selection-bar{display:flex;flex-direction:column;gap:8px;position:fixed;z-index:15;left:0;right:0;bottom:0;background:#fff;color:#202020;border-top:1px solid #deded9;box-shadow:0 -6px 24px #00000012;padding:10px max(14px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+  .mobile-selection-main{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0}
+  .mobile-selection-total{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+  .mobile-selection-total>span{font-size:11px;font-weight:700;color:#555;line-height:1.3}
+  .mobile-selection-total>strong{font-size:23px;font-weight:800;letter-spacing:-.04em;line-height:1.12;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .mobile-selection-main .primary-button{flex:0 0 auto;min-height:46px;padding:11px 16px;gap:9px}
+  .mobile-selection-main .primary-button:disabled{background:#efeeeb;color:#666;border-color:#e5e4df;opacity:1}
+  .mobile-selection-chips{display:flex;align-items:center;gap:6px;overflow-x:auto;overscroll-behavior-inline:contain;padding:2px 1px;scrollbar-width:thin}
+  .mobile-selection-chips button{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:5px;min-height:36px;min-width:44px;padding:6px 9px;border:0;border-radius:4px;background:#202020;color:#f6ca4d;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+  .mobile-selection-notice{margin:0;color:#8a4d10;font-size:12px;font-weight:700;line-height:1.4}
+  .mobile-selection-bar button:focus-visible,.mobile-checkout-summary a:focus-visible{outline:2px solid #202020;outline-offset:2px}
+  .campaign-detail .buy-card>.buy-card-top,.campaign-detail .buy-card>.selection-display,.campaign-detail .buy-card>.order-total,.campaign-detail .buy-form>.form-head{display:none}
+  .campaign-detail .buy-card{scroll-margin-top:16px}
+  .campaign-detail .buy-card .mobile-checkout-heading{display:block;font-size:26px;line-height:1.15;margin:0 0 14px;letter-spacing:-.04em}
+  .mobile-checkout-summary{display:flex;flex-direction:column;gap:8px;background:#f8f6ef;border:1px solid #e8e4d8;border-radius:5px;padding:12px;margin-bottom:20px}
+  .mobile-checkout-summary-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .mobile-checkout-summary-top>span{font-size:12px;font-weight:700;color:#555}
+  .mobile-checkout-summary-top>strong{font-size:22px;letter-spacing:-.04em}
+  .mobile-checkout-numbers{display:flex;flex-wrap:wrap;gap:5px}
+  .mobile-checkout-numbers>span{background:#202020;color:#f6ca4d;border-radius:4px;padding:5px 8px;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+  .mobile-checkout-summary a{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;min-height:44px;font-size:12px;font-weight:800;color:#202020;text-decoration:underline;text-underline-offset:3px}
+  .campaign-detail .buy-form input:not([name="company"]){font-size:16px}
+  .campaign-detail:focus-within:has(.buy-form input:focus) .mobile-selection-bar{display:none}
+  .campaign-detail .number-item{scroll-margin-bottom:145px}
+  @media(max-width:360px){.mobile-selection-main .primary-button{padding-inline:12px}.mobile-selection-total>strong{font-size:20px}}
+}
