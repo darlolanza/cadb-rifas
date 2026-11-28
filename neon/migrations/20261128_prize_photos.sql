@@ -25,23 +25,12 @@ AS $function$
     IF jsonb_typeof(item.value)<>'object'
       OR length(trim(coalesce(item.value->>'title',''))) NOT BETWEEN 2 AND 160
       OR length(coalesce(item.value->>'description',''))>1200
-      OR (nullif(item.value->>'image_url','') IS NOT NULL AND (length(item.value->>'image_url')>1200 OR item.value->>'image_url' !~ '^https://[^/?#]+/portadas-rifas/prize-[0-9a-f-]{36}[.]webp
+      OR (nullif(item.value->>'image_url','') IS NOT NULL AND (length(item.value->>'image_url')>1200 OR item.value->>'image_url' !~ '^https://[^/?#]+/portadas-rifas/prize-[0-9a-f-]{36}[.]webp$'))
     THEN RAISE EXCEPTION 'Datos inválidos en el premio %',item.ordinality; END IF;
   END LOOP;
   DELETE FROM public.raffle_prizes WHERE raffle_id=p_raffle_id;
   INSERT INTO public.raffle_prizes(raffle_id,ordinal,title,description,image_url)
    SELECT p_raffle_id,ordinality::integer,trim(value->>'title'),trim(coalesce(value->>'description','')),nullif(value->>'image_url','')
-   FROM jsonb_array_elements(p_prizes) WITH ORDINALITY;
-  UPDATE public.raffles SET prize=trim(p_prizes->0->>'title') WHERE id=p_raffle_id;
-  INSERT INTO public.audit_log(actor_id,action,entity_id,metadata)
-   VALUES(p_actor,'raffle_prizes_saved',p_raffle_id,jsonb_build_object('prize_count',count_prizes));
-  RETURN count_prizes;
- END; $function$))
-    THEN RAISE EXCEPTION 'Datos inválidos en el premio %',item.ordinality; END IF;
-  END LOOP;
-  DELETE FROM public.raffle_prizes WHERE raffle_id=p_raffle_id;
-  INSERT INTO public.raffle_prizes(raffle_id,ordinal,title,description)
-   SELECT p_raffle_id,ordinality::integer,trim(value->>'title'),trim(coalesce(value->>'description',''))
    FROM jsonb_array_elements(p_prizes) WITH ORDINALITY;
   UPDATE public.raffles SET prize=trim(p_prizes->0->>'title') WHERE id=p_raffle_id;
   INSERT INTO public.audit_log(actor_id,action,entity_id,metadata)
