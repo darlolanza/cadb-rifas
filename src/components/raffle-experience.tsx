@@ -97,7 +97,10 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
                 <h1>{raffle.title}</h1>
               </div>
               <div className="campaign-hero-bottom">
-                <span className="overlay-label">{isSale?<Ticket size={15}/>:<Trophy size={15}/>} {raffle.prize}</span>
+                <a className="overlay-label prize-shortcut" href="#informacion-campania" aria-label={`Ver información y condiciones: ${raffle.prize}`}>
+                  {isSale?<Ticket size={15} aria-hidden="true"/>:<Trophy size={15} aria-hidden="true"/>}
+                  <span>{raffle.prize}</span><ArrowDown size={13} aria-hidden="true"/>
+                </a>
                 {!isClosed&&available>0&&<a className="primary-button campaign-choose" href="#numeros">{isSale?"Elegir productos":"Elegir números"}<ArrowDown size={19} aria-hidden="true"/></a>}
               </div>
             </header>
@@ -123,9 +126,9 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
             </div>
             <div className="grid-footnote"><Info size={14}/> {isSale?"Cada número identifica una compra. La entrega se habilita cuando el Club confirma el pago.":"Las reservas quedan pendientes hasta comprobar la transferencia bancaria."}</div>
           </section>
-          <section className="legal-section"><h3>{isSale?"Información del producto y retiro":"Información del sorteo"}</h3>
+          <section className="legal-section" id="informacion-campania" tabIndex={-1}><h3>{isSale?"Producto, retiro y condiciones":"Premios y condiciones del sorteo"}</h3>
             {!isSale&&<p><strong>Autorización:</strong> {raffle.permit_ref || "Pendiente"}</p>}
-            <p><strong>{isSale?"Producto":"Premio"}:</strong> {raffle.prize}</p>
+            {isSale||!prizes.length?<p><strong>{isSale?"Producto":"Premio"}:</strong> {raffle.prize}</p>:<ol className="campaign-prize-details">{prizes.map(prize=><li key={prize.ordinal}><strong>{prize.title}</strong>{prize.description&&<p>{prize.description}</p>}</li>)}</ol>}
             {isSale&&<p className="pickup-information"><strong>¿Dónde y cuándo retirar?</strong><span>{raffle.pickup_details}</span></p>}
             <p><strong>Condiciones:</strong> {raffle.terms || "Consultá las condiciones con el organizador."}</p></section>
         </div>
