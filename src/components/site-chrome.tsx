@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { CircleHelp, X, ShieldCheck, ArrowRight, ArrowDown, ArrowLeft, Grid3X3, Landmark, MessageCircle, BadgeCheck } from "lucide-react";
+import { CircleHelp, X, ShieldCheck, ArrowRight, ArrowDown, Grid3X3, Landmark, MessageCircle, BadgeCheck } from "lucide-react";
 import { Brand } from "@/components/brand";
 
 /* Pilot: only the public landing document, never reservation or admin routes.
@@ -62,8 +62,8 @@ function HowToUse(){
   const dialog=useRef<HTMLDialogElement>(null);
   const [sale,setSale]=useState(false);
   const steps=[
-    {Icon:Grid3X3,title:sale?"Elegí tus unidades":"Elegí tus números",description:"Abrí una campaña, elegí y completá tus datos."},
-    {Icon:Landmark,title:"Transferí",description:"Usá los datos bancarios de tu reserva."},
+    {Icon:Grid3X3,title:sale?"Reservá tus unidades":"Reservá tus números",description:"Elegí y completá tus datos."},
+    {Icon:Landmark,title:"Realizá la transferencia",description:"Usá los datos bancarios de tu reserva."},
     {Icon:MessageCircle,title:"Enviá el comprobante",description:"Por WhatsApp, junto con tus números."},
     {Icon:BadgeCheck,title:"Esperá la confirmación",description:sale?"Luego, seguí las instrucciones de retiro.":"Una vez confirmado, ya participás."}
   ];
@@ -74,8 +74,8 @@ function HowToUse(){
         <div className="cadb-help-head"><span className="eyebrow"><CircleHelp size={17}/> GUÍA DE PARTICIPACIÓN</span><button type="button" className="cadb-help-close" aria-label="Cerrar guía" onClick={()=>dialog.current?.close()} autoFocus><X size={22}/></button></div>
         <h2 id="cadb-help-title">¿Cómo funciona?</h2>
         <div className="cadb-help-tabs" role="group" aria-label="Tipo de participación"><button type="button" aria-pressed={!sale} onClick={()=>setSale(false)}>Participar de un bono</button><button type="button" aria-pressed={sale} onClick={()=>setSale(true)}>Comprar un producto</button></div>
-        <ol className="cadb-help-steps">{steps.map(({Icon,title,description},i)=><li key={i}><div className="cadb-step-icon"><Icon size={25} aria-hidden="true"/><span aria-hidden="true">{i+1}</span></div><strong>{title}</strong><p>{description}</p>{i<3&&<span className="cadb-step-arrow" aria-hidden="true"><ArrowRight className="cadb-arrow-desktop" size={18}/>{i===1?<ArrowDown className="cadb-arrow-mobile" size={18}/>:i===2?<ArrowLeft className="cadb-arrow-mobile" size={18}/>:<ArrowRight className="cadb-arrow-mobile" size={18}/>}</span>}</li>)}</ol>
-        <div className="cadb-help-note"><ShieldCheck size={19} aria-hidden="true"/><span><strong>La confirmación no es automática.</strong> El Club verifica el pago manualmente y puede demorar. Mientras tu reserva esté vigente, nadie más podrá comprar tus números.</span></div>
+        <ol className="cadb-help-steps">{steps.map(({Icon,title,description},i)=><li key={i}><div className="cadb-step-icon"><Icon size={25} aria-hidden="true"/><span aria-hidden="true">{i+1}</span></div><div className="cadb-step-copy"><strong>{title}</strong><p>{description}</p></div>{i<3&&<span className="cadb-step-arrow" aria-hidden="true"><ArrowRight className="cadb-arrow-desktop" size={18}/><ArrowDown className="cadb-arrow-mobile" size={14}/></span>}</li>)}</ol>
+        <div className="cadb-help-note"><ShieldCheck size={19} aria-hidden="true"/><span><strong>La confirmación puede demorar.</strong> El Club verifica los pagos manualmente.<br/><strong>Tus números están protegidos.</strong> Nadie más podrá comprarlos mientras tu reserva esté vigente.</span></div>
         <button type="button" className="primary-button wide" onClick={()=>dialog.current?.close()}>Entendido <ArrowRight size={18}/></button>
       </div>
     </dialog>
@@ -110,7 +110,7 @@ export function SiteChrome({children}:{children:React.ReactNode}){
 .cadb-help-note{display:flex;gap:10px;align-items:flex-start;background:#f7f6f2;padding:12px;border-radius:5px;font-size:12px;line-height:1.5;margin-bottom:18px}
 .cadb-help-note svg{flex-shrink:0;color:#8a650d}
 @media(max-width:700px){.cadb-header-brand{gap:9px}.cadb-help-trigger{padding:8px 9px;font-size:12px}.cadb-help-trigger svg{width:16px}.cadb-help-inner{padding:20px}.cadb-help-inner h2{font-size:29px}}
-@media(max-width:700px){.cadb-help-dialog{width:calc(100% - 20px);max-height:calc(100dvh - 20px)}.cadb-help-inner{padding:14px}.cadb-help-head .eyebrow{font-size:10px}.cadb-help-inner h2{font-size:24px;margin:2px 0 10px}.cadb-help-tabs{padding:3px}.cadb-help-tabs button{padding:5px;font-size:11px}.cadb-help-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px;margin:12px 0}.cadb-help-steps li{padding:3px 2px;gap:4px}.cadb-help-steps li:nth-child(3){grid-column:2;grid-row:2}.cadb-help-steps li:nth-child(4){grid-column:1;grid-row:2}.cadb-step-icon{width:40px;height:40px;margin-bottom:2px}.cadb-step-icon svg{width:22px;height:22px}.cadb-help-steps strong{font-size:13px}.cadb-help-steps p{font-size:12px}.cadb-arrow-desktop{display:none}.cadb-arrow-mobile{display:block}.cadb-step-arrow{right:-20px;top:16px}.cadb-help-steps li:nth-child(2) .cadb-step-arrow{right:calc(50% - 9px);top:auto;bottom:-17px}.cadb-help-steps li:nth-child(3) .cadb-step-arrow{right:auto;left:-20px}.cadb-help-note{padding:8px;line-height:1.35;margin-bottom:10px;font-size:12px}}
+@media(max-width:700px){.cadb-help-dialog{width:calc(100% - 20px);max-height:calc(100dvh - 20px)}.cadb-help-inner{padding:14px}.cadb-help-head .eyebrow{font-size:10px}.cadb-help-inner h2{font-size:24px;margin:2px 0 10px}.cadb-help-tabs{padding:3px}.cadb-help-tabs button{padding:5px;font-size:11px}.cadb-help-steps{grid-template-columns:minmax(0,1fr);gap:14px;margin:14px 0}.cadb-help-steps li{display:flex;flex-direction:row;align-items:center;text-align:left;padding:0;gap:12px;min-height:40px}.cadb-step-icon{width:40px;height:40px;flex:0 0 40px;margin:0}.cadb-step-icon svg{width:22px;height:22px}.cadb-step-copy{flex:1;min-width:0}.cadb-help-steps strong{font-size:14px;display:block}.cadb-help-steps p{font-size:12px;margin-top:3px}.cadb-arrow-desktop{display:none}.cadb-arrow-mobile{display:block}.cadb-step-arrow{left:13px;right:auto;top:auto;bottom:-14px;height:14px}.cadb-help-note{padding:8px;line-height:1.35;margin-bottom:10px;font-size:12px}}
 @media(max-width:390px){.cadb-header-brand .brand img{width:32px!important;height:32px!important}.cadb-header-brand .brand{gap:5px}.cadb-header-brand .brand-text strong{font-size:11px}.cadb-header-brand .brand-text small{font-size:7px}.cadb-header-brand{gap:7px}.cadb-help-trigger{padding-inline:7px}.header-admin span{margin-left:3px}.header-wrap{gap:5px}}
 `}</style>
     <footer className="site-footer"><div className="container footer-grid"><div><Brand inverse/><p>Jugamos en equipo. Crecemos juntos.<br/>Ushuaia, Tierra del Fuego.</p></div><div><span>ACCESOS</span><a href="/#rifas">Bonos</a><Link href="/admin">Panel privado</Link></div><div><span>INFORMACIÓN</span><p>La organización y las condiciones de cada sorteo son responsabilidad del Club y se informan en la página de cada bono.</p></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Club de Amigos del Basket</span><span>Hecho para sumar. <a href="https://dariolanza.ar" target="_blank" rel="noopener noreferrer" style={{fontWeight:800,marginLeft:8,color:"inherit",textDecoration:"underline",textUnderlineOffset:3}}>DGDL</a></span></div></footer>
