@@ -81,7 +81,7 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
         {data.status==="pending"?<Clock3 size={28}/>:data.status==="confirmed"?<CheckCircle2 size={28}/>:<XCircle size={28}/>}
       </div><span className="eyebrow">{data.raffle.title}</span>
       <h2>{data.status==="pending"?(data.confirmed_numbers?.length?"Números pendientes":"Números apartados"):data.status==="confirmed"?(isSale?"¡Compra confirmada!":"¡Pago confirmado!"):"Reserva rechazada"}</h2>
-      <p>{data.status==="pending"?"Los números que figuran acá siguen reservados mientras verificamos el pago.":data.status==="confirmed"?isSale?"El Club verificó tu transferencia. Conservá tus números de pedido para retirar los productos.":"El administrador verificó el ingreso de tu transferencia. Tus números ya están vendidos a tu nombre.":"El administrador rechazó esta reserva y liberó los números."}</p>
+      <p>{data.status==="pending"?"La confirmación del pago no es automática. El Club verifica las transferencias manualmente y puede demorar. Mientras tu reserva esté vigente, nadie más podrá comprar los números que elegiste.":data.status==="confirmed"?isSale?"El Club verificó tu transferencia. Conservá tus números de pedido para retirar los productos.":"El administrador verificó el ingreso de tu transferencia. Tus números ya están vendidos a tu nombre.":"El administrador rechazó esta reserva y liberó los números."}</p>
       <div className="reservation-numbers">{data.numbers.map(n=><span key={n}>{padded(n,999)}</span>)}</div>
       <div className="order-total light"><span>{data.confirmed_numbers?.length?"Importe de estos números":"Importe total"}</span><strong>{money(data.amount_cents)}</strong></div>
       {!!data.confirmed_numbers?.length&&<div className="partial-paid-buyer" role="status">
@@ -99,7 +99,7 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
       <Link href={`/r/${data.raffle.slug}`} className="back-link">Ver el bono <ArrowLeft size={14}/></Link>
     </section>
     {data.status==="pending" && <section className="reservation-box bank-box"><div className="eyebrow gold-text">PASO SIGUIENTE</div><h2>Transferí al Club.</h2>
-      <p>Realizá la transferencia desde tu banco al CBU de la cuenta del Club. {isSale?"El retiro del producto se habilita cuando se acredita el pago.":"El pago se verifica manualmente."}</p>
+      <p>Realizá la transferencia desde tu banco al CBU de la cuenta del Club. {isSale?"El retiro del producto se habilita cuando el Club confirma el pago.":"El Club verifica el pago manualmente."}</p>
       {data.bank?.cbu ? <div className="bank-fields">
         {([ ["BANCO", data.bank.bank_name], ["TITULAR",data.bank.holder], ["CBU",data.bank.cbu], ["ALIAS",data.bank.alias] ] as string[][]).map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong><button title={`Copiar ${label}`} onClick={()=>copy(value)}><Copy size={17}/></button></div>)}
         {data.bank.instructions&&<p className="bank-instructions"><Info size={15}/>{data.bank.instructions}</p>}
@@ -131,6 +131,7 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
         <div className="eyebrow gold-text">PASO IMPORTANTE</div>
         <h2 id="payment-notice-title" tabIndex={-1} autoFocus>{isSale?"Completá tu pedido":"Completá tu reserva"}</h2>
         <p id="payment-notice-description">Tus números ya están apartados. Para que {isSale?"tu compra":"tu reserva"} quede confirmada, realizá la transferencia y enviá al <strong>WhatsApp del Club</strong> estos dos elementos:</p>
+        <p><strong>La confirmación del pago no es automática.</strong> El Club verifica las transferencias manualmente y puede demorar. Mientras tu reserva esté vigente, nadie más podrá comprar los números que elegiste.</p>
         <div className="payment-notice-required" id="payment-notice-required"><strong>Comprobante de transferencia</strong><span className="payment-notice-plus">+</span><strong>{isSale?"Los números de pedido":"Los números que elegiste"}</strong></div>
         <p>Usá el botón <strong>«Enviar números por WhatsApp»</strong> debajo de los datos bancarios. Los números ya estarán escritos en el mensaje: adjuntá el comprobante y enviá ambos.</p>
         <div className="payment-notice-note"><Clock3 size={18} aria-hidden="true"/><span>Tenés 24 horas para completar estos pasos. El Club confirmará el pago una vez verificado.</span></div>
