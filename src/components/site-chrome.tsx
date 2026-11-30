@@ -66,7 +66,7 @@ function HowToUse(){
     [sale?"Elegí tus unidades":"Elegí tus números",sale?"Seleccioná un número disponible por cada unidad o promo que quieras comprar.":"Tocá los números disponibles que quieras reservar. Revisá tu selección y el importe total."],
     ["Completá tus datos","Ingresá los datos solicitados y confirmá la reserva. Revisá que tu correo y teléfono sean correctos."],
     ["Realizá la transferencia","Usá los datos bancarios y el importe que aparecen en tu reserva. Seguí las instrucciones de esa pantalla para informar el pago."],
-    ["Esperá la confirmación",sale?"Una vez confirmado el pago, seguí las instrucciones de retiro de la campaña.":"Una vez confirmado el pago, tus números quedan vendidos. Consultá los resultados cuando se realice el sorteo."]
+    ["Esperá la confirmación",sale?"El Club verifica las transferencias manualmente, por lo que la confirmación puede demorar. Mientras tu reserva esté vigente, nadie más podrá comprar tus números de pedido. Una vez confirmado el pago, seguí las instrucciones de retiro.":"El Club verifica las transferencias manualmente, por lo que la confirmación puede demorar. Mientras tu reserva esté vigente, nadie más podrá comprar los números que elegiste. Una vez confirmado el pago, tus números quedan vendidos. Consultá los resultados cuando se realice el sorteo."]
   ];
   return <>
     <button type="button" className="cadb-help-trigger" aria-haspopup="dialog" onClick={()=>dialog.current?.showModal()}><CircleHelp size={18} aria-hidden="true"/> Cómo usar</button>
