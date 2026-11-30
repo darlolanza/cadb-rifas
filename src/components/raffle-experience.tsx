@@ -154,7 +154,7 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
             <div className="number-grid">
               {tickets.filter(t=>filter==="all" || t.status==="available").map(t=><button key={t.number} type="button" aria-pressed={selected.includes(t.number)} disabled={t.status!=="available"||isClosed||busy} title={t.status==="reserved" ? "Reservado" : t.status==="sold" ? "Vendido" : `Número ${t.number}`} className={`number-item ${t.status} ${selected.includes(t.number)?"selected":""}`} onClick={()=>toggle(t.number)}>{padded(t.number,max)}</button>)}
             </div>
-            <div className="grid-footnote"><Info size={14}/> {isSale?"Cada número identifica una compra. La entrega se habilita cuando el Club confirma el pago.":"Las reservas quedan pendientes hasta comprobar la transferencia bancaria."}</div>
+            <div className="grid-footnote"><Info size={14}/> {isSale?"Cada número identifica una compra. El Club verifica el pago manualmente y la confirmación puede demorar.":"El Club verifica las transferencias manualmente. La confirmación puede demorar."}</div>
           </section>
           <section className="legal-section" id="informacion-campania" tabIndex={-1}><h3>{isSale?"Producto, retiro y condiciones":"Premios y condiciones del sorteo"}</h3>
             {!isSale&&<p><strong>Autorización:</strong> {raffle.permit_ref || "Pendiente"}</p>}
@@ -188,7 +188,7 @@ export function RaffleExperience({initial, isDemo}: {initial: PublicRaffle; isDe
               }}/><div ref={captchaRoot} className="captcha-root"/></>}
               {error && <p className="form-error" role="alert">{error}</p>}
               <button type="submit" className="primary-button wide" disabled={busy || conflicts.length>0 || selected.length===0 || isDemo || isClosed || (!!captchaSite&&!captcha)}>{busy?"Reservando...":isClosed?"Reservas cerradas":isDemo?"Reserva desactivada · Demo":isSale?"Reservar productos":"Reservar números"}<ArrowRight size={17}/></button>
-            </form><div className="card-foot"><LockKeyhole size={15}/> No se cobra aquí. Pagás por transferencia luego de reservar.</div>
+            </form><div className="card-foot"><LockKeyhole size={15}/> No se cobra aquí. Pagás por transferencia luego de reservar.</div><div className="info-mini"><Info size={18}/><p><strong>La confirmación del pago no es automática.</strong> El Club verifica las transferencias manualmente y puede demorar. Mientras tu reserva esté vigente, nadie más podrá comprar los números que elegiste.</p></div>
           </div>
           {!isSale&&<PublicDrawSection raffle={raffle} prizes={prizes}/>}
           <div className="info-mini"><Clock3 size={18}/><p><strong>Tenés 24 horas para completar tu reserva.</strong><br/>La transferencia debe acreditarse y tenés que enviar el comprobante junto con los números seleccionados al WhatsApp del Club dentro de ese plazo. Si no se cumplen ambas condiciones, la administración cancelará la reserva y liberará los números.</p></div>
