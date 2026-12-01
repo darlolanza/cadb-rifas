@@ -106,12 +106,12 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
       </div>:<div className="alert error">El Club todavía no configuró la cuenta bancaria. Comunicate con el organizador antes de pagar.</div>}
       <div className="payment-whatsapp-reminder" role="note">
         <div className="payment-whatsapp-reminder-title"><Info size={19} aria-hidden="true"/> ¡IMPORTANTE! NO TE OLVIDES</div>
-        <p>Enviá al <strong>WhatsApp del Club</strong> el <strong>comprobante de transferencia JUNTO CON LOS {isSale?"NÚMEROS DE PEDIDO":"NÚMEROS QUE ELEGISTE"}</strong>.</p>
+        <p>Enviá el mensaje al <strong>WhatsApp del Club</strong> para informar tu reserva. No necesitás haber realizado la transferencia todavía.</p>
         <div className="payment-whatsapp-numbers"><span>{isSale?"NÚMEROS DE PEDIDO":"TUS NÚMEROS"}</span><strong>{data.numbers.map(n=>padded(n,999)).join(" · ")}</strong></div>
         {whatsappReceiptLink ? <button type="button" className="payment-whatsapp-send" onClick={()=>setShowWhatsappReminder(true)}>
           <MessageCircle size={21} aria-hidden="true"/> Enviar números por WhatsApp
         </button> : <p className="payment-whatsapp-unavailable">El WhatsApp del Club no está configurado correctamente. Comunicate con el organizador.</p>}
-        <small><strong>Antes de enviar:</strong> adjuntá en el chat la foto o PDF de tu comprobante. {isSale?"Los números de pedido":"Los números"} ya están escritos en el mensaje de WhatsApp. El botón abre el chat, no lo envía automáticamente.</small>
+        <small><strong>Recordá:</strong> una vez realizada la transferencia, enviá el comprobante en la misma conversación de WhatsApp dentro de las 24 horas. Tus números ya están incluidos en el mensaje. El botón abre el chat; tenés que enviar el mensaje.</small>
       </div>
       {/* Bloque de carga de comprobantes oculto: se conserva comentado para recuperarlo en el futuro.
           El flujo visible actual solicita enviar comprobante y números al WhatsApp del Club.
@@ -130,11 +130,11 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
         <span className="payment-notice-icon"><Info size={26} aria-hidden="true"/></span>
         <div className="eyebrow gold-text">PASO IMPORTANTE</div>
         <h2 id="payment-notice-title" tabIndex={-1} autoFocus>{isSale?"Completá tu pedido":"Completá tu reserva"}</h2>
-        <p id="payment-notice-description">Tus números ya están apartados. Para que {isSale?"tu compra":"tu reserva"} quede confirmada, realizá la transferencia y enviá al <strong>WhatsApp del Club</strong> estos dos elementos:</p>
+        <p id="payment-notice-description">Tus números ya están reservados. Para completar {isSale?"tu compra":"tu reserva"}, seguí estos pasos:</p>
         <p><strong>La confirmación del pago no es automática.</strong> El Club verifica las transferencias manualmente y puede demorar. Mientras tu reserva esté vigente, nadie más podrá comprar los números que elegiste.</p>
-        <div className="payment-notice-required" id="payment-notice-required"><strong>Comprobante de transferencia</strong><span className="payment-notice-plus">+</span><strong>{isSale?"Los números de pedido":"Los números que elegiste"}</strong></div>
-        <p>Usá el botón <strong>«Enviar números por WhatsApp»</strong> debajo de los datos bancarios. Los números ya estarán escritos en el mensaje: adjuntá el comprobante y enviá ambos.</p>
-        <div className="payment-notice-note"><Clock3 size={18} aria-hidden="true"/><span>Tenés 24 horas para completar estos pasos. El Club confirmará el pago una vez verificado.</span></div>
+        <div className="payment-notice-required" id="payment-notice-required"><strong>1. Informá tu reserva por WhatsApp.</strong><span>Los números ya están incluidos en el mensaje.</span><strong>2. Realizá la transferencia.</strong><span>Podés hacerla ahora o más tarde.</span><strong>3. Enviá el comprobante.</strong><span>Después de transferir, envialo en la misma conversación de WhatsApp.</span></div>
+        <p>Usá el botón <strong>«Enviar números por WhatsApp»</strong> debajo de los datos bancarios. Podés enviar el mensaje ahora, aunque todavía no hayas transferido.</p>
+        <div className="payment-notice-note"><Clock3 size={18} aria-hidden="true"/><span>Tenés 24 horas para realizar la transferencia y enviar el comprobante para conservar tu reserva. El Club confirmará el pago una vez verificado.</span></div>
         <label className="payment-notice-accept"><input type="checkbox" role="switch" checked={acceptedNoticeId===id} onChange={event=>setAcceptedNoticeId(event.target.checked?id:null)}/><span className="payment-notice-switch" aria-hidden="true"/><span>Entiendo y acepto las condiciones.</span></label>
         <button type="button" className="primary-button wide payment-notice-continue" disabled={acceptedNoticeId!==id} onClick={acknowledgePaymentNotice}>Continuar <ArrowUpRight size={17} aria-hidden="true"/></button>
       </div>
@@ -144,8 +144,8 @@ export function ReservationExperience({id,token}:{id:string;token:string}) {
         <div className="wa-reminder-dialog" role="dialog" aria-modal="true" aria-labelledby="wa-reminder-title" aria-describedby="wa-reminder-description">
           <button ref={reminderCloseRef} type="button" className="wa-reminder-close" aria-label="Cerrar aviso" onClick={()=>setShowWhatsappReminder(false)}><X size={19}/></button>
           <span className="wa-reminder-icon"><TriangleAlert size={27} aria-hidden="true"/></span>
-          <h2 id="wa-reminder-title">Antes de enviar</h2>
-          <p id="wa-reminder-description">No olvides adjuntar el <strong>comprobante de transferencia</strong> en WhatsApp.</p>
+          <h2 id="wa-reminder-title">Recordá enviar el comprobante</h2>
+          <p id="wa-reminder-description">Podés enviar el mensaje de reserva ahora y, una vez realizada la transferencia, enviar el <strong>comprobante</strong> en la misma conversación de WhatsApp. Tenés 24 horas para completar el pago y enviar el comprobante.</p>
           <div className="wa-reminder-actions">
             <button type="button" className="wa-reminder-back" onClick={()=>setShowWhatsappReminder(false)}>Volver</button>
             <a href={whatsappReceiptLink} target="_blank" rel="noopener noreferrer" className="wa-reminder-submit" onClick={()=>setShowWhatsappReminder(false)}>
