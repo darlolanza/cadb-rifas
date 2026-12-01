@@ -63,8 +63,8 @@ function HowToUse(){
   const [sale,setSale]=useState(false);
   const steps=[
     {Icon:Grid3X3,title:sale?"Reservá tus unidades":"Reservá tus números",description:"Elegí y completá tus datos."},
-    {Icon:Landmark,title:"Realizá la transferencia",description:"Usá los datos bancarios de tu reserva."},
-    {Icon:MessageCircle,title:"Enviá el comprobante",description:"Por WhatsApp, junto con tus números."},
+    {Icon:MessageCircle,title:"Informá tu reserva",description:"Enviá el mensaje por WhatsApp."},
+    {Icon:Landmark,title:"Realizá la transferencia",description:"Luego, enviá el comprobante en el mismo chat."},
     {Icon:BadgeCheck,title:"Esperá la confirmación",description:sale?"Luego, seguí las instrucciones de retiro.":"Una vez confirmado, ya participás."}
   ];
   return <>
