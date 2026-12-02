@@ -97,6 +97,7 @@ export function adminDb(){
   from:(table:string)=>new Query(table),
   rpc:async(name:string,args:Record<string,any>):Promise<Response>=>{
    try{
+    if(name==="postpone_draw"){const a=args;const r=await sql()`select public.cadb_postpone_draw(${a.p_id}::uuid,${a.p_expected}::timestamptz,${a.p_new}::timestamptz,${a.p_actor}) as result`;return{data:r[0].result,error:null};}
     if(name==="request_limit"){
       const a=args;const rows=await sql()`select public.cadb_request_limit(${a.scope},${a.key}) as retry_after`;
       return{data:Number(rows[0].retry_after),error:null};
