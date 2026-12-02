@@ -4,13 +4,14 @@ import { demoMode } from "@/lib/format";
 import { z } from "zod";
 import { raffleSchema } from "@/lib/validation";
 const schema = z.object({
-  action: z.enum(["publish","close","draft"])
+  action: z.enum(["publish","close","draft","postpone"]), expected: z.string().datetime({offset:true}).optional(), draw_at: z.string().datetime({offset:true}).optional()
 });
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   if (demoMode() || !(await guard())) return fail("No autorizado", 401);
   const { id } = await context.params;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail("Acción inválida");
+  if(parsed.data.action==="postpone"){const {currentAdmin}=await import("@/lib/auth");const user=await currentAdmin();if(!user)return fail("No autorizado",401);if(!parsed.data.expected||!parsed.data.draw_at)return fail("Elegí fecha y hora");const {data,error}=await adminDb().rpc("postpone_draw",{p_id:id,p_expected:parsed.data.expected,p_new:parsed.data.draw_at,p_actor:user.id});return error?fail(error.message,409):ok(data);}
   if(parsed.data.action!=="close"){
     const {data:live,error:liveError}=await adminDb().from("raffle_live_draws")
       .select("status").eq("raffle_id",id).maybeSingle();
@@ -38,7 +39,7 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   const parsed = raffleSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Datos inválidos");
   const { price_pesos, ticket_count, slug, draw_at, image_url, mode, ...fields } = parsed.data;
-  const { data: original } = await adminDb().from("raffles").select("status").eq("id", id).maybeSingle();
+  const { data: original } = await adminDb().from("raffles").select("status,draw_at").eq("id", id).maybeSingle();
   const {data:drawn,error:drawnError}=await adminDb().from("raffle_live_draws")
     .select("status").eq("raffle_id",id).maybeSingle();
   if(drawnError)return fail(drawnError.message,500);
@@ -54,7 +55,7 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   const currentPrize=locked?.prize;
   const { data, error } = await adminDb().from("raffles").update({
     ...fields, ticket_count, prize:mode==="sale"?parsed.data.prize:currentPrize, price_cents:price_pesos*100,
-    draw_at: draw_at ? new Date(draw_at).toISOString() : null,
+    ...(original.status==="draft"?{draw_at:draw_at ? new Date(draw_at).toISOString() : null}:{}),
     image_url: image_url || null
   }).eq("id",id).select("id").single();
   if(error)return fail(error.message);
