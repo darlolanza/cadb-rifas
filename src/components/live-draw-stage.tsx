@@ -34,6 +34,7 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
   return initialPrizes.every(p=>p.status==="confirmed")?initialPrizes.at(-1)?.winner_number||null:null;
  });
  const [busy,setBusy]=useState(false);
+ const [authorized,setAuthorized]=useState(false);
  const [error,setError]=useState("");
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const mounted=useRef(true);
@@ -44,7 +45,7 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
  const animationPool=pool.filter(n=>!confirmed.some(p=>p.winner_number===n));
  const complete=phase==="complete";
  const readyToStart=raffle.status==="closed"&&!!raffle.draw_at&&new Date(raffle.draw_at).getTime()<=Date.now()
-  &&!!raffle.permit_ref?.trim()&&!!raffle.digital_draw_approval_ref?.trim()
+  &&authorized
   &&reservedCount===0&&soldCount>=prizes.length&&prizes.length>0;
  useEffect(()=>{
   if(phase!=="spinning"||animationPool.length===0)return;
@@ -55,11 +56,11 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
  const call=useCallback(async(action:"start"|"reveal"|"confirm")=>{
   const response=await fetch("/api/admin/sorteos/"+raffle.id,{
    method:"PUT",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({action}),cache:"no-store"});
+   body:JSON.stringify({action,authorization_confirmed:action==="start"&&authorized}),cache:"no-store"});
   const payload=await response.json() as ActionResult;
   if(!response.ok)throw new Error(payload.error||"Error de operación");
   return payload;
- },[raffle.id]);
+ },[raffle.id,authorized]);
  const start=useCallback(async()=>{
   if(busy||isDemo||phase!=="ready"||!readyToStart)return;
   if(!window.confirm("Se guardarán ahora los ganadores de los "+prizes.length+" premios, sin repetir números. Esta selección es irreversible y no se podrá volver a sortear. ¿Iniciar el sorteo?"))return;
@@ -210,6 +211,7 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
      <p>{session?"Los resultados siguientes permanecen ocultos hasta detener cada animación.":"Solo los números vendidos participan de la selección."}</p></div>}
     {phase==="revealed"&&<button type="button" className="primary-button wide live-confirm-prize"
      onClick={()=>void confirm()} disabled={busy}>Confirmar {orderLabel(current?.ordinal||1)} <CheckCircle2 size={17}/></button>}
+    {phase==="ready"&&<label style={{display:"flex",alignItems:"flex-start",gap:10,padding:12,border:"1px solid currentColor",borderRadius:8,marginBottom:12}}><input type="checkbox" checked={authorized} disabled={busy||isDemo} onChange={e=>setAuthorized(e.target.checked)} style={{width:20,height:20,flexShrink:0}}/><span>Confirmo que el Club cuenta con la autorización correspondiente del IPRA para realizar este sorteo digital.</span></label>}
     {phase==="ready"&&!readyToStart&&<div className="live-draw-warning"><CircleAlert size={18}/><div>
      <strong>Aún no puede iniciarse</strong><p>Necesitás cerrar el bono, llegar a la fecha, contar con autorización expresa del IPRA, resolver reservas y tener al menos un número vendido por premio.</p>
      <Link href={"/admin/rifas/"+raffle.id}>Revisar bono y premios</Link>
@@ -218,7 +220,7 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
     <dl className="live-draw-fields">
      <div><dt>Fecha prevista</dt><dd>{dateAR(raffle.draw_at)}</dd></div>
      <div><dt>Bono</dt><dd>{raffle.status==="closed"?"Cerrada":raffle.status==="draft"?"Borrador":"Publicada"}</dd></div>
-     <div><dt>Permiso digital</dt><dd>{raffle.digital_draw_approval_ref||"Pendiente de IPRA"}</dd></div>
+     <div><dt>Permiso digital</dt><dd>{session?"Sorteo iniciado":authorized?"Confirmado por administración":"Confirmación pendiente"}</dd></div>
      {session&&<div><dt>Inicio de sesión</dt><dd>{new Date(session.started_at).toLocaleString("es-AR")}</dd></div>}
     </dl>
     <div className="live-draw-divider"/>
