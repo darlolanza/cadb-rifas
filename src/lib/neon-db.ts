@@ -143,7 +143,7 @@ export function adminDb(){
     }
     if(name==="start_multi_draw"){
       const a=args;
-      const r=await sql()`select public.start_cadb_multi_draw(${a.p_raffle_id}::uuid,${a.p_actor}) as result`;
+      const r=await sql()`select public.start_cadb_multi_draw(${a.p_raffle_id}::uuid,${a.p_actor},${a.p_authorized===true}::boolean) as result`;
       return{data:r[0].result,error:null};
     }
     if(name==="reveal_multi_prize"){
