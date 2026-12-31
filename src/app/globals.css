@@ -662,3 +662,31 @@
  .create-prizes .prize-editor-rank{flex-direction:row;align-items:baseline;gap:8px}
  .create-prizes .prize-editor-actions{flex-direction:row;justify-content:flex-end}
 }
+
+/* Final results: accessible public board, distinct private tools. */
+.winner-admin{max-width:1100px;margin:auto;padding:clamp(16px,4vw,40px)}
+.winner-nav,.winner-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.winner-nav{justify-content:space-between;margin-bottom:20px}
+.winner-board{background:#171717;color:#fff;border:1px solid #3b3525;border-radius:16px;padding:clamp(20px,4vw,46px);text-align:center}
+.winner-brand{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:750;flex-wrap:wrap}
+.winner-heading{margin:24px 0;color:#ffcf32}
+.winner-heading h2{font-size:clamp(28px,5vw,56px);margin:6px 0;color:#fff;line-height:1.1}
+.winner-heading p{color:#ddd;margin:8px 0}
+.winner-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px}
+.winner-grid li{border:1px solid #66521a;border-radius:12px;padding:20px 12px;display:flex;flex-direction:column;gap:8px;justify-content:center;background:#222}
+.winner-grid li span{font-weight:750;color:#eee}
+.winner-grid li strong{font-size:clamp(52px,9vw,92px);line-height:1;font-variant-numeric:tabular-nums;color:#ffcf32}
+.winner-grid li p{margin:0;color:#fff;font-weight:700;overflow-wrap:anywhere}
+.winner-presentation{min-height:100dvh;background:#171717;padding:clamp(12px,4vw,50px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.winner-presentation .winner-board{width:min(1200px,100%);border:0}
+.winner-presentation .outline-button{color:#fff;border-color:#b6b6b6}
+.winner-private{background:#fff;border:1px solid #ddd;border-radius:12px;margin-top:24px;padding:clamp(16px,3vw,28px)}
+.winner-private h2{display:flex;align-items:center;gap:8px;font-size:clamp(19px,3vw,24px);flex-wrap:wrap}
+.winner-private>p{color:#555;line-height:1.5}
+.winner-contact-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px;border-top:1px solid #e3e3e3;padding:18px 0}
+.winner-contact-row p{margin:4px 0;color:#555;overflow-wrap:anywhere}
+.winner-contact{min-width:0;display:grid;justify-items:start;gap:8px}
+.winner-contact label{font-size:13px;width:100%;font-weight:650}
+.winner-contact input{display:block;width:100%;min-width:0;margin-top:5px;border:1px solid #bbb;border-radius:6px;padding:10px;background:#fafafa;color:#222}
+.winner-admin button,.winner-admin a{min-height:44px}
+@media(max-width:640px){.winner-contact-row{grid-template-columns:1fr;gap:8px}.winner-nav{justify-content:flex-start}.winner-grid li{padding:14px 12px}.winner-grid li strong{font-size:56px}}

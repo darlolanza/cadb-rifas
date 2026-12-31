@@ -32,6 +32,7 @@ export default async function SorteoEnVivo({params}:{params:Promise<{id:string}>
   winner_number:p.status==="pending"?null:p.winner_number,
   confirmed_at:p.status==="confirmed"?p.confirmed_at:null
  }));
+ if(!isDemo&&draw.data?.status==="confirmed"&&prizes.length>0&&prizes.every(p=>p.status==="confirmed"))redirect("/admin/sorteos/"+id+"/resultados");
  return <LiveDrawStage raffle={raffle as Raffle} initialSession={draw.data as DrawStageSession|null}
   initialPrizes={prizes} soldCount={(sold.data||[]).length}
   reservedCount={(reserved.data||[]).length} isDemo={isDemo}/>;

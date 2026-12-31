@@ -1,4 +1,5 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
+import { encryptPrivateToken } from "@/lib/private-token.mjs";
 import { isIP } from "node:net";
 import { adminDb } from "@/lib/neon-db";
 import { demoMode } from "@/lib/format";
@@ -52,14 +53,18 @@ export async function POST(request: Request) {
     return fail("La venta de números se cerró al llegar la fecha del sorteo",409);
   const token = randomBytes(32).toString("hex");
   const hash = createHash("sha256").update(token).digest("hex");
+  let encryptedToken:string;
+  try{encryptedToken=encryptPrivateToken(token,process.env.RESERVATION_LINK_ENCRYPTION_KEY);}
+  catch{return fail("Servicio temporalmente no disponible. Intentá más tarde.",503);}
   const { data, error } = await adminDb().rpc("reserve_tickets", {
     p_raffle_id: form.raffle_id,
     p_numbers: form.numbers,
     p_buyer_name: form.buyer_name,
     p_buyer_email: form.buyer_email,
     p_buyer_phone: form.buyer_phone,
-    p_token_hash: hash
+    p_token_hash: hash,
+    p_encrypted_token: encryptedToken
   });
-  if (error) return fail(error.message.includes("disponible") ? "Alguno de los números ya fue reservado. Actualizá la grilla." : error.message, 409);
+  if (error) return fail(error.message.includes("disponible") ? "Alguno de los números ya fue reservado. Actualizá la grilla." : "No se pudo completar la reserva. Intentá nuevamente.", 409);
   return ok({ id: data, token, redirect: `/reserva/${data}?clave=${token}` }, 201);
 }

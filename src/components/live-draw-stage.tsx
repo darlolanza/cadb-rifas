@@ -112,10 +112,11 @@ export function LiveDrawStage({raffle,initialSession,initialPrizes,soldCount,res
    setPhase(end?"complete":"idle");
    if(end)setSession(prev=>prev?{...prev,status:"confirmed",confirmed_at:new Date().toISOString()}:prev);
    setDisplay(end?active.winner_number:null);
-   router.refresh();
+   if(end)router.replace("/admin/sorteos/"+raffle.id+"/resultados");
+   else router.refresh();
   }catch(e){setError(e instanceof Error?e.message:"No se pudo confirmar");router.refresh()}
   finally{if(mounted.current)setBusy(false)}
- },[phase,busy,active,prizes,raffle.ticket_count,call,router]);
+ },[phase,busy,active,prizes,raffle.ticket_count,raffle.id,call,router]);
  const action=useCallback(()=>{
   if(phase==="ready")void start();
   else if(phase==="idle")spinNext();
